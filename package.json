@@ -1,0 +1,10 @@
+{
+  "name": "dailycouple",
+  "private": true,
+  "description": "Raiz do monorepo. Permite ao Railway construir a API mesmo sem Root Directory configurado.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "npm --prefix api ci && npm --prefix api run build",
+    "start": "npm --prefix api start"
+  }
+}

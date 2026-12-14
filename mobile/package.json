@@ -21,6 +21,7 @@
     "i18next": "^27.2.12",
     "luxon": "^3.7.2",
     "react": "19.3.0",
+    "react-dom": "19.3.0",
     "react-i18next": "^18.0.3",
     "react-native": "0.88.2",
     "react-native-safe-area-context": "~5.11.1",
