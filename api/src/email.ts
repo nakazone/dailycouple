@@ -1,0 +1,26 @@
+// Envio do código de acesso. Resend via HTTP; sem chave, só em desenvolvimento, o código
+// aparece no log do servidor.
+import { isProd } from './config.js';
+
+export type SendCode = (to: string, code: string, locale: 'pt-BR' | 'en-US') => Promise<void>;
+
+export function resendSender(apiKey: string | null, from: string): SendCode {
+  return async (to, code, locale) => {
+    const subject = locale === 'en-US' ? `Your DailyCouple code: ${code}` : `Seu código do DailyCouple: ${code}`;
+    const text =
+      locale === 'en-US'
+        ? `Your sign-in code is ${code}. It expires in 10 minutes. If you did not ask for it, ignore this email.`
+        : `Seu código de acesso é ${code}. Ele vale por 10 minutos. Se não foi você, ignore este e-mail.`;
+    if (!apiKey) {
+      if (isProd) throw new Error('RESEND_API_KEY ausente em produção');
+      console.info(`[dev] código de acesso para ${to}: ${code}`);
+      return;
+    }
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from, to, subject, text }),
+    });
+    if (!res.ok) throw new Error(`Falha ao enviar e-mail: ${res.status}`);
+  };
+}

@@ -1,33 +1,17 @@
-// Chamadas ao backend. Toda escrita vai por RPC; o servidor revalida tudo.
-import { supabase } from './supabase';
+// Chamadas à API (Railway). Toda escrita vira uma função do banco, que revalida tudo.
 import { NetworkError, type PublishResult, type RegisterResult } from './outbox';
 import type { SetReactionResult } from './reactions';
 import type { AppLocale, HourCycle } from './time';
+import { ApiError, http } from './http';
 
-export class ApiError extends Error {
-  constructor(public code: string) {
-    super(code);
-  }
+export { ApiError };
+
+async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  return (await http<T>(`/v1/rpc/${fn}`, { body: args })).data;
 }
 
-function raise(error: { message: string } | null): never {
-  const msg = error?.message ?? 'unknown';
-  const code = /dc:(\w+)/.exec(msg)?.[1];
-  if (code) throw new ApiError(code);
-  if (/fetch|network|timeout/i.test(msg)) throw new NetworkError(msg);
-  throw new ApiError('unknown');
-}
-
-async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
-  let res;
-  try {
-    res = await supabase.rpc(fn, args);
-  } catch (e) {
-    throw new NetworkError(String(e));
-  }
-  if (res.error) raise(res.error);
-  return res.data as T;
-}
+// URL de upload assinada da última reserva de cada caminho.
+const uploadUrls = new Map<string, string>();
 
 export type Profile = {
   id: string;
@@ -61,13 +45,7 @@ export type MomentRow = {
 };
 
 export const api = {
-  async myProfile(): Promise<Profile | null> {
-    const { data: u } = await supabase.auth.getUser();
-    if (!u.user) return null;
-    const { data, error } = await supabase.from('profiles').select('*').eq('id', u.user.id).maybeSingle();
-    if (error) raise(error);
-    return data as Profile | null;
-  },
+  myProfile: async () => (await http<Profile | null>('/v1/me/profile', { method: 'GET' })).data,
   saveProfile: (p: { name: string; locale: AppLocale; zone: string; hourCycle: HourCycle; city: string | null }) =>
     rpc<Profile>('save_profile', {
       p_display_name: p.name,
@@ -102,21 +80,26 @@ export const api = {
   declineClaim: (inviteId: string) => rpc<void>('decline_claim', { p_invite_id: inviteId }),
   endSpace: (spaceId: string) => rpc<{ status: string }>('end_space', { p_space_id: spaceId }),
 
-  registerMedia: (mediaId: string, spaceId: string) =>
-    rpc<RegisterResult>('register_media', { p_media_id: mediaId, p_space_id: spaceId }),
+  async registerMedia(mediaId: string, spaceId: string): Promise<RegisterResult> {
+    const r = (await http<RegisterResult & { upload_url?: string }>('/v1/media', { body: { media_id: mediaId, space_id: spaceId } })).data;
+    if (r.status === 'ok' && r.upload_url) uploadUrls.set(r.path, r.upload_url);
+    return r;
+  },
+  /** Envia direto ao bucket privado pela URL assinada e pede à API para conferir o objeto. */
   async uploadPhoto(path: string, uri: string) {
-    let body: ArrayBuffer;
+    const url = uploadUrls.get(path);
+    if (!url) throw new NetworkError('upload_url_missing');
     try {
-      body = await (await fetch(uri)).arrayBuffer();
+      const blob = await (await fetch(uri)).blob();
+      const put = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+      if (!put.ok) throw new Error(`put ${put.status}`);
     } catch (e) {
       throw new NetworkError(String(e));
     }
-    const { error } = await supabase.storage.from('moments').upload(path, body, {
-      contentType: 'image/jpeg',
-      upsert: false,
-    });
-    // Já enviado numa tentativa anterior cuja resposta se perdeu: segue para publicar.
-    if (error && !/exists|duplicate/i.test(error.message)) throw new NetworkError(error.message);
+    const done = (await http<{ status: string }>('/v1/media/complete', { body: { path } })).data;
+    if (done.status === 'media_invalid') throw new Error('media_invalid');
+    if (done.status !== 'ok') throw new NetworkError(done.status);
+    uploadUrls.delete(path);
   },
   publishMoment: (id: string, spaceId: string, body: string, mediaId: string | null) =>
     rpc<PublishResult>('publish_moment', { p_id: id, p_space_id: spaceId, p_body: body, p_media_id: mediaId }),
@@ -126,9 +109,14 @@ export const api = {
   listMoments: (beforeSeq: number | null, limit = 20) =>
     rpc<MomentRow[]>('list_moments', { p_before_seq: beforeSeq, p_limit: limit }),
 
-  /** URL assinada de curta duração; o Storage revalida a permissão ao assinar. */
+  /** URL assinada de 5 min; a API revalida a permissão atual antes de assinar. */
   async photoUrl(path: string): Promise<string | null> {
-    const { data, error } = await supabase.storage.from('moments').createSignedUrl(path, 300);
-    return error ? null : data.signedUrl;
+    try {
+      return (await http<{ url: string }>('/v1/media/read-url', { body: { path } })).data.url;
+    } catch {
+      return null;
+    }
   },
+  momentState: async (id: string) =>
+    (await http<{ id: string; state: 'published' | 'deleted' } | null>(`/v1/moments/${id}/state`, { method: 'GET' })).data,
 };

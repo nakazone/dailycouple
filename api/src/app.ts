@@ -1,0 +1,149 @@
+// API do DailyCouple. As regras de negócio estão no banco (db/migrations); aqui ficam
+// sessão, URLs assinadas do bucket e tradução de erros.
+import { Hono, type Context } from 'hono';
+import { cors } from 'hono/cors';
+import { randomUUID } from 'node:crypto';
+import type pg from 'pg';
+import { asUser, type Db } from './db.js';
+import type { Storage } from './storage.js';
+
+/** Funções que o app pode chamar, com a ordem dos parâmetros. Nada fora desta lista. */
+const RPC: Record<string, { params: string[]; returnsRows?: boolean }> = {
+  save_profile: { params: ['p_display_name', 'p_locale', 'p_time_zone', 'p_hour_cycle', 'p_city_label'] },
+  save_notification_prefs: { params: ['p_moments', 'p_plans', 'p_reminders'] },
+  my_space: { params: [] },
+  create_invite: { params: [] },
+  revoke_invite: { params: [] },
+  preview_invite: { params: ['p_secret'] },
+  claim_invite: { params: ['p_secret'] },
+  pending_claim: { params: [] },
+  confirm_pairing: { params: ['p_invite_id'] },
+  decline_claim: { params: ['p_invite_id'] },
+  end_space: { params: ['p_space_id'] },
+  publish_moment: { params: ['p_id', 'p_space_id', 'p_body', 'p_media_id'] },
+  delete_moment: { params: ['p_id'] },
+  set_reaction: { params: ['p_moment_id', 'p_active', 'p_base_version'] },
+  list_moments: { params: ['p_before_seq', 'p_limit'], returnsRows: true },
+  app_limits: { params: [] },
+};
+
+/** Limite por origem (IP) nas buscas de convite, além do limite por conta no banco (RF02). */
+const PAIRING_FNS = new Set(['preview_invite', 'claim_invite']);
+const PAIRING_PER_IP_PER_HOUR = 30;
+
+export type AppDeps = {
+  db: Db;
+  storage: Storage;
+  /** Resolve a pessoa a partir da requisição (Better Auth em produção). */
+  userIdFrom: (req: Request) => Promise<string | null>;
+  /** Rotas do Better Auth (/api/auth/*). */
+  authHandler?: (req: Request) => Promise<Response>;
+  clientIp?: (c: Context) => string;
+};
+
+type Env = { Variables: { userId: string } };
+
+export function createApp(deps: AppDeps) {
+  const app = new Hono<Env>();
+  const ipHits = new Map<string, number[]>();
+  const ipOf = deps.clientIp ?? ((c: Context) => c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown');
+
+  app.use('*', cors({ origin: (o) => o ?? '*', allowHeaders: ['Authorization', 'Content-Type'], exposeHeaders: ['set-auth-token'] }));
+
+  app.get('/health', (c) => c.json({ ok: true }));
+
+  if (deps.authHandler) {
+    const handler = deps.authHandler;
+    app.on(['GET', 'POST'], '/api/auth/*', (c) => handler(c.req.raw));
+  }
+
+  app.use('/v1/*', async (c, next) => {
+    const id = await deps.userIdFrom(c.req.raw);
+    if (!id) return c.json({ error: 'not_authenticated' }, 401);
+    c.set('userId', id);
+    await next();
+  });
+
+  app.onError((err, c) => {
+    const code = /dc:(\w+)/.exec(err.message)?.[1];
+    if (code) return c.json({ error: code }, 400);
+    // Sem corpo da requisição nos logs: pode conter texto íntimo ou segredo de convite.
+    console.error(`[api] ${c.req.method} ${c.req.path}: ${(err as { code?: string }).code ?? err.name}`);
+    return c.json({ error: 'internal' }, 500);
+  });
+
+  const call = (c: pg.PoolClient, fn: string, args: unknown[], rows = false) => {
+    const placeholders = args.map((_, i) => `$${i + 1}`).join(', ');
+    return rows
+      ? c.query(`select * from public.${fn}(${placeholders})`, args).then((r) => r.rows)
+      : c.query(`select public.${fn}(${placeholders}) as r`, args).then((r) => r.rows[0].r);
+  };
+
+  app.post('/v1/rpc/:fn', async (c) => {
+    const fn = c.req.param('fn');
+    const spec = RPC[fn];
+    if (!spec) return c.json({ error: 'unknown_function' }, 404);
+    if (PAIRING_FNS.has(fn)) {
+      const ip = ipOf(c);
+      const now = Date.now();
+      const hits = (ipHits.get(ip) ?? []).filter((t) => now - t < 3_600_000);
+      if (hits.length >= PAIRING_PER_IP_PER_HOUR) return c.json({ status: 'rate_limited' });
+      hits.push(now);
+      ipHits.set(ip, hits);
+    }
+    const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+    const args = spec.params.map((p) => body[p] ?? null);
+    const out = await asUser(deps.db, c.get('userId'), (cl) => call(cl, fn, args, spec.returnsRows));
+    return c.json(out ?? null);
+  });
+
+  app.get('/v1/me/profile', async (c) => {
+    const rows = await asUser(deps.db, c.get('userId'), (cl) =>
+      cl.query('select * from public.profiles where id = auth.uid()').then((r) => r.rows),
+    );
+    return c.json(rows[0] ?? null);
+  });
+
+  /** Consulta direta (RLS decide): estado de um momento para a tela de detalhe. */
+  app.get('/v1/moments/:id/state', async (c) => {
+    const rows = await asUser(deps.db, c.get('userId'), (cl) =>
+      cl.query('select id, state from public.moments where id = $1', [c.req.param('id')]).then((r) => r.rows),
+    );
+    return c.json(rows[0] ?? null);
+  });
+
+  // Foto, passo 1: reserva o caminho e devolve URL de upload assinada (10 min).
+  app.post('/v1/media', async (c) => {
+    const { media_id, space_id } = (await c.req.json()) as { media_id: string; space_id: string };
+    const reg = (await asUser(deps.db, c.get('userId'), (cl) => call(cl, 'register_media', [media_id, space_id]))) as {
+      status: string;
+      path?: string;
+    };
+    if (reg.status !== 'ok') return c.json(reg);
+    return c.json({ ...reg, upload_url: await deps.storage.presignPut(reg.path!, 'image/jpeg') });
+  });
+
+  // Foto, passo 2: confere o objeto no bucket e marca como enviado.
+  app.post('/v1/media/complete', async (c) => {
+    const { path } = (await c.req.json()) as { path: string };
+    const can = await asUser(deps.db, c.get('userId'), (cl) => call(cl, 'dc_can_upload_object', [path]));
+    if (!can) return c.json({ status: 'forbidden' }, 403);
+    const obj = await deps.storage.head(path);
+    if (!obj) return c.json({ status: 'media_missing' });
+    const mediaId = path.split('/').at(-1);
+    const r = await deps.db.query('select public.dc_mark_media_uploaded($1, $2, $3) as r', [mediaId, obj.size, obj.contentType]);
+    return c.json({ status: r.rows[0].r });
+  });
+
+  // Leitura: URL assinada curta, só se a permissão atual permitir (RF09).
+  app.post('/v1/media/read-url', async (c) => {
+    const { path } = (await c.req.json()) as { path: string };
+    const can = await asUser(deps.db, c.get('userId'), (cl) => call(cl, 'dc_can_read_object', [path]));
+    if (!can) return c.json({ error: 'forbidden' }, 403);
+    return c.json({ url: await deps.storage.presignGet(path) });
+  });
+
+  return app;
+}
+
+export const newId = randomUUID;

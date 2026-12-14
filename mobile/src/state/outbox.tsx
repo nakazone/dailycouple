@@ -28,8 +28,8 @@ type Ctx = {
 const OutboxContext = createContext<Ctx | null>(null);
 
 export function OutboxProvider({ children }: { children: ReactNode }) {
-  const { session, space } = useSession();
-  const ownerId = session?.user.id ?? null;
+  const { profile, space } = useSession();
+  const ownerId = profile?.id ?? null; // rascunhos separados por conta
   const [items, setItems] = useState<OutboxItem[]>([]);
   const itemsRef = useRef(items);
   itemsRef.current = items;

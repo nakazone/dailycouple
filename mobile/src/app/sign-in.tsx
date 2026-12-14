@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 import { Button, Field, Notice, Screen } from '../components/ui';
-import { supabase } from '../lib/supabase';
+import { ApiError, authApi } from '../lib/http';
+import { NetworkError } from '../lib/outbox';
 import { useSession } from '../state/session';
 import { type } from '../theme';
 
@@ -17,25 +18,34 @@ export default function SignIn() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const normalized = () => email.trim().toLowerCase();
+
   async function send() {
-    const e = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return setError(t('signIn.invalidEmail'));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized())) return setError(t('signIn.invalidEmail'));
     setBusy(true);
     setError(null);
-    const { error: err } = await supabase.auth.signInWithOtp({ email: e, options: { shouldCreateUser: true } });
-    setBusy(false);
-    if (err) return setError(/fetch|network/i.test(err.message) ? t('common.offline') : t('common.genericError'));
-    setSent(true);
+    try {
+      await authApi.sendCode(normalized());
+      setSent(true);
+    } catch (e) {
+      setError(e instanceof NetworkError ? t('common.offline') : t('common.genericError'));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function verify() {
     setBusy(true);
     setError(null);
-    const { error: err } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.trim(), type: 'email' });
-    setBusy(false);
-    if (err) return setError(/fetch|network/i.test(err.message) ? t('common.offline') : t('signIn.wrongCode'));
-    await refresh();
-    router.replace('/');
+    try {
+      await authApi.verify(normalized(), code.trim());
+      await refresh();
+      router.replace('/');
+    } catch (e) {
+      setError(e instanceof ApiError ? t('signIn.wrongCode') : t('common.offline'));
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (

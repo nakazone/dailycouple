@@ -1,17 +1,15 @@
--- DailyCouple, etapa E1 ("primeira troca").
+-- DailyCouple, etapa E1 ("primeira troca"). Requer 20261214000000_platform.sql.
 -- Spec: DailyCouple-Especificacao-do-Produto v1.0, RF01-RF04, RF07, RF09 (encerrar vínculo),
 -- seção 7 (estados e concorrência) e seção 9 (parâmetros V1).
 --
 -- Convenções
--- * Toda escrita passa por funções RPC "security definer"; as tabelas só aceitam SELECT
---   do papel authenticated, filtrado por RLS.
+-- * A API chama estas funções como o papel authenticated (veja platform.sql). Toda escrita
+--   passa por funções "security definer"; as tabelas só aceitam SELECT filtrado por RLS.
 -- * Erros de uso lançam exceção com mensagem "dc:<codigo>" (o app traduz o código).
 -- * Resultados esperados de concorrência (duplicado, conflito, já conectados) voltam como
 --   jsonb {"status": ...}, nunca como exceção, para que a tentativa fique registrada.
 -- * Um espaço nunca é reativado. O id do espaço é a "geração de vínculo": reconectar cria
 --   outro espaço, então uma fila antiga apontando para o espaço anterior nunca chega ao novo.
-
-create extension if not exists pgcrypto;
 
 -- ---------------------------------------------------------------------------
 -- Parâmetros V1 (seção 9). Mudar aqui; o app lê pelo RPC app_limits().
@@ -42,7 +40,7 @@ $$;
 -- Perfis (RF01, RF05)
 -- ---------------------------------------------------------------------------
 create table public.profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
+  id uuid primary key,                   -- mesmo id do usuário no Better Auth
   display_name text not null check (char_length(display_name) between 1 and 60),
   locale text not null default 'pt-BR' check (locale in ('pt-BR', 'en-US')),
   time_zone text not null,
@@ -555,7 +553,9 @@ $$;
 -- ---------------------------------------------------------------------------
 create sequence public.dc_change_seq;
 
-create type public.media_state as enum ('pending', 'attached', 'deleted');
+-- pending: caminho reservado; uploaded: a API conferiu o objeto no bucket (tamanho e tipo);
+-- attached: faz parte de um momento publicado.
+create type public.media_state as enum ('pending', 'uploaded', 'attached', 'deleted');
 
 create table public.media_assets (
   id uuid primary key,                   -- gerado pelo app, faz parte do caminho do objeto
@@ -599,11 +599,8 @@ create table public.reactions (
   primary key (moment_id, user_id)
 );
 
--- Bucket privado. Fotos só saem por URL assinada de curta duração, que passa por RLS.
-insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
-values ('moments', 'moments', false, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
-on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit,
-  allowed_mime_types = excluded.allowed_mime_types;
+-- Fotos ficam num bucket privado (Railway Buckets, compatível com S3). Upload e leitura
+-- só por URL assinada de curta duração, emitida pela API depois destas checagens.
 
 -- Reserva o caminho de uma foto antes do upload. Só para vínculo ativo.
 create or replace function public.register_media(p_media_id uuid, p_space_id uuid) returns jsonb
@@ -635,6 +632,21 @@ begin
   return jsonb_build_object('status', 'ok', 'path', v_path);
 end $$;
 
+-- Chamada pela API (papel de serviço, NÃO por authenticated) depois de conferir no bucket
+-- que o objeto existe, o tamanho e o tipo. Recusa fora do limite.
+create or replace function public.dc_mark_media_uploaded(p_media_id uuid, p_bytes bigint, p_mime text)
+returns text
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if p_bytes is null or p_bytes <= 0 or p_bytes > public.dc_setting_int('photo_max_bytes')
+     or p_mime not in ('image/jpeg', 'image/png', 'image/webp') then
+    return 'media_invalid';
+  end if;
+  update public.media_assets set state = 'uploaded', bytes = p_bytes, mime = p_mime
+   where id = p_media_id and state in ('pending', 'uploaded');
+  return case when found then 'ok' else 'not_found' end;
+end $$;
+
 -- Publicar (RF03). Idempotente pela identidade do app; sem ressurreição; sem retarget.
 create or replace function public.publish_moment(
   p_id uuid, p_space_id uuid, p_body text, p_media_id uuid default null
@@ -646,7 +658,6 @@ declare
   v_hash bytea;
   v_existing public.moments;
   v_media public.media_assets;
-  v_obj record;
   v_row public.moments;
 begin
   v_hash := public.dc_hash(coalesce(p_space_id::text, '') || '|' || coalesce(v_body, '') || '|' || coalesce(p_media_id::text, ''));
@@ -678,24 +689,19 @@ begin
     raise exception using errcode = 'P0001', message = 'dc:text_too_long';
   end if;
 
-  -- 3) Foto: precisa estar no armazenamento privado, no caminho reservado, dentro do limite.
+  -- 3) Foto: a API já conferiu o objeto no bucket (dc_mark_media_uploaded).
   if p_media_id is not null then
     select * into v_media from public.media_assets where id = p_media_id for update;
-    if v_media.id is null or v_media.owner_id <> v_uid or v_media.space_id <> p_space_id
-       or v_media.state <> 'pending' then
+    if v_media.id is null or v_media.owner_id <> v_uid or v_media.space_id <> p_space_id then
       raise exception using errcode = 'P0001', message = 'dc:media_invalid';
     end if;
-    select (o.metadata->>'size')::bigint as size, o.metadata->>'mimetype' as mime into v_obj
-      from storage.objects o where o.bucket_id = 'moments' and o.name = v_media.object_path;
-    if not found then
+    if v_media.state = 'pending' then
       return jsonb_build_object('status', 'media_missing', 'id', p_id);
     end if;
-    if v_obj.size is null or v_obj.size > public.dc_setting_int('photo_max_bytes')
-       or v_obj.mime not in ('image/jpeg', 'image/png', 'image/webp') then
+    if v_media.state <> 'uploaded' then
       raise exception using errcode = 'P0001', message = 'dc:media_invalid';
     end if;
-    update public.media_assets set state = 'attached', bytes = v_obj.size, mime = v_obj.mime, moment_id = p_id
-     where id = p_media_id;
+    update public.media_assets set state = 'attached', moment_id = p_id where id = p_media_id;
   end if;
 
   insert into public.moments(id, author_id, space_id, body, media_id, content_hash)
@@ -862,10 +868,10 @@ create policy media_owner on public.media_assets for select to authenticated
   using (owner_id = auth.uid());
 -- pairing_invites, pairing_attempts e app_settings: sem policy = sem leitura direta.
 
-revoke all on all tables in schema public from anon, authenticated;
+revoke all on all tables in schema public from authenticated;
 grant select on public.profiles, public.couple_spaces, public.space_members, public.moments,
   public.reactions, public.media_assets to authenticated;
-revoke execute on all functions in schema public from public, anon;
+revoke execute on all functions in schema public from public;
 grant execute on function
   public.save_profile(text, text, text, text, text),
   public.save_notification_prefs(boolean, boolean, boolean),
@@ -880,13 +886,11 @@ to authenticated;
 grant execute on function public.dc_is_active_member(uuid, uuid), public.dc_partner_of(uuid),
   public.dc_active_space_of(uuid) to authenticated;
 
--- Storage: upload só no próprio caminho reservado, com vínculo ativo; leitura pelo dono
--- ou por membro ativo quando a foto está anexada a um momento publicado. As checagens ficam
--- em funções security definer porque media_assets/moments têm RLS própria.
+-- Checagens que a API faz, como a pessoa, antes de assinar URLs do bucket.
 create or replace function public.dc_can_upload_object(p_name text) returns boolean
 language sql stable security definer set search_path = public, pg_temp as $$
   select exists (select 1 from public.media_assets a
-                 where a.object_path = p_name and a.owner_id = auth.uid() and a.state = 'pending'
+                 where a.object_path = p_name and a.owner_id = auth.uid() and a.state in ('pending', 'uploaded')
                    and public.dc_is_active_member(a.space_id, auth.uid()))
 $$;
 create or replace function public.dc_can_read_object(p_name text) returns boolean
@@ -897,8 +901,3 @@ language sql stable security definer set search_path = public, pg_temp as $$
                    and (a.owner_id = auth.uid() or public.dc_is_active_member(a.space_id, auth.uid())))
 $$;
 grant execute on function public.dc_can_upload_object(text), public.dc_can_read_object(text) to authenticated;
-
-create policy moments_upload on storage.objects for insert to authenticated
-  with check (bucket_id = 'moments' and public.dc_can_upload_object(name));
-create policy moments_read on storage.objects for select to authenticated
-  using (bucket_id = 'moments' and public.dc_can_read_object(name));

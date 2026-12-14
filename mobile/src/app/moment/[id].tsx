@@ -7,7 +7,6 @@ import { HeartButton, HeartIcon, usePhotoUrl } from '../../components/MomentCard
 import { Button, Notice, Screen } from '../../components/ui';
 import { currentLocale } from '../../i18n';
 import { api, type MomentRow } from '../../lib/api';
-import { supabase } from '../../lib/supabase';
 import { useReactions } from '../../state/reactions';
 import { useActiveSpace } from '../../state/session';
 import { radius, space, type } from '../../theme';
@@ -25,8 +24,7 @@ export default function MomentDetail() {
     (async () => {
       try {
         // RLS decide: sem vínculo ativo (e sem autoria), a linha nem volta.
-        const { data, error } = await supabase.from('moments').select('id, state').eq('id', id).maybeSingle();
-        if (error) throw error;
+        const data = await api.momentState(id);
         if (!data) return setView({ kind: 'unavailable' });
         if (data.state === 'deleted') return setView({ kind: 'deleted' });
         // Busca a versão completa pela mesma função do mural.

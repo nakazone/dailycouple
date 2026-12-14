@@ -9,10 +9,9 @@ async function user(name, tz) {
   sessions.push(s);
   return s;
 }
-// Simula o upload no Storage (no Supabase real é a API de Storage que grava a linha).
-async function fakeUpload(path, size = 1000, mimetype = 'image/jpeg') {
-  await a.query(`insert into storage.objects(bucket_id, name, metadata) values ('moments', $1, $2)`,
-    [path, { size, mimetype }]);
+// A API confere o objeto no bucket e marca a mídia como enviada (papel de serviço).
+async function markUploaded(mediaId, size = 1000, mime = 'image/jpeg') {
+  return (await a.query('select public.dc_mark_media_uploaded($1, $2, $3) as r', [mediaId, size, mime])).rows[0].r;
 }
 
 beforeAll(async () => {
@@ -199,15 +198,19 @@ describe('momentos e reações (RF03, RF04, RF07)', () => {
     expect(reg.path).toBe(`${spaceId}/${naka.id}/${mediaId}`);
     const id = uuid();
     expect((await naka.rpc('publish_moment', id, spaceId, 'foto', mediaId)).status).toBe('media_missing');
-    await fakeUpload(reg.path, 6 * 1024 * 1024);
-    await expect(naka.rpc('publish_moment', uuid(), spaceId, 'grande', mediaId)).rejects.toThrow('dc:media_invalid');
-    await a.query(`update storage.objects set metadata = '{"size": 120000, "mimetype": "image/jpeg"}' where name = $1`, [reg.path]);
+    expect(await markUploaded(mediaId, 6 * 1024 * 1024)).toBe('media_invalid');
+    expect(await markUploaded(mediaId, 1000, 'image/gif')).toBe('media_invalid');
+    expect(await markUploaded(mediaId, 120000)).toBe('ok');
+    expect(await le.rpc('dc_can_read_object', reg.path)).toBe(false); // ainda não publicada
     expect((await naka.rpc('publish_moment', id, spaceId, 'foto', mediaId)).status).toBe('published');
-    // O parceiro enxerga o objeto (via policy de Storage); um terceiro não.
-    const seen = await le.rows(`select name from storage.objects where name = $1`, [reg.path]);
-    expect(seen).toHaveLength(1);
+    // O parceiro pode ler o objeto; um terceiro não; ninguém além do dono sobe nesse caminho.
+    expect(await le.rpc('dc_can_read_object', reg.path)).toBe(true);
     const stranger = await user('Estranho');
-    expect(await stranger.rows(`select name from storage.objects where name = $1`, [reg.path])).toHaveLength(0);
+    expect(await stranger.rpc('dc_can_read_object', reg.path)).toBe(false);
+    expect(await le.rpc('dc_can_upload_object', reg.path)).toBe(false);
+    // Excluir revoga leituras futuras da mídia.
+    await naka.rpc('delete_moment', id);
+    expect(await le.rpc('dc_can_read_object', reg.path)).toBe(false);
   });
 
   it('AC09: reação é estado desejado; repetir não alterna; versão antiga dá conflito', async () => {

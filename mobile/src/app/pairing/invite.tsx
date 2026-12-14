@@ -46,7 +46,13 @@ export default function InviteScreen() {
   }
 
   const expired = invite && new Date(invite.expires_at) <= new Date();
-  const link = invite ? Linking.createURL('/pairing/join', { queryParams: { t: invite.token } }) : '';
+  // Link https (Vercel) que abre o app; sem site configurado, usa o esquema do app.
+  const web = process.env.EXPO_PUBLIC_WEB_URL?.replace(/\/$/, '');
+  const link = !invite
+    ? ''
+    : web
+      ? `${web}/j/${invite.token}`
+      : Linking.createURL('/pairing/join', { queryParams: { t: invite.token } });
 
   async function create() {
     setBusy(true);

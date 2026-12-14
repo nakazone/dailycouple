@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Convite DailyCouple</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main>
+  <img src="/heart.svg" alt="" width="72" height="65">
+  <h1 id="title">Você recebeu um convite</h1>
+  <p id="body">Abra no aplicativo DailyCouple para pedir a conexão. Quem convidou ainda precisa confirmar que é você.</p>
+  <a class="button" id="open" href="#">Abrir no app</a>
+  <p class="muted" id="hint">Se o app não abrir, instale o DailyCouple e use o código que você recebeu.</p>
+</main>
+<script>
+  // O token fica só neste aparelho: a página não envia nada a servidor nem a análise.
+  (function () {
+    var m = location.pathname.match(/^\/j\/([A-Za-z0-9_-]+)$/);
+    var token = m ? m[1] : new URLSearchParams(location.search).get('t');
+    var en = (navigator.language || '').toLowerCase().indexOf('en') === 0;
+    if (en) {
+      document.documentElement.lang = 'en';
+      document.getElementById('title').textContent = 'You got an invite';
+      document.getElementById('body').textContent = 'Open it in the DailyCouple app to ask to connect. The person who invited you still needs to confirm it is you.';
+      document.getElementById('open').textContent = 'Open in the app';
+      document.getElementById('hint').textContent = "If the app doesn't open, install DailyCouple and use the code you received.";
+    }
+    var link = token ? 'dailycouple://pairing/join?t=' + encodeURIComponent(token) : 'dailycouple://pairing/join';
+    document.getElementById('open').href = link;
+    history.replaceState(null, '', '/j');
+  })();
+</script>
+</body>
+</html>

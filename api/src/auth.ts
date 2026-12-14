@@ -1,0 +1,34 @@
+// Autenticação por e-mail + código com Better Auth (biblioteca mantida; RF01 pede não
+// construir verificador próprio). O app recebe um token de sessão (plugin bearer).
+import { betterAuth } from 'better-auth';
+import { bearer, emailOTP } from 'better-auth/plugins';
+import type { Db } from './db.js';
+import type { SendCode } from './email.js';
+
+export function createAuth(opts: { db: Db; secret: string; baseURL: string; sendCode: SendCode; rateLimit?: boolean }) {
+  return betterAuth({
+    database: opts.db,
+    secret: opts.secret,
+    baseURL: opts.baseURL,
+    basePath: '/api/auth',
+    trustedOrigins: ['dailycouple://'],
+    advanced: { database: { generateId: 'uuid' } },
+    session: { expiresIn: 60 * 60 * 24 * 60, updateAge: 60 * 60 * 24 },
+    rateLimit: { enabled: opts.rateLimit ?? true, window: 60, max: 30, storage: 'database' },
+    plugins: [
+      bearer(),
+      emailOTP({
+        otpLength: 6,
+        expiresIn: 600,
+        allowedAttempts: 5,
+        storeOTP: 'hashed',
+        async sendVerificationOTP({ email, otp }, ctx) {
+          const lang = ctx?.request?.headers.get('accept-language') ?? '';
+          await opts.sendCode(email, otp, lang.toLowerCase().startsWith('en') ? 'en-US' : 'pt-BR');
+        },
+      }),
+    ],
+  });
+}
+
+export type Auth = ReturnType<typeof createAuth>;

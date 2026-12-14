@@ -1,0 +1,91 @@
+// Cliente HTTP da API (Railway). Guarda o token de sessão no armazenamento seguro.
+import * as SecureStore from 'expo-secure-store';
+import { NetworkError } from './outbox';
+
+export class ApiError extends Error {
+  constructor(public code: string, public httpStatus = 400) {
+    super(code);
+  }
+}
+
+const TOKEN_KEY = 'dc.session.token';
+const base = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+if (!process.env.EXPO_PUBLIC_API_URL) console.warn('DailyCouple: defina EXPO_PUBLIC_API_URL (veja .env.example).');
+
+let token: string | null | undefined;
+let lang = 'pt-BR';
+const listeners = new Set<() => void>();
+
+export function setRequestLanguage(l: string) {
+  lang = l;
+}
+
+export async function getToken() {
+  if (token === undefined) token = await SecureStore.getItemAsync(TOKEN_KEY);
+  return token;
+}
+
+export async function setToken(t: string | null) {
+  token = t;
+  if (t) await SecureStore.setItemAsync(TOKEN_KEY, t);
+  else await SecureStore.deleteItemAsync(TOKEN_KEY);
+  listeners.forEach((l) => l());
+}
+
+export function onTokenChange(l: () => void) {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
+export async function http<T>(
+  path: string,
+  opts: { method?: string; body?: unknown; auth?: boolean } = {},
+): Promise<{ data: T; headers: Headers }> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', 'Accept-Language': lang };
+  if (opts.auth !== false) {
+    const t = await getToken();
+    if (t) headers.Authorization = `Bearer ${t}`;
+  }
+  let res: Response;
+  try {
+    res = await fetch(base + path, {
+      method: opts.method ?? 'POST',
+      headers,
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+    });
+  } catch (e) {
+    throw new NetworkError(String(e));
+  }
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : null;
+  if (res.status === 401 && opts.auth !== false) {
+    await setToken(null); // sessão vencida ou revogada
+    throw new ApiError('not_authenticated', 401);
+  }
+  if (!res.ok) {
+    const code = (data && (data.error ?? data.code)) || 'unknown';
+    throw new ApiError(String(code).toLowerCase(), res.status);
+  }
+  return { data: data as T, headers: res.headers };
+}
+
+/** E-mail + código (Better Auth). */
+export const authApi = {
+  async sendCode(email: string) {
+    await http('/api/auth/email-otp/send-verification-otp', { body: { email, type: 'sign-in' }, auth: false });
+  },
+  async verify(email: string, otp: string) {
+    const { headers } = await http('/api/auth/sign-in/email-otp', { body: { email, otp }, auth: false });
+    const t = headers.get('set-auth-token');
+    if (!t) throw new ApiError('invalid_otp');
+    await setToken(t);
+  },
+  async signOut() {
+    try {
+      await http('/api/auth/sign-out', { body: {} });
+    } catch {
+      // Sem rede: a sessão local some mesmo assim; o servidor expira a dele.
+    }
+    await setToken(null);
+  },
+};
