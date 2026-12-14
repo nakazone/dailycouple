@@ -12,7 +12,11 @@ export function createAuth(opts: { db: Db; secret: string; baseURL: string; send
     baseURL: opts.baseURL,
     basePath: '/api/auth',
     trustedOrigins: ['dailycouple://'],
-    advanced: { database: { generateId: 'uuid' } },
+    advanced: {
+      database: { generateId: 'uuid' },
+      // O Railway repassa o IP do cliente neste cabeçalho; usado no limite de tentativas.
+      ipAddress: { ipAddressHeaders: ['x-forwarded-for'] },
+    },
     session: { expiresIn: 60 * 60 * 24 * 60, updateAge: 60 * 60 * 24 },
     rateLimit: { enabled: opts.rateLimit ?? true, window: 60, max: 30, storage: 'database' },
     plugins: [
