@@ -1,0 +1,119 @@
+// S07 - Hoje: assinatura, dois horários, compartilhar (ação principal), momento recente e próximo plano.
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { CoupleSignature } from '../../components/CoupleSignature';
+import { DualClock } from '../../components/DualClock';
+import { MomentCard } from '../../components/MomentCard';
+import { Button, Notice } from '../../components/ui';
+import { currentLocale } from '../../i18n';
+import { api, type MomentRow } from '../../lib/api';
+import { formatDay } from '../../lib/time';
+import { useOutbox } from '../../state/outbox';
+import { useActiveSpace, useSession } from '../../state/session';
+import { colors, radius, space, touch, type } from '../../theme';
+
+export default function Today() {
+  const { t } = useTranslation();
+  const { refresh } = useSession();
+  const active = useActiveSpace();
+  const { items } = useOutbox();
+  const [recent, setRecent] = useState<MomentRow[] | null>(null);
+  const [error, setError] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      await refresh();
+      setRecent(await api.listMoments(null, 3));
+      setError(false);
+    } catch {
+      setError(true); // sem cache antigo como prova de vínculo (RF09)
+    } finally {
+      setLoading(false);
+    }
+  }, [refresh]);
+
+  useFocusEffect(useCallback(() => void load(), [load]));
+
+  if (!active) return null;
+  const { me, partner } = active;
+  const pending = items.filter((i) => i.state !== 'draft' && i.state !== 'published');
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
+      <ScrollView
+        contentContainerStyle={{ padding: space.lg, gap: space.lg }}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.primary} />}
+      >
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+          <View style={{ flex: 1, gap: space.xs }}>
+            <CoupleSignature a={me.display_name} b={partner.display_name} />
+            <Text style={[type.caption, { textAlign: 'center' }]}>{formatDay(new Date(), me.time_zone, currentLocale())}</Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('today.profile')}
+            onPress={() => router.push('/account')}
+            style={{ width: touch, height: touch, borderRadius: touch / 2, backgroundColor: colors.beige, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Text style={type.label}>{me.display_name.slice(0, 1).toUpperCase()}</Text>
+          </Pressable>
+        </View>
+
+        <DualClock
+          me={{ name: me.display_name, zone: me.time_zone, city: me.city_label }}
+          partner={{ name: partner.display_name, zone: partner.time_zone, city: partner.city_label }}
+          hourCycle={me.hour_cycle}
+        />
+
+        <Button label={t('today.share')} onPress={() => router.push('/moment/new')} icon={<CameraIcon />} />
+
+        {pending.map((p) => (
+          <Notice key={p.id} tone={p.state === 'failed' ? 'danger' : 'beige'}>
+            {`${t(`moment.state.${p.state}`)}${p.failure ? ` · ${t(`moment.failure.${p.failure}`)}` : ''}`}
+          </Notice>
+        ))}
+
+        {error ? (
+          <Notice>
+            <View style={{ gap: space.sm }}>
+              <Text style={type.body}>{t('common.offline')}</Text>
+              <Button label={t('common.retry')} variant="text" onPress={load} />
+            </View>
+          </Notice>
+        ) : recent && recent.length === 0 ? (
+          <View style={{ gap: space.xs }}>
+            <Text style={type.label}>{t('today.emptyTitle')}</Text>
+            <Text style={type.caption}>{t('today.emptyBody')}</Text>
+          </View>
+        ) : recent?.[0] ? (
+          <MomentCard m={recent[0]} myId={me.id} partnerName={partner.display_name} />
+        ) : null}
+
+        {/* E2: próximo plano confirmado com horário; senão, próxima visita por data. */}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/(tabs)/plans')}
+          style={{ backgroundColor: colors.beige, borderRadius: radius.md, padding: space.md, gap: space.xs }}
+        >
+          <Text style={type.label}>{t('today.nextPlan')}</Text>
+          <Text style={type.caption}>{t('today.noPlan')}</Text>
+        </Pressable>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function CameraIcon() {
+  return (
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={colors.onPrimary} strokeWidth={1.8}>
+      <Path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+      <Circle cx={12} cy={13} r={3.5} />
+    </Svg>
+  );
+}
