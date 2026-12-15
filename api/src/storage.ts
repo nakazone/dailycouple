@@ -8,7 +8,7 @@ export interface Storage {
   presignGet(path: string): Promise<string>;
   head(path: string): Promise<{ size: number; contentType: string } | null>;
   /** Sobe um objeto pequeno por URL assinada (como o app), confere e apaga. */
-  selfTest?(): Promise<{ ok: boolean; step: string }>;
+  selfTest?(): Promise<{ ok: boolean; step: string; host?: string; pathStyle?: boolean }>;
 }
 
 export const UPLOAD_URL_TTL = 600;
@@ -42,7 +42,12 @@ export function s3Storage(cfg: NonNullable<Config['s3']>): Storage {
       try {
         const url = await getSignedUrl(client, new PutObjectCommand({ Bucket: cfg.bucket, Key: key, ContentType: 'image/jpeg' }), { expiresIn: 60 });
         const put = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]) });
-        if (!put.ok) return { ok: false, step: `put_${put.status}` };
+        if (!put.ok) {
+          // Só o código do erro do S3/R2 (ex.: SignatureDoesNotMatch, AccessDenied); sem segredos.
+          const code = /<Code>([^<]+)<\/Code>/.exec(await put.text())?.[1] ?? '';
+          const host = new URL(url).host.replace(/^[^.]+\./, '*.');
+          return { ok: false, step: `put_${put.status}_${code}`, host, pathStyle: cfg.forcePathStyle };
+        }
         const h = await client.send(new HeadObjectCommand({ Bucket: cfg.bucket, Key: key }));
         if (h.ContentLength !== 4) return { ok: false, step: 'head' };
         await client.send(new DeleteObjectCommand({ Bucket: cfg.bucket, Key: key }));
