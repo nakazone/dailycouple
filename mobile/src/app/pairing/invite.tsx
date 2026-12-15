@@ -47,7 +47,7 @@ export default function InviteScreen() {
 
   const expired = invite && new Date(invite.expires_at) <= new Date();
   // Link https (Vercel) que abre o app; sem site configurado, usa o esquema do app.
-  const web = process.env.EXPO_PUBLIC_WEB_URL?.replace(/\/$/, '');
+  const web = (process.env.EXPO_PUBLIC_WEB_URL ?? 'https://dailycouple.app').replace(/\/$/, '');
   const link = !invite
     ? ''
     : web
