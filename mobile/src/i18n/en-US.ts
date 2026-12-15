@@ -25,6 +25,9 @@ const enUS: Strings = {
     resend: 'Send another code',
     wrongCode: 'That code is wrong or expired. Check it or ask for a new one.',
     invalidEmail: 'Enter a valid email.',
+    google: 'Sign in with Google',
+    orEmail: 'Or use your email:',
+    googleFailed: 'Could not sign in with Google. Try again or use your email.',
   },
   profile: {
     title: 'Your profile',

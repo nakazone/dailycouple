@@ -1,9 +1,10 @@
 // S02 - Acesso e recuperação: e-mail + código do provedor (sem verificador próprio, RF01).
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 import { Button, Field, Notice, Screen } from '../components/ui';
+import { signInWithGoogle } from '../lib/google';
 import { ApiError, authApi } from '../lib/http';
 import { NetworkError } from '../lib/outbox';
 import { useSession } from '../state/session';
@@ -17,6 +18,27 @@ export default function SignIn() {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [google, setGoogle] = useState(false);
+
+  useEffect(() => {
+    void authApi.googleEnabled().then(setGoogle);
+  }, []);
+
+  async function withGoogle() {
+    setBusy(true);
+    setError(null);
+    try {
+      if ((await signInWithGoogle()) === 'ok') {
+        await refresh();
+        router.replace('/');
+      }
+    } catch (e) {
+      setError(e instanceof NetworkError ? t('common.offline') : t('signIn.googleFailed'));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const normalized = () => email.trim().toLowerCase();
 
@@ -51,6 +73,12 @@ export default function SignIn() {
   return (
     <Screen>
       <Text accessibilityRole="header" style={type.title}>{t('signIn.title')}</Text>
+      {google && !sent ? (
+        <>
+          <Button label={t('signIn.google')} variant="secondary" onPress={withGoogle} disabled={busy} />
+          <Text style={type.body}>{t('signIn.orEmail')}</Text>
+        </>
+      ) : null}
       <Field
         label={t('signIn.emailLabel')}
         value={email}

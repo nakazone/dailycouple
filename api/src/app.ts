@@ -48,6 +48,8 @@ export type AppDeps = {
   /** Rotas do Better Auth (/api/auth/*). */
   authHandler?: (req: Request) => Promise<Response>;
   clientIp?: (c: Context) => string;
+  /** Login social pelo navegador (/oauth/*). */
+  oauth?: Hono;
 };
 
 type Env = { Variables: { userId: string } };
@@ -84,6 +86,7 @@ export function createApp(deps: AppDeps) {
     const handler = deps.authHandler;
     app.on(['GET', 'POST'], '/api/auth/*', (c) => handler(c.req.raw));
   }
+  if (deps.oauth) app.route('/oauth', deps.oauth);
 
   app.use('/v1/*', async (c, next) => {
     const id = await deps.userIdFrom(c.req.raw);

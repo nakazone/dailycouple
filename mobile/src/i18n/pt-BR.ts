@@ -24,6 +24,9 @@ const ptBR = {
     resend: 'Enviar outro código',
     wrongCode: 'Código incorreto ou vencido. Confira ou peça outro.',
     invalidEmail: 'Digite um e-mail válido.',
+    google: 'Entrar com Google',
+    orEmail: 'Ou use seu e-mail:',
+    googleFailed: 'Não deu para entrar com Google. Tente de novo ou use seu e-mail.',
   },
   profile: {
     title: 'Seu perfil',

@@ -1,11 +1,11 @@
-// Autenticação por e-mail + código com Better Auth (biblioteca mantida; RF01 pede não
+// Autenticação por e-mail + código (e Google, se configurado) com Better Auth (biblioteca mantida; RF01 pede não
 // construir verificador próprio). O app recebe um token de sessão (plugin bearer).
 import { betterAuth } from 'better-auth';
 import { bearer, emailOTP } from 'better-auth/plugins';
 import type { Db } from './db.js';
 import type { SendCode } from './email.js';
 
-export function createAuth(opts: { db: Db; secret: string; baseURL: string; sendCode: SendCode; rateLimit?: boolean }) {
+export function createAuth(opts: { db: Db; secret: string; baseURL: string; sendCode: SendCode; rateLimit?: boolean; google?: { clientId: string; clientSecret: string } | null }) {
   return betterAuth({
     database: opts.db,
     secret: opts.secret,
@@ -17,6 +17,11 @@ export function createAuth(opts: { db: Db; secret: string; baseURL: string; send
       // O Railway repassa o IP do cliente neste cabeçalho; usado no limite de tentativas.
       ipAddress: { ipAddressHeaders: ['x-forwarded-for'] },
     },
+    // Google: a mesma pessoa que já entrou por e-mail continua na mesma conta.
+    socialProviders: opts.google
+      ? { google: { clientId: opts.google.clientId, clientSecret: opts.google.clientSecret, prompt: 'select_account' } }
+      : {},
+    account: { accountLinking: { enabled: true, trustedProviders: ['google'] } },
     session: { expiresIn: 60 * 60 * 24 * 60, updateAge: 60 * 60 * 24 },
     rateLimit: { enabled: opts.rateLimit ?? true, window: 60, max: 30, storage: 'database' },
     plugins: [

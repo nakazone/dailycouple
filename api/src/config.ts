@@ -26,6 +26,13 @@ export function loadConfig() {
     resendKey: process.env.RESEND_API_KEY ?? null,
     // Temporário: lista separada por vírgulas de e-mails cujo código sai no log (sem domínio no Resend).
     otpLogEmails: new Set((process.env.OTP_LOG_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)),
+    // Entrar com Google (opcional): cliente OAuth do tipo "Aplicativo da Web" no Google Cloud.
+    google:
+      process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+        ? { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET }
+        : null,
+    // Beta: aceita voltar para o Expo Go (exp://). Desligar quando o app for por build próprio.
+    oauthAllowExpoGo: process.env.OAUTH_ALLOW_EXPO_GO === 'true',
     // Sem domínio verificado no Resend, onboarding@resend.dev só entrega no e-mail dono da conta Resend.
     emailFrom: process.env.EMAIL_FROM ?? 'DailyCouple <onboarding@resend.dev>',
     // Fotos: opcional para a API subir. Sem bucket, login, convite e notas funcionam e as

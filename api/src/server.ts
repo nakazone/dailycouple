@@ -4,12 +4,17 @@ import { createAuth } from './auth.js';
 import { loadConfig } from './config.js';
 import { createPool } from './db.js';
 import { resendSender } from './email.js';
+import { oauthRoutes } from './oauth.js';
 import { migrate } from './migrate.js';
 import { s3Storage } from './storage.js';
 
 const cfg = loadConfig();
 const db = createPool(cfg.databaseUrl);
-const auth = createAuth({ db, secret: cfg.authSecret, baseURL: cfg.authUrl, sendCode: resendSender(cfg.resendKey, cfg.emailFrom, cfg.otpLogEmails) });
+const auth = createAuth({
+  db, secret: cfg.authSecret, baseURL: cfg.authUrl, sendCode: resendSender(cfg.resendKey, cfg.emailFrom, cfg.otpLogEmails),
+  google: cfg.google,
+});
+if (!cfg.google) console.warn('[auth] GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET ausentes: login com Google desligado');
 if (cfg.otpLogEmails.size) console.warn(`[auth] OTP_LOG_EMAILS ativo para ${cfg.otpLogEmails.size} e-mail(s): remova quando o domínio do Resend estiver verificado`);
 
 await migrate(db, auth);
@@ -19,6 +24,7 @@ const app = createApp({
   db,
   storage: cfg.s3 ? s3Storage(cfg.s3) : null,
   authHandler: (req) => auth.handler(req),
+  oauth: oauthRoutes(auth, { google: !!cfg.google, allowExpoGo: cfg.oauthAllowExpoGo, secure: cfg.authUrl.startsWith('https://') }),
   async userIdFrom(req) {
     const s = await auth.api.getSession({ headers: req.headers });
     return s?.user.id ?? null;

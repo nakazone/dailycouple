@@ -9,7 +9,7 @@ export class ApiError extends Error {
 }
 
 const TOKEN_KEY = 'dc.session.token';
-const base = (process.env.EXPO_PUBLIC_API_URL ?? 'https://dailycouple-production.up.railway.app').replace(/\/$/, '');
+export const base = (process.env.EXPO_PUBLIC_API_URL ?? 'https://dailycouple-production.up.railway.app').replace(/\/$/, '');
 
 
 let token: string | null | undefined;
@@ -79,6 +79,15 @@ export const authApi = {
     const t = headers.get('set-auth-token');
     if (!t) throw new ApiError('invalid_otp');
     await setToken(t);
+  },
+  /** Liga o botão do Google só se a API tiver as chaves. */
+  async googleEnabled() {
+    try {
+      const { data } = await http<{ google: boolean }>('/oauth/providers', { method: 'GET', auth: false });
+      return !!data?.google;
+    } catch {
+      return false;
+    }
   },
   async signOut() {
     try {
