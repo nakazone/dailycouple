@@ -53,6 +53,16 @@ export function createApp(deps: AppDeps) {
 
   app.get('/health', (c) => c.json({ ok: true, storage: !!deps.storage }));
 
+  // Diagnóstico do bucket: no máximo uma verificação por minuto.
+  let lastCheck: { at: number; result: unknown } | null = null;
+  app.get('/health/storage', async (c) => {
+    if (!deps.storage?.selfTest) return c.json({ ok: false, step: 'not_configured' });
+    if (!lastCheck || Date.now() - lastCheck.at > 60_000) {
+      lastCheck = { at: Date.now(), result: await deps.storage.selfTest() };
+    }
+    return c.json(lastCheck.result);
+  });
+
   app.use('/v1/media/*', async (c, next) => {
     if (!deps.storage) return c.json({ error: 'storage_unavailable' }, 503);
     await next();

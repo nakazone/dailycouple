@@ -1,5 +1,5 @@
 // Bucket privado compatível com S3 (Railway Buckets). Só URLs assinadas e curtas.
-import { HeadObjectCommand, PutObjectCommand, GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, HeadObjectCommand, PutObjectCommand, GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import type { Config } from './config.js';
 
@@ -7,6 +7,8 @@ export interface Storage {
   presignPut(path: string, contentType: string): Promise<string>;
   presignGet(path: string): Promise<string>;
   head(path: string): Promise<{ size: number; contentType: string } | null>;
+  /** Sobe um objeto pequeno por URL assinada (como o app), confere e apaga. */
+  selfTest?(): Promise<{ ok: boolean; step: string }>;
 }
 
 export const UPLOAD_URL_TTL = 600;
@@ -33,6 +35,20 @@ export function s3Storage(cfg: NonNullable<Config['s3']>): Storage {
       } catch (e) {
         if ((e as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 404) return null;
         throw e;
+      }
+    },
+    async selfTest() {
+      const key = '_health/check.jpg';
+      try {
+        const url = await getSignedUrl(client, new PutObjectCommand({ Bucket: cfg.bucket, Key: key, ContentType: 'image/jpeg' }), { expiresIn: 60 });
+        const put = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]) });
+        if (!put.ok) return { ok: false, step: `put_${put.status}` };
+        const h = await client.send(new HeadObjectCommand({ Bucket: cfg.bucket, Key: key }));
+        if (h.ContentLength !== 4) return { ok: false, step: 'head' };
+        await client.send(new DeleteObjectCommand({ Bucket: cfg.bucket, Key: key }));
+        return { ok: true, step: 'done' };
+      } catch (e) {
+        return { ok: false, step: (e as Error).name };
       }
     },
   };
