@@ -9,8 +9,8 @@ export class ApiError extends Error {
 }
 
 const TOKEN_KEY = 'dc.session.token';
-const base = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
-if (!process.env.EXPO_PUBLIC_API_URL) console.warn('DailyCouple: defina EXPO_PUBLIC_API_URL (veja .env.example).');
+const base = (process.env.EXPO_PUBLIC_API_URL ?? 'https://dailycouple-production.up.railway.app').replace(/\/$/, '');
+
 
 let token: string | null | undefined;
 let lang = 'pt-BR';
