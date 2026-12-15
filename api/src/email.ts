@@ -4,8 +4,17 @@ import { isProd } from './config.js';
 
 export type SendCode = (to: string, code: string, locale: 'pt-BR' | 'en-US') => Promise<void>;
 
-export function resendSender(apiKey: string | null, from: string): SendCode {
+/**
+ * logOnly: e-mails (minúsculos) cujo código vai só para o log do servidor, sem envio.
+ * Ponte temporária para a beta dos fundadores enquanto não há domínio verificado no
+ * Resend (que, sem domínio, só entrega para o dono da conta). Desligado por padrão.
+ */
+export function resendSender(apiKey: string | null, from: string, logOnly: Set<string> = new Set()): SendCode {
   return async (to, code, locale) => {
+    if (logOnly.has(to.trim().toLowerCase())) {
+      console.info(`[auth] código de acesso (OTP_LOG_EMAILS) para ${to}: ${code}`);
+      return;
+    }
     const subject = locale === 'en-US' ? `Your DailyCouple code: ${code}` : `Seu código do DailyCouple: ${code}`;
     const text =
       locale === 'en-US'

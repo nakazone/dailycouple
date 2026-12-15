@@ -24,6 +24,8 @@ export function loadConfig() {
     authSecret: need('BETTER_AUTH_SECRET'),
     authUrl: need('BETTER_AUTH_URL'), // URL pública da API, ex.: https://api.dailycouple.app
     resendKey: process.env.RESEND_API_KEY ?? null,
+    // Temporário: lista separada por vírgulas de e-mails cujo código sai no log (sem domínio no Resend).
+    otpLogEmails: new Set((process.env.OTP_LOG_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)),
     // Sem domínio verificado no Resend, onboarding@resend.dev só entrega no e-mail dono da conta Resend.
     emailFrom: process.env.EMAIL_FROM ?? 'DailyCouple <onboarding@resend.dev>',
     // Fotos: opcional para a API subir. Sem bucket, login, convite e notas funcionam e as

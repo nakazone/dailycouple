@@ -9,7 +9,8 @@ import { s3Storage } from './storage.js';
 
 const cfg = loadConfig();
 const db = createPool(cfg.databaseUrl);
-const auth = createAuth({ db, secret: cfg.authSecret, baseURL: cfg.authUrl, sendCode: resendSender(cfg.resendKey, cfg.emailFrom) });
+const auth = createAuth({ db, secret: cfg.authSecret, baseURL: cfg.authUrl, sendCode: resendSender(cfg.resendKey, cfg.emailFrom, cfg.otpLogEmails) });
+if (cfg.otpLogEmails.size) console.warn(`[auth] OTP_LOG_EMAILS ativo para ${cfg.otpLogEmails.size} e-mail(s): remova quando o domínio do Resend estiver verificado`);
 
 await migrate(db, auth);
 if (!cfg.s3) console.warn('[api] bucket não configurado (AWS_ENDPOINT_URL): fotos desativadas');
