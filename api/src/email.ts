@@ -30,6 +30,11 @@ export function resendSender(apiKey: string | null, from: string, logOnly: Set<s
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from, to, subject, text }),
     });
-    if (!res.ok) throw new Error(`Falha ao enviar e-mail: ${res.status}`);
+    if (!res.ok) {
+      const body = (await res.text().catch(() => '')).slice(0, 300);
+      console.error(`[auth] Resend recusou o envio (${res.status}): ${body}`);
+      throw new Error(`Falha ao enviar e-mail: ${res.status}`);
+    }
+    console.info(`[auth] e-mail de código aceito pelo Resend (${res.status})`);
   };
 }
