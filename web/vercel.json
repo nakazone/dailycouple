@@ -1,8 +1,8 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/j", "destination": "/join.html" },
-    { "source": "/j/:token", "destination": "/join.html" }
+    { "source": "/j", "destination": "/join" },
+    { "source": "/j/:token", "destination": "/join" }
   ],
   "headers": [
     {
