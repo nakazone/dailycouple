@@ -2,6 +2,7 @@
 import { NetworkError, type PublishResult, type RegisterResult } from './outbox';
 import type { SetReactionResult } from './reactions';
 import type { AppLocale, HourCycle } from './time';
+import type { Plan } from './plans';
 import { ApiError, http } from './http';
 
 export { ApiError };
@@ -119,4 +120,33 @@ export const api = {
   },
   momentState: async (id: string) =>
     (await http<{ id: string; state: 'published' | 'deleted' } | null>(`/v1/moments/${id}/state`, { method: 'GET' })).data,
+
+  // E2 - planos
+  listPlans: () => rpc<Plan[]>('list_plans'),
+  nextPlan: () => rpc<Plan | null>('next_plan'),
+  proposePlan: (args: PlanArgs & { p_id: string; p_space_id: string }) => rpc<PlanResult>('propose_plan', args),
+  proposeChange: (args: PlanArgs & { p_plan_id: string; p_base_version: number }) => rpc<PlanResult>('propose_change', args),
+  respondPlan: (revisionId: string, response: 'accept' | 'decline') =>
+    rpc<PlanResult>('respond_plan', { p_revision_id: revisionId, p_response: response }),
+  cancelPlan: (planId: string) => rpc<PlanResult>('cancel_plan', { p_plan_id: planId }),
+};
+
+export type PlanArgs = {
+  p_kind: 'remote' | 'in_person';
+  p_activity: string;
+  p_local_date: string;
+  p_local_time: string | null;
+  p_zone: string;
+  p_duration_minutes: number | null;
+  p_link: string | null;
+  p_note: string | null;
+  p_occurrence: 'earlier' | 'later' | null;
+};
+
+export type PlanResult = {
+  status: string;
+  plan?: Plan;
+  suggestion?: string;
+  earlier?: string;
+  later?: string;
 };

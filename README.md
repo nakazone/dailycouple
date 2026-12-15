@@ -24,13 +24,13 @@ encerramento do vínculo.
 
 ```
 api/
-  db/migrations/      platform.sql (papel e auth.uid) + e1_first_exchange.sql (esquema, RLS, funções)
-  db/tests/           AC01-AC10 no nível do banco (18 testes)
+  db/migrations/      platform.sql (papel e auth.uid), e1_first_exchange.sql, e2_plans.sql
+  db/tests/           AC01-AC18 no nível do banco (31 testes)
   src/                app.ts (rotas), auth.ts, storage.ts, email.ts, migrate.ts, server.ts
   test/app.test.ts    ponta a ponta com Better Auth real e Postgres (4 testes)
   railway.json
 mobile/
-  src/app/            telas (Expo Router): S01-S09, S13-S15; S10 com aviso de E2
+  src/app/            telas (Expo Router): S01-S15
   src/lib/            http.ts e api.ts (cliente), time.ts, outbox.ts (fila), reactions.ts, text.ts
   src/state/          sessão/vínculo, fila e reações
   test/               fusos, fila, reações, textos e paridade PT/EN (22 testes)
@@ -93,9 +93,9 @@ os tipos passam e os 44 testes passam (18 do banco, 4 da API, 22 do app).
 - O limite por IP está em memória (uma instância). Com mais réplicas, mover para o Postgres.
 - Job de limpeza: uploads não publicados em 24 h e objetos de momentos excluídos.
 
-**E2 - Tempo juntos**: tabelas `plans`/`plan_revisions`/`plan_responses`, aceite por revisão,
-remarcação mantendo o acordo vigente, visita só com data, validação no servidor de horário
-inexistente/repetido e antecedência de 5 min (AC11-AC18). `resolveWallTime` já existe no app.
+**E2 - Tempo juntos (feito)**: revisões imutáveis, aceite pela revisão exibida, remarcação que mantém o
+acordo vigente, visita só com data, horário inexistente/repetido e antecedência de 5 min validados no
+servidor (AC11-AC18). Telas S10-S12 e próximo encontro em Hoje.
 
 **E3 - Continuidade**: avisos e lembretes (30 min antes, silêncio 22h-8h), exportação
 autoral, exclusão da conta, retenção da seção 9.

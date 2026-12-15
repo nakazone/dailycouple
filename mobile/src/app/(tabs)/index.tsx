@@ -12,6 +12,8 @@ import { Button, Notice } from '../../components/ui';
 import { currentLocale } from '../../i18n';
 import { api, type MomentRow } from '../../lib/api';
 import { formatDay } from '../../lib/time';
+import type { Plan } from '../../lib/plans';
+import { PlanTimes } from '../../components/PlanSummary';
 import { useOutbox } from '../../state/outbox';
 import { useActiveSpace, useSession } from '../../state/session';
 import { colors, radius, space, touch, type } from '../../theme';
@@ -22,6 +24,7 @@ export default function Today() {
   const active = useActiveSpace();
   const { items } = useOutbox();
   const [recent, setRecent] = useState<MomentRow[] | null>(null);
+  const [next, setNext] = useState<Plan | null>(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -29,7 +32,9 @@ export default function Today() {
     setLoading(true);
     try {
       await refresh();
-      setRecent(await api.listMoments(null, 3));
+      const [moments, plan] = await Promise.all([api.listMoments(null, 3), api.nextPlan()]);
+      setRecent(moments);
+      setNext(plan);
       setError(false);
     } catch {
       setError(true); // sem cache antigo como prova de vínculo (RF09)
@@ -95,14 +100,23 @@ export default function Today() {
           <MomentCard m={recent[0]} myId={me.id} partnerName={partner.display_name} />
         ) : null}
 
-        {/* E2: próximo plano confirmado com horário; senão, próxima visita por data. */}
+        {/* Próximo plano confirmado (com horário primeiro; senão visita por data). Propostas não entram aqui. */}
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.push('/(tabs)/plans')}
+          onPress={() => (next ? router.push({ pathname: '/plan/[id]', params: { id: next.id } }) : router.push('/(tabs)/plans'))}
           style={{ backgroundColor: colors.beige, borderRadius: radius.md, padding: space.md, gap: space.xs }}
         >
-          <Text style={type.label}>{t('today.nextPlan')}</Text>
-          <Text style={type.caption}>{t('today.noPlan')}</Text>
+          <Text style={type.label}>{next?.confirmed ? next.confirmed.activity : t('today.nextPlan')}</Text>
+          {next?.confirmed ? (
+            <PlanTimes
+              compact
+              rev={next.confirmed}
+              me={{ zone: me.time_zone, hourCycle: me.hour_cycle }}
+              partner={{ name: partner.display_name, zone: partner.time_zone }}
+            />
+          ) : (
+            <Text style={type.caption}>{t('today.noPlan')}</Text>
+          )}
         </Pressable>
       </ScrollView>
     </SafeAreaView>

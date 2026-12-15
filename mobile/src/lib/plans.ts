@@ -1,0 +1,98 @@
+// Planos (RF06): tipos vindos da API e formatação nos dois fusos. Puro e testável.
+import { DateTime } from 'luxon';
+import { dayOffset, formatTime, type AppLocale, type HourCycle } from './time';
+
+export type PlanKind = 'remote' | 'in_person';
+export type PlanState = 'proposed' | 'confirmed' | 'declined' | 'cancelled';
+
+export type Revision = {
+  id: string;
+  plan_id: string;
+  rev_no: number;
+  proposer_id: string;
+  kind: PlanKind;
+  activity: string;
+  starts_at: string | null;
+  origin_zone: string | null;
+  duration_minutes: number | null;
+  local_date: string | null; // visita por data (YYYY-MM-DD)
+  ref_zone: string | null;
+  link: string | null;
+  note: string | null;
+};
+
+export type Plan = {
+  id: string;
+  state: PlanState;
+  version: number;
+  created_by: string;
+  confirmed: Revision | null;
+  pending: Revision | null;
+  latest: Revision;
+  is_past?: boolean;
+};
+
+export const DURATIONS = [15, 30, 45, 60, 90, 120, 180, 240];
+
+/** Data por extenso no fuso dado: "qua., 16 de dez." */
+export function formatDate(instant: Date, zone: string, locale: AppLocale): string {
+  return new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: zone }).format(instant);
+}
+
+/** Data de calendário sem fuso (visita por data): não converte, é a mesma data para os dois. */
+export function formatLocalDate(isoDate: string, locale: AppLocale): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(y, m - 1, d)),
+  );
+}
+
+export type SideTime = { time: string; date: string; dayOffset: number };
+
+/** Mesmo instante nos dois fusos (S11/S12). Retorna null para visita por data. */
+export function bothSides(
+  rev: Pick<Revision, 'starts_at'>,
+  myZone: string,
+  partnerZone: string,
+  locale: AppLocale,
+  hourCycle: HourCycle,
+): { me: SideTime; partner: SideTime } | null {
+  if (!rev.starts_at) return null;
+  const at = new Date(rev.starts_at);
+  return {
+    me: { time: formatTime(at, myZone, locale, hourCycle), date: formatDate(at, myZone, locale), dayOffset: 0 },
+    partner: {
+      time: formatTime(at, partnerZone, locale, hourCycle),
+      date: formatDate(at, partnerZone, locale),
+      dayOffset: dayOffset(at, myZone, partnerZone),
+    },
+  };
+}
+
+/** Em quantos dias (calendário do fuso de referência) é a visita por data. */
+export function daysUntilVisit(localDate: string, refZone: string, now = new Date()): number {
+  const today = DateTime.fromJSDate(now).setZone(refZone).startOf('day');
+  const target = DateTime.fromISO(localDate, { zone: refZone }).startOf('day');
+  return Math.round(target.diff(today, 'days').days);
+}
+
+export function pad2(n: number) {
+  return String(n).padStart(2, '0');
+}
+
+/** Campos do formulário a partir dos componentes escolhidos no seletor (horário de parede). */
+export function wallFields(date: Date, time: Date | null) {
+  return {
+    p_local_date: `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`,
+    p_local_time: time ? `${pad2(time.getHours())}:${pad2(time.getMinutes())}` : null,
+  };
+}
+
+export type PlanSection = 'pending' | 'upcoming' | 'past';
+
+/** Agrupa para S10: propostas pendentes, confirmados futuros e passados/encerrados. */
+export function sectionOf(p: Plan): PlanSection {
+  if (p.state === 'cancelled' || p.state === 'declined' || p.is_past) return 'past';
+  if (p.state === 'proposed' || p.pending) return 'pending';
+  return 'upcoming';
+}

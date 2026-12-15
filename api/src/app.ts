@@ -25,6 +25,14 @@ const RPC: Record<string, { params: string[]; returnsRows?: boolean }> = {
   set_reaction: { params: ['p_moment_id', 'p_active', 'p_base_version'] },
   list_moments: { params: ['p_before_seq', 'p_limit'], returnsRows: true },
   app_limits: { params: [] },
+  // E2 - planos
+  propose_plan: { params: ['p_id', 'p_space_id', 'p_kind', 'p_activity', 'p_local_date', 'p_local_time', 'p_zone', 'p_duration_minutes', 'p_link', 'p_note', 'p_occurrence'] },
+  propose_change: { params: ['p_plan_id', 'p_base_version', 'p_kind', 'p_activity', 'p_local_date', 'p_local_time', 'p_zone', 'p_duration_minutes', 'p_link', 'p_note', 'p_occurrence'] },
+  respond_plan: { params: ['p_revision_id', 'p_response'] },
+  cancel_plan: { params: ['p_plan_id'] },
+  list_plans: { params: [] },
+  next_plan: { params: [] },
+  preview_wall_time: { params: ['p_local_date', 'p_local_time', 'p_zone'] },
 };
 
 /** Limite por origem (IP) nas buscas de convite, além do limite por conta no banco (RF02). */

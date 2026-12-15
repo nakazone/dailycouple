@@ -119,6 +119,15 @@ describe('API', () => {
     expect((await rpc(le, 'set_reaction', { p_moment_id: momentId, p_active: true, p_base_version: 0 })).json.status).toBe('ok');
     expect((await rpc(naka, 'list_moments', {})).json[0].partner_reacted).toBe(true);
 
+    // Plano: Naka propõe 19:00 em LA; Lê aceita a revisão exibida.
+    const plan = (await rpc(naka, 'propose_plan', { p_id: crypto.randomUUID(), p_space_id: spaceId, p_kind: 'remote',
+      p_activity: 'Nosso date', p_local_date: '2027-12-16', p_local_time: '19:00', p_zone: 'America/Los_Angeles',
+      p_duration_minutes: 60 })).json;
+    expect(plan.status).toBe('ok');
+    const acc = (await rpc(le, 'respond_plan', { p_revision_id: plan.plan.pending.id, p_response: 'accept' })).json;
+    expect(acc.plan.state).toBe('confirmed');
+    expect((await rpc(naka, 'next_plan')).json.id).toBe(plan.plan.id);
+
     expect((await rpc(le, 'end_space', { p_space_id: spaceId })).json.status).toBe('ended');
     expect((await req('/v1/media/read-url', { token: le, body: { path: list[0].media_path } })).status).toBe(403);
     expect((await req('/v1/media/read-url', { token: naka, body: { path: list[0].media_path } })).status).toBe(200); // arquivo autoral
