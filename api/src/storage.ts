@@ -12,7 +12,7 @@ export interface Storage {
 export const UPLOAD_URL_TTL = 600;
 export const READ_URL_TTL = 300;
 
-export function s3Storage(cfg: Config['s3']): Storage {
+export function s3Storage(cfg: NonNullable<Config['s3']>): Storage {
   const client = new S3Client({
     endpoint: cfg.endpoint,
     region: cfg.region,

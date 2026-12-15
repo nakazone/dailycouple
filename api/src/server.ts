@@ -12,10 +12,11 @@ const db = createPool(cfg.databaseUrl);
 const auth = createAuth({ db, secret: cfg.authSecret, baseURL: cfg.authUrl, sendCode: resendSender(cfg.resendKey, cfg.emailFrom) });
 
 await migrate(db, auth);
+if (!cfg.s3) console.warn('[api] bucket não configurado (AWS_ENDPOINT_URL): fotos desativadas');
 
 const app = createApp({
   db,
-  storage: s3Storage(cfg.s3),
+  storage: cfg.s3 ? s3Storage(cfg.s3) : null,
   authHandler: (req) => auth.handler(req),
   async userIdFrom(req) {
     const s = await auth.api.getSession({ headers: req.headers });

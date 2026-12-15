@@ -125,6 +125,13 @@ describe('API', () => {
     expect((await req(`/v1/moments/${momentId}/state`, { token: le, method: 'GET' })).json).toBeNull();
   });
 
+  it('sem bucket configurado, rotas de foto respondem 503 e o resto funciona', async () => {
+    const noStorage = createApp({ db, storage: null, userIdFrom: async () => crypto.randomUUID() });
+    const r = await noStorage.request('/v1/media', { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } });
+    expect(r.status).toBe(503);
+    expect((await noStorage.request('/health').then((x) => x.json())).storage).toBe(false);
+  });
+
   it('limita buscas de convite por IP', async () => {
     const t = await signIn('ip@example.com');
     await rpc(t, 'save_profile', { p_display_name: 'Ip', p_locale: 'pt-BR', p_time_zone: 'America/Sao_Paulo' });

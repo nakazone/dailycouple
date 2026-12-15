@@ -33,7 +33,8 @@ const PAIRING_PER_IP_PER_HOUR = 30;
 
 export type AppDeps = {
   db: Db;
-  storage: Storage;
+  /** null = bucket não configurado: rotas de foto respondem 503. */
+  storage: Storage | null;
   /** Resolve a pessoa a partir da requisição (Better Auth em produção). */
   userIdFrom: (req: Request) => Promise<string | null>;
   /** Rotas do Better Auth (/api/auth/*). */
@@ -50,7 +51,16 @@ export function createApp(deps: AppDeps) {
 
   app.use('*', cors({ origin: (o) => o ?? '*', allowHeaders: ['Authorization', 'Content-Type'], exposeHeaders: ['set-auth-token'] }));
 
-  app.get('/health', (c) => c.json({ ok: true }));
+  app.get('/health', (c) => c.json({ ok: true, storage: !!deps.storage }));
+
+  app.use('/v1/media/*', async (c, next) => {
+    if (!deps.storage) return c.json({ error: 'storage_unavailable' }, 503);
+    await next();
+  });
+  app.use('/v1/media', async (c, next) => {
+    if (!deps.storage) return c.json({ error: 'storage_unavailable' }, 503);
+    await next();
+  });
 
   if (deps.authHandler) {
     const handler = deps.authHandler;
@@ -120,7 +130,7 @@ export function createApp(deps: AppDeps) {
       path?: string;
     };
     if (reg.status !== 'ok') return c.json(reg);
-    return c.json({ ...reg, upload_url: await deps.storage.presignPut(reg.path!, 'image/jpeg') });
+    return c.json({ ...reg, upload_url: await deps.storage!.presignPut(reg.path!, 'image/jpeg') });
   });
 
   // Foto, passo 2: confere o objeto no bucket e marca como enviado.
@@ -128,7 +138,7 @@ export function createApp(deps: AppDeps) {
     const { path } = (await c.req.json()) as { path: string };
     const can = await asUser(deps.db, c.get('userId'), (cl) => call(cl, 'dc_can_upload_object', [path]));
     if (!can) return c.json({ status: 'forbidden' }, 403);
-    const obj = await deps.storage.head(path);
+    const obj = await deps.storage!.head(path);
     if (!obj) return c.json({ status: 'media_missing' });
     const mediaId = path.split('/').at(-1);
     const r = await deps.db.query('select public.dc_mark_media_uploaded($1, $2, $3) as r', [mediaId, obj.size, obj.contentType]);
@@ -140,7 +150,7 @@ export function createApp(deps: AppDeps) {
     const { path } = (await c.req.json()) as { path: string };
     const can = await asUser(deps.db, c.get('userId'), (cl) => call(cl, 'dc_can_read_object', [path]));
     if (!can) return c.json({ error: 'forbidden' }, 403);
-    return c.json({ url: await deps.storage.presignGet(path) });
+    return c.json({ url: await deps.storage!.presignGet(path) });
   });
 
   return app;

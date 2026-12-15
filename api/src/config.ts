@@ -11,6 +11,10 @@ function either(a: string, b: string): string {
   return v;
 }
 
+function hasAny(...names: string[]) {
+  return names.some((n) => !!process.env[n]);
+}
+
 export const isProd = process.env.NODE_ENV === 'production';
 
 export function loadConfig() {
@@ -22,15 +26,19 @@ export function loadConfig() {
     resendKey: process.env.RESEND_API_KEY ?? null,
     // Sem domínio verificado no Resend, onboarding@resend.dev só entrega no e-mail dono da conta Resend.
     emailFrom: process.env.EMAIL_FROM ?? 'DailyCouple <onboarding@resend.dev>',
-    s3: {
-      // Aceita os nomes que o Railway Bucket expõe (AWS_*) ou S3_* definidos à mão.
-      endpoint: either('AWS_ENDPOINT_URL', 'S3_ENDPOINT'),
-      region: process.env.AWS_DEFAULT_REGION ?? process.env.S3_REGION ?? 'auto',
-      bucket: either('AWS_S3_BUCKET_NAME', 'S3_BUCKET'),
-      accessKeyId: either('AWS_ACCESS_KEY_ID', 'S3_ACCESS_KEY_ID'),
-      secretAccessKey: either('AWS_SECRET_ACCESS_KEY', 'S3_SECRET_ACCESS_KEY'),
-      forcePathStyle: (process.env.AWS_S3_URL_STYLE ?? '') === 'path' || process.env.S3_FORCE_PATH_STYLE === 'true',
-    },
+    // Fotos: opcional para a API subir. Sem bucket, login, convite e notas funcionam e as
+    // rotas de foto respondem 503 "storage_unavailable".
+    s3: hasAny('AWS_ENDPOINT_URL', 'S3_ENDPOINT')
+      ? {
+          // Aceita os nomes que o Railway Bucket expõe (AWS_*) ou S3_* definidos à mão.
+          endpoint: either('AWS_ENDPOINT_URL', 'S3_ENDPOINT'),
+          region: process.env.AWS_DEFAULT_REGION || process.env.S3_REGION || 'auto',
+          bucket: either('AWS_S3_BUCKET_NAME', 'S3_BUCKET'),
+          accessKeyId: either('AWS_ACCESS_KEY_ID', 'S3_ACCESS_KEY_ID'),
+          secretAccessKey: either('AWS_SECRET_ACCESS_KEY', 'S3_SECRET_ACCESS_KEY'),
+          forcePathStyle: (process.env.AWS_S3_URL_STYLE ?? '') === 'path' || process.env.S3_FORCE_PATH_STYLE === 'true',
+        }
+      : null,
   };
 }
 export type Config = ReturnType<typeof loadConfig>;
