@@ -5,6 +5,12 @@ function need(name: string): string {
   return v;
 }
 
+function either(a: string, b: string): string {
+  const v = process.env[a] || process.env[b];
+  if (!v) throw new Error(`Variável de ambiente ausente: ${a} (ou ${b})`);
+  return v;
+}
+
 export const isProd = process.env.NODE_ENV === 'production';
 
 export function loadConfig() {
@@ -14,15 +20,16 @@ export function loadConfig() {
     authSecret: need('BETTER_AUTH_SECRET'),
     authUrl: need('BETTER_AUTH_URL'), // URL pública da API, ex.: https://api.dailycouple.app
     resendKey: process.env.RESEND_API_KEY ?? null,
-    emailFrom: process.env.EMAIL_FROM ?? 'DailyCouple <acesso@dailycouple.app>',
+    // Sem domínio verificado no Resend, onboarding@resend.dev só entrega no e-mail dono da conta Resend.
+    emailFrom: process.env.EMAIL_FROM ?? 'DailyCouple <onboarding@resend.dev>',
     s3: {
-      // Railway Buckets: copie as credenciais do bucket para estas variáveis.
-      endpoint: need('S3_ENDPOINT'),
-      region: process.env.S3_REGION ?? 'auto',
-      bucket: need('S3_BUCKET'),
-      accessKeyId: need('S3_ACCESS_KEY_ID'),
-      secretAccessKey: need('S3_SECRET_ACCESS_KEY'),
-      forcePathStyle: process.env.S3_FORCE_PATH_STYLE === 'true',
+      // Aceita os nomes que o Railway Bucket expõe (AWS_*) ou S3_* definidos à mão.
+      endpoint: either('AWS_ENDPOINT_URL', 'S3_ENDPOINT'),
+      region: process.env.AWS_DEFAULT_REGION ?? process.env.S3_REGION ?? 'auto',
+      bucket: either('AWS_S3_BUCKET_NAME', 'S3_BUCKET'),
+      accessKeyId: either('AWS_ACCESS_KEY_ID', 'S3_ACCESS_KEY_ID'),
+      secretAccessKey: either('AWS_SECRET_ACCESS_KEY', 'S3_SECRET_ACCESS_KEY'),
+      forcePathStyle: (process.env.AWS_S3_URL_STYLE ?? '') === 'path' || process.env.S3_FORCE_PATH_STYLE === 'true',
     },
   };
 }

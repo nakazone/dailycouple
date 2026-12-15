@@ -59,8 +59,8 @@ npx expo start
 1. *New Project > Deploy from GitHub repo* com este repositório; no serviço, *Root Directory* = `api`.
 2. Adicione **Postgres** e um **Bucket** ao projeto.
 3. Variáveis do serviço da API: `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `BETTER_AUTH_SECRET` (gere com `openssl rand -base64 32`),
-   `BETTER_AUTH_URL` (domínio público do serviço), `RESEND_API_KEY`, `EMAIL_FROM`, e `S3_ENDPOINT`, `S3_BUCKET`,
-   `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION` com as credenciais do bucket.
+   `BETTER_AUTH_URL` (domínio público do serviço), `RESEND_API_KEY`, `EMAIL_FROM`, e as credenciais do bucket como referências (veja `api/.env.example`;
+   também aceita `S3_*` definidos à mão).
 4. Gere um domínio público para o serviço. O deploy aplica as migrações sozinho; `/health` responde `{"ok":true}`.
 
 **Vercel**: importe o repositório com *Root Directory* = `web` (sem build). Antes dos links universais funcionarem,
