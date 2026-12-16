@@ -5,6 +5,7 @@ import { AppState } from 'react-native';
 import { api, ApiError, type Profile, type SpaceStatus } from '../lib/api';
 import { authApi, getToken, onTokenChange, setRequestLanguage } from '../lib/http';
 import { clearSharedCache } from '../lib/outboxStore';
+import { disablePush } from '../lib/push';
 import { setAppLocale } from '../i18n';
 
 type Ctx = {
@@ -76,6 +77,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await clearSharedCache();
+    await disablePush().catch(() => {}); // este aparelho para de receber avisos desta conta
     await authApi.signOut();
     lastSpaceId.current = null;
     setSession(null);

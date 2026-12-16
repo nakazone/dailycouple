@@ -7,9 +7,12 @@ import { OutboxProvider } from '../state/outbox';
 import { ReactionsProvider } from '../state/reactions';
 import { SessionProvider } from '../state/session';
 import { colors } from '../theme';
+import { registerServiceWorker } from '../lib/push';
+import { useEffect } from 'react';
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Manrope_400Regular, Manrope_600SemiBold });
+  useEffect(() => registerServiceWorker(), []);
   if (!fontsLoaded) return null;
   return (
     <SafeAreaProvider>

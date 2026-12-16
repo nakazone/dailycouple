@@ -24,9 +24,29 @@ export type Profile = {
   notify_moments: boolean;
   notify_plans: boolean;
   notify_reminders: boolean;
+  awake_from: number;
+  awake_to: number;
 };
 
-export type Partner = { id: string; display_name: string; time_zone: string; city_label: string | null };
+export type Partner = {
+  id: string;
+  display_name: string;
+  time_zone: string;
+  city_label: string | null;
+  awake_from?: number;
+  awake_to?: number;
+};
+
+export type ExportJob = {
+  id: string;
+  state: 'requested' | 'processing' | 'ready' | 'failed' | 'expired' | 'cancelled';
+  created_at: string;
+  ready_at: string | null;
+  expires_at: string | null;
+  bytes: number | null;
+};
+
+export type NotificationStatus = { devices: number; moments: boolean; plans: boolean; reminders: boolean };
 
 export type SpaceStatus =
   | { status: 'none' }
@@ -58,6 +78,12 @@ export const api = {
   saveNotificationPrefs: (moments: boolean, plans: boolean, reminders: boolean) =>
     rpc<void>('save_notification_prefs', { p_moments: moments, p_plans: plans, p_reminders: reminders }),
   mySpace: () => rpc<SpaceStatus>('my_space'),
+  saveDayWindow: (from: number, to: number) => rpc<Profile>('save_day_window', { p_awake_from: from, p_awake_to: to }),
+  notificationStatus: () => rpc<NotificationStatus>('notification_status'),
+  requestExport: () => rpc<{ status: 'ok' | 'in_progress' | 'too_many'; job?: ExportJob }>('request_export'),
+  myExports: () => rpc<ExportJob[]>('my_exports'),
+  exportUrl: async (id: string) => (await http<{ url: string }>(`/v1/exports/${id}/download`, { method: 'GET' })).data.url,
+  deleteAccount: async () => (await http<{ status: string }>('/v1/me/delete', { body: { confirm: 'DELETE' } })).data,
 
   createInvite: () =>
     rpc<

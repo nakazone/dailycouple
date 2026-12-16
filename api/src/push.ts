@@ -1,5 +1,5 @@
 // Envio dos avisos (RF08). O texto é genérico: nunca leva nota, foto, link ou nome do plano.
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import type { Db } from './db.js';
 
 export type PushConfig = { publicKey: string; privateKey: string; subject: string };

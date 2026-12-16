@@ -96,3 +96,20 @@ export function sectionOf(p: Plan): PlanSection {
   if (p.state === 'proposed' || p.pending) return 'pending';
   return 'upcoming';
 }
+
+/** Dias até o próximo encontro presencial confirmado (null se não houver). */
+export function nextVisitDays(plans: Plan[], myZone: string, now = new Date()): { days: number; plan: Plan } | null {
+  let best: { days: number; plan: Plan } | null = null;
+  for (const p of plans) {
+    const r = p.confirmed;
+    if (p.state !== 'confirmed' || !r || r.kind !== 'in_person' || p.is_past) continue;
+    const days = r.local_date
+      ? daysUntilVisit(r.local_date, r.ref_zone ?? myZone, now)
+      : r.starts_at
+        ? daysUntilVisit(DateTime.fromISO(r.starts_at).setZone(myZone).toISODate()!, myZone, now)
+        : null;
+    if (days === null || days < 0) continue;
+    if (!best || days < best.days) best = { days, plan: p };
+  }
+  return best;
+}

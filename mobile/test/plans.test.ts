@@ -30,3 +30,18 @@ describe('planos no app (AC11, AC12)', () => {
     expect(sectionOf({ ...base, state: 'cancelled' })).toBe('past');
   });
 });
+
+import { nextVisitDays } from '../src/lib/plans';
+describe('contagem do reencontro', () => {
+  it('pega o encontro presencial confirmado mais próximo', () => {
+    const rev = (over: object) => ({ id: 'r', plan_id: 'p', rev_no: 1, proposer_id: 'u', kind: 'in_person', activity: 'Visita',
+      starts_at: null, origin_zone: null, duration_minutes: null, local_date: '2026-12-25', ref_zone: 'America/New_York',
+      link: null, note: null, ...over }) as never;
+    const plan = (id: string, r: never, state = 'confirmed') => ({ id, state, version: 1, created_by: 'u', confirmed: r, pending: null, latest: r }) as never;
+    const now = new Date('2026-12-16T18:00:00Z');
+    const r = nextVisitDays([plan('a', rev({ local_date: '2026-12-25' })), plan('b', rev({ local_date: '2026-12-20' })),
+      plan('c', rev({ kind: 'remote', local_date: '2026-12-17' }))], 'America/Los_Angeles', now)!;
+    expect(r.plan.id).toBe('b');
+    expect(r.days).toBe(4);
+  });
+});

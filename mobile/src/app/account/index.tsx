@@ -1,40 +1,18 @@
 // S14 - Conta e preferências.
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Switch, Text, View } from 'react-native';
-import { Button, Notice, Screen } from '../../components/ui';
-import { api } from '../../lib/api';
+import { Text, View } from 'react-native';
+import { DayWindowSection } from '../../components/DayWindowSection';
+import { ExportSection } from '../../components/ExportSection';
+import { NotificationsSection } from '../../components/NotificationsSection';
+import { Button, Screen } from '../../components/ui';
 import { useSession } from '../../state/session';
-import { colors, space, type } from '../../theme';
+import { space, type } from '../../theme';
 
 export default function Account() {
   const { t } = useTranslation();
-  const { profile, space: sp, signOut, refresh } = useSession();
-  const [prefs, setPrefs] = useState({
-    moments: profile?.notify_moments ?? true,
-    plans: profile?.notify_plans ?? true,
-    reminders: profile?.notify_reminders ?? true,
-  });
+  const { profile, space: sp, signOut, refresh, setProfile } = useSession();
   if (!profile) return null;
-
-  async function toggle(k: keyof typeof prefs, v: boolean) {
-    const next = { ...prefs, [k]: v };
-    setPrefs(next);
-    try {
-      await api.saveNotificationPrefs(next.moments, next.plans, next.reminders);
-      await refresh();
-    } catch {
-      setPrefs(prefs);
-    }
-  }
-
-  const row = (label: string, k: keyof typeof prefs) => (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
-      <Text style={[type.body, { flex: 1 }]}>{label}</Text>
-      <Switch accessibilityLabel={label} value={prefs[k]} onValueChange={(v) => toggle(k, v)} trackColor={{ true: colors.primary }} />
-    </View>
-  );
 
   return (
     <Screen>
@@ -49,17 +27,16 @@ export default function Account() {
       </View>
       <Button label={t('profile.title')} variant="secondary" onPress={() => router.push('/profile-setup')} />
 
-      <Text style={type.label}>{t('account.notifications')}</Text>
-      {row(t('account.notifyMoments'), 'moments')}
-      {row(t('account.notifyPlans'), 'plans')}
-      {row(t('account.notifyReminders'), 'reminders')}
+      <NotificationsSection profile={profile} onChange={refresh} />
+      <DayWindowSection profile={profile} onSaved={setProfile} />
 
       <Text style={type.label}>{t('account.data')}</Text>
-      <Notice>{t('account.dataSoon')}</Notice>
+      <ExportSection />
 
       {sp?.status === 'active' ? (
         <Button label={t('account.endBond')} variant="secondary" onPress={() => router.push('/account/end-bond')} />
       ) : null}
+      <Button label={t('account.deleteAccount')} variant="text" onPress={() => router.push('/account/delete')} />
       <Button
         label={t('account.signOut')}
         variant="text"

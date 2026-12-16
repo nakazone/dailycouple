@@ -123,6 +123,7 @@ export function createApp(deps: AppDeps) {
     const fn = c.req.param('fn');
     const spec = RPC[fn];
     if (!spec) return c.json({ error: 'unknown_function' }, 404);
+    if (fn === 'request_export' && !deps.storage) return c.json({ error: 'storage_unavailable' }, 503);
     if (PAIRING_FNS.has(fn)) {
       const ip = ipOf(c);
       const now = Date.now();

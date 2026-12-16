@@ -14,6 +14,9 @@ import { api, type MomentRow } from '../../lib/api';
 import { formatDay } from '../../lib/time';
 import type { Plan } from '../../lib/plans';
 import { PlanTimes } from '../../components/PlanSummary';
+import { BestTimeCard } from '../../components/BestTimeCard';
+import { PushPrompt } from '../../components/PushPrompt';
+import { nextVisitDays } from '../../lib/plans';
 import { useOutbox } from '../../state/outbox';
 import { useActiveSpace, useSession } from '../../state/session';
 import { colors, radius, space, touch, type } from '../../theme';
@@ -25,6 +28,7 @@ export default function Today() {
   const { items } = useOutbox();
   const [recent, setRecent] = useState<MomentRow[] | null>(null);
   const [next, setNext] = useState<Plan | null>(null);
+  const [visit, setVisit] = useState<{ days: number; plan: Plan } | null>(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -32,16 +36,17 @@ export default function Today() {
     setLoading(true);
     try {
       await refresh();
-      const [moments, plan] = await Promise.all([api.listMoments(null, 3), api.nextPlan()]);
+      const [moments, plan, plans] = await Promise.all([api.listMoments(null, 3), api.nextPlan(), api.listPlans()]);
       setRecent(moments);
       setNext(plan);
+      setVisit(nextVisitDays(plans, active?.me.time_zone ?? 'UTC'));
       setError(false);
     } catch {
       setError(true); // sem cache antigo como prova de vínculo (RF09)
     } finally {
       setLoading(false);
     }
-  }, [refresh]);
+  }, [refresh, active?.me.time_zone]);
 
   useFocusEffect(useCallback(() => void load(), [load]));
 
@@ -76,7 +81,22 @@ export default function Today() {
           hourCycle={me.hour_cycle}
         />
 
+        {visit ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push({ pathname: '/plan/[id]', params: { id: visit.plan.id } })}
+            style={{ alignItems: 'center', gap: space.xs }}
+          >
+            <Text style={[type.title, { color: colors.primary, textAlign: 'center' }]}>
+              {visit.days === 0 ? t('today.visitToday') : visit.days === 1 ? t('today.visitTomorrow') : t('today.visitIn', { count: visit.days })}
+            </Text>
+            <Text style={type.caption}>{visit.plan.confirmed?.activity}</Text>
+          </Pressable>
+        ) : null}
+
         <Button label={t('today.share')} onPress={() => router.push('/moment/new')} icon={<CameraIcon />} />
+
+        <PushPrompt partnerName={partner.display_name} />
 
         {pending.map((p) => (
           <Notice key={p.id} tone={p.state === 'failed' ? 'danger' : 'beige'}>
@@ -99,6 +119,13 @@ export default function Today() {
         ) : recent?.[0] ? (
           <MomentCard m={recent[0]} myId={me.id} partnerName={partner.display_name} />
         ) : null}
+
+        <BestTimeCard
+          me={{ zone: me.time_zone, from: me.awake_from ?? 480, to: me.awake_to ?? 1380 }}
+          partner={{ zone: partner.time_zone, from: partner.awake_from ?? 480, to: partner.awake_to ?? 1380 }}
+          partnerName={partner.display_name}
+          hourCycle={me.hour_cycle}
+        />
 
         {/* Próximo plano confirmado (com horário primeiro; senão visita por data). Propostas não entram aqui. */}
         <Pressable
