@@ -16,8 +16,8 @@ export function CoupleSignature({ a, b }: { a: string; b: string }) {
       style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 8 }}
     >
       <Text style={{ fontFamily: font.semibold, fontSize: 28, color: colors.primary }}>{a}</Text>
-      <HeartSymbol size={30} />
-      <Text style={{ fontFamily: font.semibold, fontSize: 28, color: '#E0607A' }}>{b}</Text>
+      <HeartSymbol size={64} />
+      <Text style={{ fontFamily: font.semibold, fontSize: 28, color: colors.rose }}>{b}</Text>
     </View>
   );
 }

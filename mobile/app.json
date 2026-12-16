@@ -12,9 +12,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
+        "backgroundColor": "#FFF0F4",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -32,12 +31,21 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "O DailyCouple usa suas fotos apenas quando voc\u00ea escolhe uma para compartilhar.",
+          "photosPermission": "O DailyCouple usa suas fotos apenas quando você escolhe uma para compartilhar.",
           "cameraPermission": false,
           "microphonePermission": false
         }
       ],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFF0F4"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false

@@ -1,4 +1,4 @@
-// Tokens visuais da seção 5 ("Regras comuns de composição").
+// Tokens visuais: identidade DailyCouple v1.1 (paleta de 14/12/2026) e seção 5 da especificação.
 export const colors = {
   background: '#FFFFFF',
   beige: '#F3E8DC',
@@ -6,12 +6,14 @@ export const colors = {
   text: '#352A30',
   textMuted: '#6E6168', // 5.9:1 sobre branco
   primary: '#CC4055',
+  rose: '#DF718F',
+  pink: '#ECA1B7',
   primaryPressed: '#B5364A',
   onPrimary: '#FFFFFF',
   divider: '#EADFD6',
   border: '#DCD0C6',
   danger: '#B3261E',
-  brandGradient: ['#CC4055', '#F07A9A'] as const,
+  brandGradient: ['#CC4055', '#DF718F', '#ECA1B7'] as const,
 };
 
 export const font = {
