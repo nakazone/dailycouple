@@ -9,6 +9,7 @@ import { ApiError, authApi } from '../lib/http';
 import { NetworkError } from '../lib/outbox';
 import { useSession } from '../state/session';
 import { type } from '../theme';
+import { errorText } from '../lib/errorText';
 
 export default function SignIn() {
   const { t } = useTranslation();
@@ -50,7 +51,7 @@ export default function SignIn() {
       await authApi.sendCode(normalized());
       setSent(true);
     } catch (e) {
-      setError(e instanceof NetworkError ? t('common.offline') : t('common.genericError'));
+      setError(errorText(t, e));
     } finally {
       setBusy(false);
     }

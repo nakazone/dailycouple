@@ -7,6 +7,7 @@ import { Button, Field, Notice, Screen } from '../../components/ui';
 import { api } from '../../lib/api';
 import { useSession } from '../../state/session';
 import { space as sp, type } from '../../theme';
+import { errorText } from '../../lib/errorText';
 
 export default function JoinScreen() {
   const { t } = useTranslation();
@@ -55,8 +56,8 @@ export default function JoinScreen() {
       const r = await api.previewInvite(s.trim());
       if ((r.status === 'issued' || r.status === 'claimed') && !r.claimed_by_other) setIssuer(r.issuer_name ?? '');
       else explain(r.claimed_by_other ? 'claimed_by_other' : r.status);
-    } catch {
-      setMsg(t('common.offline'));
+    } catch (e) {
+      setMsg(errorText(t, e));
     } finally {
       setBusy(false);
     }
@@ -71,8 +72,8 @@ export default function JoinScreen() {
         await refresh();
         router.replace('/(tabs)');
       } else explain(r.status);
-    } catch {
-      setMsg(t('common.offline'));
+    } catch (e) {
+      setMsg(errorText(t, e));
     } finally {
       setBusy(false);
     }

@@ -13,6 +13,7 @@ import { DURATIONS, formatDate, wallFields, type Plan, type PlanKind } from '../
 import { formatTime, isValidIanaZone, resolveWallTime } from '../../lib/time';
 import { useActiveSpace } from '../../state/session';
 import { colors, radius, space, touch, type } from '../../theme';
+import { errorText } from '../../lib/errorText';
 
 function tomorrowAt(h: number) {
   const d = new Date();
@@ -111,7 +112,7 @@ export default function NewPlan() {
         setMsg(t(`plans.status.${r.status}`, t('common.genericError')));
       }
     } catch (e) {
-      setMsg(e instanceof ApiError ? t('common.genericError') : t('common.offline'));
+      setMsg(errorText(t, e));
     } finally {
       setBusy(false);
     }

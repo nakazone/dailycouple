@@ -56,8 +56,19 @@ export async function http<T>(
   } catch (e) {
     throw new NetworkError(String(e));
   }
-  const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
+  let text: string;
+  try {
+    text = await res.text();
+  } catch (e) {
+    throw new NetworkError(String(e));
+  }
+  let data: any = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    // Resposta que não é JSON (ex.: página de erro de um proxy).
+    throw new ApiError('bad_response', res.status);
+  }
   if (res.status === 401 && opts.auth !== false) {
     await setToken(null); // sessão vencida ou revogada
     throw new ApiError('not_authenticated', 401);

@@ -10,6 +10,7 @@ import { currentLocale } from '../../i18n';
 import { api } from '../../lib/api';
 import { useSession } from '../../state/session';
 import { colors, font, space, type } from '../../theme';
+import { errorText } from '../../lib/errorText';
 
 type Invite = { token: string; code: string; expires_at: string };
 type Claim = { invite_id: string; claimant_name: string; claim_expires_at: string };
@@ -27,8 +28,8 @@ export default function InviteScreen() {
     try {
       setClaim(await api.pendingClaim());
       await refresh();
-    } catch {
-      setMsg(t('common.offline'));
+    } catch (e) {
+      setMsg(errorText(t, e));
     }
   }, [refresh, t]);
 
@@ -61,8 +62,8 @@ export default function InviteScreen() {
       const r = await api.createInvite();
       if (r.status === 'too_soon') setMsg(t('invite.tooSoon'));
       else setInvite(r);
-    } catch {
-      setMsg(t('common.offline'));
+    } catch (e) {
+      setMsg(errorText(t, e));
     } finally {
       setBusy(false);
     }
@@ -79,8 +80,8 @@ export default function InviteScreen() {
       } else if (r.status === 'claim_expired') setMsg(t('invite.claimExpired'));
       else setMsg(t(`join.status.${r.status}`, t('common.genericError')));
       await poll();
-    } catch {
-      setMsg(t('common.offline'));
+    } catch (e) {
+      setMsg(errorText(t, e));
     } finally {
       setBusy(false);
     }

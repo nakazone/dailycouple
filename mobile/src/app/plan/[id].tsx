@@ -10,6 +10,7 @@ import { api } from '../../lib/api';
 import type { Plan, Revision } from '../../lib/plans';
 import { useActiveSpace } from '../../state/session';
 import { colors, radius, space, type } from '../../theme';
+import { errorText } from '../../lib/errorText';
 
 export default function PlanDetail() {
   const { t } = useTranslation();
@@ -22,8 +23,8 @@ export default function PlanDetail() {
   const load = useCallback(async () => {
     try {
       setPlan((await api.listPlans()).find((p) => p.id === id) ?? null);
-    } catch {
-      setMsg(t('common.offline'));
+    } catch (e) {
+      setMsg(errorText(t, e));
     }
   }, [id, t]);
   useFocusEffect(useCallback(() => void load(), [load]));
@@ -54,8 +55,8 @@ export default function PlanDetail() {
       if (r.plan) setPlan(r.plan);
       if (r.status !== 'ok') setMsg(t(`plans.status.${r.status}`, t('common.genericError')));
       await load();
-    } catch {
-      setMsg(t('common.offline'));
+    } catch (e) {
+      setMsg(errorText(t, e));
     } finally {
       setBusy(false);
     }

@@ -10,6 +10,7 @@ import { cleanName, graphemeCount, NAME_MAX } from '../lib/text';
 import { deviceTimeZone, isValidIanaZone, type AppLocale, type HourCycle } from '../lib/time';
 import { useSession } from '../state/session';
 import { type } from '../theme';
+import { errorText } from '../lib/errorText';
 
 export default function ProfileSetup() {
   const { t } = useTranslation();
@@ -37,7 +38,7 @@ export default function ProfileSetup() {
       if (router.canGoBack() && profile) router.back();
       else router.replace('/');
     } catch (e) {
-      setErrors({ form: e instanceof ApiError ? t(`errors.${e.code}`, t('common.genericError')) : t('common.offline') });
+      setErrors({ form: errorText(t, e) });
     } finally {
       setBusy(false);
     }
