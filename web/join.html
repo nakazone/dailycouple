@@ -14,9 +14,10 @@
 <main>
   <img src="/brand/symbol.png" alt="" width="160" height="68">
   <h1 id="title">Você recebeu um convite</h1>
-  <p id="body">Abra no aplicativo DailyCouple para pedir a conexão. Quem convidou ainda precisa confirmar que é você.</p>
-  <a class="button" id="open" href="#">Abrir no app</a>
-  <p class="muted" id="hint">Se o app não abrir, instale o DailyCouple e use o código que você recebeu.</p>
+  <p id="body">Abra o convite para pedir a conexão. Quem convidou ainda precisa confirmar que é você.</p>
+  <a class="button" id="web" href="https://app.dailycouple.app/pairing/join">Abrir o convite</a>
+  <a class="link" id="open" href="#">Já tenho o app instalado</a>
+  <p class="muted" id="hint">Funciona direto no navegador do celular. Se preferir, use o código que você recebeu.</p>
 </main>
 <script>
   // O token fica só neste aparelho: a página não envia nada a servidor nem a análise.
@@ -27,12 +28,14 @@
     if (en) {
       document.documentElement.lang = 'en';
       document.getElementById('title').textContent = 'You got an invite';
-      document.getElementById('body').textContent = 'Open it in the DailyCouple app to ask to connect. The person who invited you still needs to confirm it is you.';
-      document.getElementById('open').textContent = 'Open in the app';
-      document.getElementById('hint').textContent = "If the app doesn't open, install DailyCouple and use the code you received.";
+      document.getElementById('body').textContent = 'Open the invite to ask to connect. The person who invited you still needs to confirm it is you.';
+      document.getElementById('web').textContent = 'Open the invite';
+      document.getElementById('open').textContent = 'I already have the app';
+      document.getElementById('hint').textContent = 'It works right in your phone browser. You can also use the code you received.';
     }
     var link = token ? 'dailycouple://pairing/join?t=' + encodeURIComponent(token) : 'dailycouple://pairing/join';
     document.getElementById('open').href = link;
+    document.getElementById('web').href = 'https://app.dailycouple.app/pairing/join' + (token ? '?t=' + encodeURIComponent(token) : '');
     history.replaceState(null, '', '/j');
   })();
 </script>

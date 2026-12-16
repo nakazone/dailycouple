@@ -20,7 +20,14 @@
       "package": "app.dailycouple.beta"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro",
+      "name": "DailyCouple",
+      "shortName": "DailyCouple",
+      "themeColor": "#FFF0F4",
+      "backgroundColor": "#FFFFFF",
+      "lang": "pt-BR"
     },
     "scheme": "dailycouple",
     "plugins": [

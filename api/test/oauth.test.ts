@@ -50,6 +50,10 @@ describe('login com Google', () => {
     expect(allowedReturn('exp://192.168.0.2:8081/--/oauth', true)).toBe(true);
     expect(allowedReturn('https://evil.example/x', true)).toBe(false);
     expect(allowedReturn('javascript:alert(1)', true)).toBe(false);
+    const web = ['https://app.dailycouple.app'];
+    expect(allowedReturn('https://app.dailycouple.app/oauth', false, web)).toBe(true);
+    expect(allowedReturn('https://app.dailycouple.app.evil.example/oauth', false, web)).toBe(false);
+    expect(allowedReturn('https://app.dailycouple.app/other', false, web)).toBe(false);
   });
 
   it('informa se o Google está ligado', async () => {

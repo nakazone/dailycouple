@@ -2,7 +2,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Image, Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import { HeartButton, HeartIcon, usePhotoUrl } from '../../components/MomentCard';
 import { Button, Notice, Screen } from '../../components/ui';
 import { currentLocale } from '../../i18n';
@@ -10,6 +10,7 @@ import { api, type MomentRow } from '../../lib/api';
 import { useReactions } from '../../state/reactions';
 import { useActiveSpace } from '../../state/session';
 import { radius, space, type } from '../../theme';
+import { confirmAction } from '../../lib/confirm';
 
 type View_ = { kind: 'loading' } | { kind: 'ok'; m: MomentRow } | { kind: 'deleted' } | { kind: 'unavailable' } | { kind: 'error' };
 
@@ -66,17 +67,16 @@ export default function MomentDetail() {
   }).format(new Date(m.published_at));
 
   function confirmDelete() {
-    Alert.alert(t('moment.delete'), t('moment.deleteConfirm'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('moment.delete'),
-        style: 'destructive',
-        onPress: async () => {
-          await api.deleteMoment(m!.id);
-          router.back();
-        },
+    confirmAction({
+      title: t('moment.delete'),
+      message: t('moment.deleteConfirm'),
+      cancel: t('common.cancel'),
+      confirm: t('moment.delete'),
+      onConfirm: async () => {
+        await api.deleteMoment(m!.id);
+        router.back();
       },
-    ]);
+    });
   }
 
   return (

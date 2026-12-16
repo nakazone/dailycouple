@@ -3,7 +3,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 import { PlanTimes } from '../../components/PlanSummary';
 import { Button, Notice, Screen } from '../../components/ui';
 import { api } from '../../lib/api';
@@ -11,6 +11,7 @@ import type { Plan, Revision } from '../../lib/plans';
 import { useActiveSpace } from '../../state/session';
 import { colors, radius, space, type } from '../../theme';
 import { errorText } from '../../lib/errorText';
+import { confirmAction } from '../../lib/confirm';
 
 export default function PlanDetail() {
   const { t } = useTranslation();
@@ -111,10 +112,13 @@ export default function PlanDetail() {
           variant="text"
           disabled={busy}
           onPress={() =>
-            Alert.alert(t('plans.cancel'), t('plans.cancelConfirm'), [
-              { text: t('plans.keep'), style: 'cancel' },
-              { text: t('plans.cancel'), style: 'destructive', onPress: () => act(() => api.cancelPlan(plan.id)) },
-            ])
+            confirmAction({
+              title: t('plans.cancel'),
+              message: t('plans.cancelConfirm'),
+              cancel: t('plans.keep'),
+              confirm: t('plans.cancel'),
+              onConfirm: () => void act(() => api.cancelPlan(plan.id)),
+            })
           }
         />
       ) : null}

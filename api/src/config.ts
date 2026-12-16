@@ -32,6 +32,11 @@ export function loadConfig() {
         ? { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET }
         : null,
     // Beta: aceita voltar para o Expo Go (exp://). Desligar quando o app for por build próprio.
+    // Versão web do app: origens para onde o login com Google pode voltar.
+    webAppOrigins: (process.env.WEB_APP_ORIGINS ?? 'https://app.dailycouple.app')
+      .split(',')
+      .map((o) => o.trim().replace(/\/$/, ''))
+      .filter((o) => o.startsWith('https://') || (!isProd && o.startsWith('http://localhost'))),
     oauthAllowExpoGo: process.env.OAUTH_ALLOW_EXPO_GO === 'true',
     // Sem domínio verificado no Resend, onboarding@resend.dev só entrega no e-mail dono da conta Resend.
     emailFrom: process.env.EMAIL_FROM ?? 'DailyCouple <onboarding@resend.dev>',

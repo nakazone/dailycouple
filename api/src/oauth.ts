@@ -10,10 +10,11 @@ import type { Auth } from './auth.js';
 
 const RETURN_COOKIE = 'dc_oauth_return';
 
-/** Endereços de volta aceitos: o esquema do app e, se ligado, o do Expo Go. */
-export function allowedReturn(url: string, allowExpoGo: boolean): boolean {
+/** Endereços de volta aceitos: o esquema do app, a versão web (/oauth) e, se ligado, o Expo Go. */
+export function allowedReturn(url: string, allowExpoGo: boolean, webOrigins: string[] = []): boolean {
   if (url.length > 300 || /[\s<>"]/.test(url)) return false;
   if (url.startsWith('dailycouple://')) return true;
+  if (webOrigins.some((o) => url === `${o}/oauth`)) return true;
   return allowExpoGo && /^exps?:\/\/[^/]+/.test(url);
 }
 
@@ -22,7 +23,7 @@ function withParams(url: string, params: Record<string, string>) {
   return url + (url.includes('?') ? '&' : '?') + q;
 }
 
-export function oauthRoutes(auth: Auth, opts: { google: boolean; allowExpoGo: boolean; secure: boolean }) {
+export function oauthRoutes(auth: Auth, opts: { google: boolean; allowExpoGo: boolean; secure: boolean; webOrigins?: string[] }) {
   const r = new Hono();
 
   r.get('/providers', (c) => c.json({ google: opts.google }));
@@ -30,7 +31,7 @@ export function oauthRoutes(auth: Auth, opts: { google: boolean; allowExpoGo: bo
   r.get('/google/start', async (c) => {
     const back = c.req.query('redirect') ?? '';
     if (!opts.google) return c.text('Login com Google não configurado.', 503);
-    if (!allowedReturn(back, opts.allowExpoGo)) return c.text('Endereço de retorno não permitido.', 400);
+    if (!allowedReturn(back, opts.allowExpoGo, opts.webOrigins)) return c.text('Endereço de retorno não permitido.', 400);
     const res = await auth.api.signInSocial({
       body: { provider: 'google', callbackURL: '/oauth/finish', errorCallbackURL: '/oauth/finish' },
       headers: c.req.raw.headers,
@@ -55,7 +56,7 @@ export function oauthRoutes(auth: Auth, opts: { google: boolean; allowExpoGo: bo
       if (name.includes('better-auth')) deleteCookie(c, name, { path: '/', secure: name.startsWith('__Secure-') || opts.secure });
     }
     c.header('Cache-Control', 'no-store');
-    if (!back || !allowedReturn(back, opts.allowExpoGo)) return c.text('Login expirado. Volte ao app e tente de novo.', 400);
+    if (!back || !allowedReturn(back, opts.allowExpoGo, opts.webOrigins)) return c.text('Login expirado. Volte ao app e tente de novo.', 400);
     const error = c.req.query('error');
     const s = error ? null : await auth.api.getSession({ headers: c.req.raw.headers });
     if (!s) return c.redirect(withParams(back, { error: error ?? 'no_session' }));

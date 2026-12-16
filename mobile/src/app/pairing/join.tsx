@@ -8,6 +8,7 @@ import { api } from '../../lib/api';
 import { useSession } from '../../state/session';
 import { space as sp, type } from '../../theme';
 import { errorText } from '../../lib/errorText';
+import { savePendingInvite } from '../../lib/pendingInvite';
 
 export default function JoinScreen() {
   const { t } = useTranslation();
@@ -18,6 +19,10 @@ export default function JoinScreen() {
   const [requested, setRequested] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (params.t && !(session && profile)) void savePendingInvite(String(params.t));
+  }, [params.t, session, profile]);
 
   useEffect(() => {
     if (params.t && session && profile) void lookup(params.t);

@@ -13,6 +13,7 @@ const db = createPool(cfg.databaseUrl);
 const auth = createAuth({
   db, secret: cfg.authSecret, baseURL: cfg.authUrl, sendCode: resendSender(cfg.resendKey, cfg.emailFrom, cfg.otpLogEmails),
   google: cfg.google,
+  webOrigins: cfg.webAppOrigins,
 });
 if (!cfg.google) console.warn('[auth] GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET ausentes: login com Google desligado');
 if (cfg.otpLogEmails.size) console.warn(`[auth] OTP_LOG_EMAILS ativo para ${cfg.otpLogEmails.size} e-mail(s): remova quando o domínio do Resend estiver verificado`);
@@ -24,7 +25,7 @@ const app = createApp({
   db,
   storage: cfg.s3 ? s3Storage(cfg.s3) : null,
   authHandler: (req) => auth.handler(req),
-  oauth: oauthRoutes(auth, { google: !!cfg.google, allowExpoGo: cfg.oauthAllowExpoGo, secure: cfg.authUrl.startsWith('https://') }),
+  oauth: oauthRoutes(auth, { google: !!cfg.google, allowExpoGo: cfg.oauthAllowExpoGo, webOrigins: cfg.webAppOrigins, secure: cfg.authUrl.startsWith('https://') }),
   async userIdFrom(req) {
     const s = await auth.api.getSession({ headers: req.headers });
     return s?.user.id ?? null;

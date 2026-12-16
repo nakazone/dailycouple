@@ -5,13 +5,14 @@ import { bearer, emailOTP } from 'better-auth/plugins';
 import type { Db } from './db.js';
 import type { SendCode } from './email.js';
 
-export function createAuth(opts: { db: Db; secret: string; baseURL: string; sendCode: SendCode; rateLimit?: boolean; google?: { clientId: string; clientSecret: string } | null }) {
+export function createAuth(opts: { db: Db; secret: string; baseURL: string; sendCode: SendCode; rateLimit?: boolean; google?: { clientId: string; clientSecret: string } | null; webOrigins?: string[] }) {
   return betterAuth({
     database: opts.db,
     secret: opts.secret,
     baseURL: opts.baseURL,
     basePath: '/api/auth',
-    trustedOrigins: ['dailycouple://'],
+    // App nativo (esquema) e a versão web, que manda Origin em toda chamada.
+    trustedOrigins: ['dailycouple://', ...(opts.webOrigins ?? [])],
     advanced: {
       database: { generateId: 'uuid' },
       // O Railway repassa o IP do cliente neste cabeçalho; usado no limite de tentativas.

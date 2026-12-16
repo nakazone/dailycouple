@@ -1,5 +1,5 @@
 // Cliente HTTP da API (Railway). Guarda o token de sessão no armazenamento seguro.
-import * as SecureStore from 'expo-secure-store';
+import { tokenStore } from './tokenStore';
 import { NetworkError } from './outbox';
 
 export class ApiError extends Error {
@@ -21,14 +21,14 @@ export function setRequestLanguage(l: string) {
 }
 
 export async function getToken() {
-  if (token === undefined) token = await SecureStore.getItemAsync(TOKEN_KEY);
+  if (token === undefined) token = await tokenStore.get(TOKEN_KEY);
   return token;
 }
 
 export async function setToken(t: string | null) {
   token = t;
-  if (t) await SecureStore.setItemAsync(TOKEN_KEY, t);
-  else await SecureStore.deleteItemAsync(TOKEN_KEY);
+  if (t) await tokenStore.set(TOKEN_KEY, t);
+  else await tokenStore.remove(TOKEN_KEY);
   listeners.forEach((l) => l());
 }
 

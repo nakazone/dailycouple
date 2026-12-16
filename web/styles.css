@@ -8,3 +8,4 @@ h1 .logo { display: block; width: 320px; max-width: 100%; height: auto; }
 p { font-size: 16px; line-height: 24px; margin: 0; }
 .muted { color: var(--muted); font-size: 14px; }
 .button { display: block; width: 100%; min-height: 56px; line-height: 56px; border-radius: 999px; background: var(--primary); color: #fff; text-decoration: none; font-weight: 600; font-size: 17px; margin-top: 8px; }
+.link { color: var(--primary); font-weight: 600; font-size: 16px; text-decoration: none; padding: 12px; }
