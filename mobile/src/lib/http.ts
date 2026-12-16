@@ -9,7 +9,7 @@ export class ApiError extends Error {
 }
 
 const TOKEN_KEY = 'dc.session.token';
-export const base = (process.env.EXPO_PUBLIC_API_URL ?? 'https://dailycouple-production.up.railway.app').replace(/\/$/, '');
+export const base = (process.env.EXPO_PUBLIC_API_URL ?? 'https://api.dailycouple.app').replace(/\/$/, '');
 
 
 let token: string | null | undefined;
