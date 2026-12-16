@@ -32,6 +32,15 @@ export function loadConfig() {
         ? { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET }
         : null,
     // Beta: aceita voltar para o Expo Go (exp://). Desligar quando o app for por build próprio.
+    // Avisos (Web Push). Gere as chaves com: npx web-push generate-vapid-keys
+    push:
+      process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY
+        ? {
+            publicKey: process.env.VAPID_PUBLIC_KEY,
+            privateKey: process.env.VAPID_PRIVATE_KEY,
+            subject: process.env.VAPID_SUBJECT ?? 'https://dailycouple.app',
+          }
+        : null,
     // Versão web do app: origens para onde o login com Google pode voltar.
     webAppOrigins: (process.env.WEB_APP_ORIGINS ?? 'https://app.dailycouple.app')
       .split(',')

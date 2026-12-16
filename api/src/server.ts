@@ -5,6 +5,8 @@ import { loadConfig } from './config.js';
 import { createPool } from './db.js';
 import { resendSender } from './email.js';
 import { oauthRoutes } from './oauth.js';
+import { exportOnce, purgeOnce } from './exporter.js';
+import { dispatchOnce, webPushSender } from './push.js';
 import { migrate } from './migrate.js';
 import { s3Storage } from './storage.js';
 
@@ -21,9 +23,11 @@ if (cfg.otpLogEmails.size) console.warn(`[auth] OTP_LOG_EMAILS ativo para ${cfg.
 await migrate(db, auth);
 if (!cfg.s3) console.warn('[api] bucket não configurado (AWS_ENDPOINT_URL): fotos desativadas');
 
+const storage = cfg.s3 ? s3Storage(cfg.s3) : null;
 const app = createApp({
   db,
-  storage: cfg.s3 ? s3Storage(cfg.s3) : null,
+  storage,
+  pushPublicKey: cfg.push?.publicKey ?? null,
   authHandler: (req) => auth.handler(req),
   oauth: oauthRoutes(auth, { google: !!cfg.google, allowExpoGo: cfg.oauthAllowExpoGo, webOrigins: cfg.webAppOrigins, secure: cfg.authUrl.startsWith('https://') }),
   async userIdFrom(req) {
@@ -33,3 +37,30 @@ const app = createApp({
 });
 
 serve({ fetch: app.fetch, port: cfg.port }, (i) => console.info(`[api] ouvindo na porta ${i.port}`));
+
+// Trabalhos em segundo plano. Cada rodada é curta e segura de repetir; o banco usa
+// "skip locked", então mais de uma instância da API não duplica envios.
+function every(ms: number, name: string, fn: () => Promise<unknown>) {
+  let running = false;
+  setInterval(async () => {
+    if (running) return;
+    running = true;
+    try {
+      await fn();
+    } catch (e) {
+      console.error(`[${name}] ${(e as Error).name}: ${(e as Error).message.slice(0, 120)}`);
+    } finally {
+      running = false;
+    }
+  }, ms).unref();
+}
+if (cfg.push) {
+  const send = webPushSender(cfg.push);
+  every(15_000, 'push', () => dispatchOnce(db, send));
+} else {
+  console.warn('[push] VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY ausentes: avisos desligados');
+}
+if (storage) {
+  every(10_000, 'export', () => exportOnce(db, storage));
+  every(10 * 60_000, 'purge', () => purgeOnce(db, storage));
+}

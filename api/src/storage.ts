@@ -7,6 +7,10 @@ export interface Storage {
   presignPut(path: string, contentType: string): Promise<string>;
   presignGet(path: string): Promise<string>;
   head(path: string): Promise<{ size: number; contentType: string } | null>;
+  /** Uso do servidor (exportação e purga). */
+  put?(path: string, body: Uint8Array, contentType: string): Promise<void>;
+  get?(path: string): Promise<Uint8Array | null>;
+  remove?(path: string): Promise<void>;
   /** Sobe um objeto pequeno por URL assinada (como o app), confere e apaga. */
   selfTest?(): Promise<{ ok: boolean; step: string; host?: string; pathStyle?: boolean }>;
 }
@@ -36,6 +40,21 @@ export function s3Storage(cfg: NonNullable<Config['s3']>): Storage {
         if ((e as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 404) return null;
         throw e;
       }
+    },
+    async put(path, body, contentType) {
+      await client.send(new PutObjectCommand({ Bucket: cfg.bucket, Key: path, Body: body, ContentType: contentType }));
+    },
+    async get(path) {
+      try {
+        const r = await client.send(new GetObjectCommand({ Bucket: cfg.bucket, Key: path }));
+        return r.Body ? new Uint8Array(await r.Body.transformToByteArray()) : null;
+      } catch (e) {
+        if ((e as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 404) return null;
+        throw e;
+      }
+    },
+    async remove(path) {
+      await client.send(new DeleteObjectCommand({ Bucket: cfg.bucket, Key: path }));
     },
     async selfTest() {
       const key = '_health/check.jpg';

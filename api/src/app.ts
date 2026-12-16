@@ -33,6 +33,13 @@ const RPC: Record<string, { params: string[]; returnsRows?: boolean }> = {
   list_plans: { params: [] },
   next_plan: { params: [] },
   preview_wall_time: { params: ['p_local_date', 'p_local_time', 'p_zone'] },
+  // E3 - continuidade
+  save_day_window: { params: ['p_awake_from', 'p_awake_to'] },
+  save_push_subscription: { params: ['p_endpoint', 'p_p256dh', 'p_auth', 'p_user_agent'] },
+  remove_push_subscription: { params: ['p_endpoint'] },
+  notification_status: { params: [] },
+  request_export: { params: [] },
+  my_exports: { params: [] },
 };
 
 /** Limite por origem (IP) nas buscas de convite, além do limite por conta no banco (RF02). */
@@ -48,6 +55,8 @@ export type AppDeps = {
   /** Rotas do Better Auth (/api/auth/*). */
   authHandler?: (req: Request) => Promise<Response>;
   clientIp?: (c: Context) => string;
+  /** Chave pública VAPID para o navegador se inscrever nos avisos (null = avisos desligados). */
+  pushPublicKey?: string | null;
   /** Login social pelo navegador (/oauth/*). */
   oauth?: Hono;
 };
@@ -128,9 +137,43 @@ export function createApp(deps: AppDeps) {
     return c.json(out ?? null);
   });
 
+  app.get('/v1/push/key', (c) => c.json({ key: deps.pushPublicKey ?? null }));
+
+  // Exportação pronta: URL assinada curta, revalidando dono e prazo agora (RF09).
+  app.get('/v1/exports/:id/download', async (c) => {
+    if (!deps.storage) return c.json({ error: 'storage_unavailable' }, 503);
+    const id = c.req.param('id');
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return c.json({ error: 'not_found' }, 404);
+    const path = (await asUser(deps.db, c.get('userId'), (cl) => call(cl, 'export_download_path', [id]))) as string | null;
+    if (!path) return c.json({ error: 'not_found' }, 404);
+    return c.json({ url: await deps.storage.presignGet(path) });
+  });
+
+  // Exclusão de conta (RF09): conteúdo indisponível e vínculo encerrado no banco; depois
+  // as sessões e o login somem, para que entrar de novo crie uma conta nova e vazia.
+  app.post('/v1/me/delete', async (c) => {
+    const { confirm } = (await c.req.json().catch(() => ({}))) as { confirm?: string };
+    const uid = c.get('userId');
+    const r = await asUser(deps.db, uid, (cl) => call(cl, 'delete_my_account', [confirm ?? null]));
+    const cl = await deps.db.connect();
+    try {
+      await cl.query('begin');
+      await cl.query('delete from "session" where "userId" = $1', [uid]);
+      await cl.query('delete from "account" where "userId" = $1', [uid]);
+      await cl.query('delete from "user" where id = $1', [uid]);
+      await cl.query('commit');
+    } catch (e) {
+      await cl.query('rollback');
+      throw e;
+    } finally {
+      cl.release();
+    }
+    return c.json(r);
+  });
+
   app.get('/v1/me/profile', async (c) => {
     const rows = await asUser(deps.db, c.get('userId'), (cl) =>
-      cl.query('select * from public.profiles where id = auth.uid()').then((r) => r.rows),
+      cl.query('select * from public.profiles where id = auth.uid() and deleted_at is null').then((r) => r.rows),
     );
     return c.json(rows[0] ?? null);
   });
