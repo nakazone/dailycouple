@@ -48,6 +48,36 @@ export type ExportJob = {
 
 export type NotificationStatus = { devices: number; moments: boolean; plans: boolean; reminders: boolean };
 
+export const STATUS_KEYS = ['home', 'awake', 'sleeping', 'working', 'out', 'busy', 'free', 'missing_you', 'love'] as const;
+export type StatusKey = (typeof STATUS_KEYS)[number];
+export type MemberStatus = { key: StatusKey; set_at: string; expires_at: string } | null;
+export type CoupleStatus = { mine: MemberStatus; partner: MemberStatus };
+
+export type Answer = { body: string; at: string } | null;
+export type DailyQuestion = {
+  day: string;
+  question_id: number;
+  text_pt: string;
+  text_en: string;
+  mine: Answer;
+  partner_answered: boolean;
+  partner: Answer;
+};
+
+export type MonthRecap = {
+  year: number;
+  month: number;
+  moments_mine: number;
+  moments_partner: number;
+  photos: number;
+  days_with_moments: number;
+  reactions: number;
+  plans_confirmed: number;
+  questions_both: number;
+  first: { id: string; author_id: string; body: string | null; published_at: string } | null;
+  photo_moments: { id: string; author_id: string; media_path: string }[];
+};
+
 export type SpaceStatus =
   | { status: 'none' }
   | { status: 'waiting'; space_id: string; space_state: string; invite_expires_at: string | null }
@@ -146,6 +176,16 @@ export const api = {
   },
   momentState: async (id: string) =>
     (await http<{ id: string; state: 'published' | 'deleted' } | null>(`/v1/moments/${id}/state`, { method: 'GET' })).data,
+
+  // Hábito leve: status, pergunta do dia, recap do mês
+  setStatus: (key: StatusKey | null) => rpc<{ status: 'ok'; mine: MemberStatus }>('set_status', { p_key: key }),
+  coupleStatus: () => rpc<CoupleStatus>('couple_status'),
+  todayQuestion: () => rpc<DailyQuestion | null>('today_question'),
+  answerQuestion: (day: string, body: string) =>
+    rpc<{ status: 'ok' | 'day_closed'; question?: DailyQuestion }>('answer_question', { p_day: day, p_body: body }),
+  questionHistory: (before: string | null, limit = 20) =>
+    rpc<DailyQuestion[]>('question_history', { p_before: before, p_limit: limit }),
+  monthRecap: (year: number, month: number) => rpc<MonthRecap | null>('month_recap', { p_year: year, p_month: month }),
 
   // E2 - planos
   listPlans: () => rpc<Plan[]>('list_plans'),

@@ -40,6 +40,13 @@ const RPC: Record<string, { params: string[]; returnsRows?: boolean }> = {
   notification_status: { params: [] },
   request_export: { params: [] },
   my_exports: { params: [] },
+  // Hábito leve: status, pergunta do dia, recap
+  set_status: { params: ['p_key'] },
+  couple_status: { params: [] },
+  today_question: { params: [] },
+  answer_question: { params: ['p_day', 'p_body'] },
+  question_history: { params: ['p_before', 'p_limit'] },
+  month_recap: { params: ['p_year', 'p_month'] },
 };
 
 /** Limite por origem (IP) nas buscas de convite, além do limite por conta no banco (RF02). */

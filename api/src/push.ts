@@ -3,7 +3,7 @@ import * as webpush from 'web-push';
 import type { Db } from './db.js';
 
 export type PushConfig = { publicKey: string; privateKey: string; subject: string };
-export type Category = 'moment' | 'plan_proposed' | 'plan_confirmed' | 'plan_cancelled' | 'plan_reminder';
+export type Category = 'moment' | 'plan_proposed' | 'plan_confirmed' | 'plan_cancelled' | 'plan_reminder' | 'status' | 'question';
 
 const TEXT: Record<'pt-BR' | 'en-US', Record<Category, string>> = {
   'pt-BR': {
@@ -12,6 +12,8 @@ const TEXT: Record<'pt-BR' | 'en-US', Record<Category, string>> = {
     plan_confirmed: 'Plano confirmado pelos dois.',
     plan_cancelled: 'Um plano foi cancelado.',
     plan_reminder: 'Seu encontro começa em 30 minutos.',
+    status: 'Seu par atualizou o status.',
+    question: 'Seu par respondeu a pergunta do dia.',
   },
   'en-US': {
     moment: 'Your partner shared a new moment.',
@@ -19,13 +21,17 @@ const TEXT: Record<'pt-BR' | 'en-US', Record<Category, string>> = {
     plan_confirmed: 'Plan confirmed by both of you.',
     plan_cancelled: 'A plan was cancelled.',
     plan_reminder: 'Your date starts in 30 minutes.',
+    status: 'Your partner updated their status.',
+    question: "Your partner answered today's question.",
   },
 };
 
 export function notificationPayload(category: Category, locale: string, objectId: string) {
   const lang = locale === 'en-US' ? 'en-US' : 'pt-BR';
-  const url = category === 'moment' ? `/moment/${objectId}` : `/plan/${objectId}`;
-  return { title: 'DailyCouple', body: TEXT[lang][category], url, tag: `${category}:${objectId}` };
+  const url =
+    category === 'moment' ? `/moment/${objectId}` : category === 'status' ? '/' : category === 'question' ? '/question' : `/plan/${objectId}`;
+  // Status usa uma etiqueta só: o aviso novo substitui o anterior na tela.
+  return { title: 'DailyCouple', body: TEXT[lang][category], url, tag: category === 'status' ? 'status' : `${category}:${objectId}` };
 }
 
 type Sub = { id: string; endpoint: string; p256dh: string; auth_key: string };

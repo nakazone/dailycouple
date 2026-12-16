@@ -10,7 +10,10 @@ import { DualClock } from '../../components/DualClock';
 import { MomentCard } from '../../components/MomentCard';
 import { Button, Notice } from '../../components/ui';
 import { currentLocale } from '../../i18n';
-import { api, type MomentRow } from '../../lib/api';
+import { api, type CoupleStatus, type DailyQuestion, type MomentRow, type StatusKey } from '../../lib/api';
+import { errorText } from '../../lib/errorText';
+import { QuestionCard } from '../../components/QuestionCard';
+import { StatusSection } from '../../components/StatusSection';
 import { formatDay } from '../../lib/time';
 import type { Plan } from '../../lib/plans';
 import { PlanTimes } from '../../components/PlanSummary';
@@ -29,6 +32,10 @@ export default function Today() {
   const [recent, setRecent] = useState<MomentRow[] | null>(null);
   const [next, setNext] = useState<Plan | null>(null);
   const [visit, setVisit] = useState<{ days: number; plan: Plan } | null>(null);
+  const [status, setStatus] = useState<CoupleStatus | null>(null);
+  const [statusBusy, setStatusBusy] = useState(false);
+  const [statusError, setStatusError] = useState<string | null>(null);
+  const [question, setQuestion] = useState<DailyQuestion | null>(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -41,6 +48,10 @@ export default function Today() {
       setNext(plan);
       setVisit(nextVisitDays(plans, active?.me.time_zone ?? 'UTC'));
       setError(false);
+      // Extras leves: se falharem, o resto da tela continua.
+      const [st, q] = await Promise.allSettled([api.coupleStatus(), api.todayQuestion()]);
+      if (st.status === 'fulfilled') setStatus(st.value);
+      if (q.status === 'fulfilled') setQuestion(q.value);
     } catch {
       setError(true); // sem cache antigo como prova de vínculo (RF09)
     } finally {
@@ -49,6 +60,19 @@ export default function Today() {
   }, [refresh, active?.me.time_zone]);
 
   useFocusEffect(useCallback(() => void load(), [load]));
+
+  async function chooseStatus(k: StatusKey | null) {
+    setStatusBusy(true);
+    setStatusError(null);
+    try {
+      const r = await api.setStatus(k);
+      setStatus((s) => ({ partner: s?.partner ?? null, mine: r.mine }));
+    } catch (e) {
+      setStatusError(errorText(t, e));
+    } finally {
+      setStatusBusy(false);
+    }
+  }
 
   if (!active) return null;
   const { me, partner } = active;
@@ -96,6 +120,9 @@ export default function Today() {
 
         <Button label={t('today.share')} onPress={() => router.push('/moment/new')} icon={<CameraIcon />} />
 
+        <StatusSection status={status} partnerName={partner.display_name} onChoose={chooseStatus} busy={statusBusy} />
+        {statusError ? <Notice tone="danger">{statusError}</Notice> : null}
+
         <PushPrompt partnerName={partner.display_name} />
 
         {pending.map((p) => (
@@ -119,6 +146,8 @@ export default function Today() {
         ) : recent?.[0] ? (
           <MomentCard m={recent[0]} myId={me.id} partnerName={partner.display_name} />
         ) : null}
+
+        {question ? <QuestionCard q={question} partnerName={partner.display_name} /> : null}
 
         <BestTimeCard
           me={{ zone: me.time_zone, from: me.awake_from ?? 480, to: me.awake_to ?? 1380 }}

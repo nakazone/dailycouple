@@ -7,7 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MomentCard } from '../../components/MomentCard';
 import { Button, Notice } from '../../components/ui';
 import { api, type MomentRow } from '../../lib/api';
-import { useActiveSpace } from '../../state/session';
+import { RecapCard } from '../../components/RecapCard';
+import { useActiveSpace, useSession } from '../../state/session';
 import { colors, space, type } from '../../theme';
 
 const PAGE = 20;
@@ -15,6 +16,7 @@ const PAGE = 20;
 export default function Memories() {
   const { t } = useTranslation();
   const active = useActiveSpace();
+  const { space: bond } = useSession();
   const [items, setItems] = useState<MomentRow[]>([]);
   const [done, setDone] = useState(false);
   const [error, setError] = useState(false);
@@ -52,7 +54,16 @@ export default function Memories() {
         data={items}
         keyExtractor={(m) => m.id}
         contentContainerStyle={{ padding: space.lg, gap: space.sm }}
-        ListHeaderComponent={<Text accessibilityRole="header" style={type.title}>{t('memories.title')}</Text>}
+        ListHeaderComponent={
+          <View style={{ gap: space.md, marginBottom: space.sm }}>
+            <Text accessibilityRole="header" style={type.title}>{t('memories.title')}</Text>
+            <RecapCard
+              zone={active.me.time_zone}
+              since={bond?.status === 'active' ? bond.activated_at : null}
+              partnerName={active.partner.display_name}
+            />
+          </View>
+        }
         renderItem={({ item }) => <MomentCard m={item} myId={active.me.id} partnerName={active.partner.display_name} />}
         onEndReached={() => !done && !error && void loadPage(false)}
         onEndReachedThreshold={0.5}
