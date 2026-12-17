@@ -427,6 +427,10 @@ const spaceEn: Widen<typeof spacePt> = {
   },
   visit: {
     title: 'Prepare the visit',
+    detail: 'What you agreed',
+    checklist: 'Trip checklist',
+    prepare: 'Plan the visit',
+    steps: { arrival: 'Confirm arrival', stay: 'Choose where to stay', pickup: 'Agree who picks up' },
     empty: 'Agree on arrival, pickup and where to stay.',
     kinds: { arrival: 'Arrival', pickup: 'Pickup', stay: 'Stay', link: 'Link', note: 'Note' },
     add: 'Add',

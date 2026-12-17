@@ -422,6 +422,10 @@ const spacePt = {
   },
   visit: {
     title: 'Preparar a visita',
+    detail: 'O que vocês combinaram',
+    checklist: 'Preparativos da viagem',
+    prepare: 'Preparar visita',
+    steps: { arrival: 'Confirmar chegada', stay: 'Escolher hospedagem', pickup: 'Combinar quem busca' },
     empty: 'Combine chegada, quem busca e onde ficar.',
     kinds: { arrival: 'Chegada', pickup: 'Quem busca', stay: 'Hospedagem', link: 'Link', note: 'Nota' },
     add: 'Adicionar',
