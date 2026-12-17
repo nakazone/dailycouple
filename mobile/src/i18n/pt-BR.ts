@@ -346,6 +346,7 @@ const ptBR = {
   },
   account: {
     title: 'Conta',
+    photo: { title: 'Foto de perfil', choose: 'Escolher foto', change: 'Trocar foto', remove: 'Remover', sending: 'Enviando…', needsBond: 'Disponível depois que vocês se conectarem.' },
     language: 'Idioma',
     zone: 'Fuso horário',
     notifications: 'Avisos',

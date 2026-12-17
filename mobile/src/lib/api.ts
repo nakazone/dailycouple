@@ -26,6 +26,7 @@ export type Profile = {
   notify_reminders: boolean;
   awake_from: number;
   awake_to: number;
+  avatar_path?: string | null;
 };
 
 export type Partner = {
@@ -35,6 +36,7 @@ export type Partner = {
   city_label: string | null;
   awake_from?: number;
   awake_to?: number;
+  avatar_path?: string | null;
 };
 
 export type ExportJob = {
@@ -175,6 +177,8 @@ export const api = {
       return null;
     }
   },
+  setAvatar: (mediaId: string | null) =>
+    rpc<{ status: 'ok' | 'media_not_ready'; avatar_path?: string | null }>('set_avatar', { p_media_id: mediaId }),
   momentState: async (id: string) =>
     (await http<{ id: string; state: 'published' | 'deleted' } | null>(`/v1/moments/${id}/state`, { method: 'GET' })).data,
 

@@ -347,6 +347,7 @@ const enUS: Strings = {
   },
   account: {
     title: 'Account',
+    photo: { title: 'Profile photo', choose: 'Choose photo', change: 'Change photo', remove: 'Remove', sending: 'Uploading…', needsBond: 'Available once you are connected.' },
     language: 'Language',
     zone: 'Time zone',
     notifications: 'Notifications',

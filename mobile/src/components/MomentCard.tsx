@@ -9,18 +9,9 @@ import { relativeFrom } from '../lib/time';
 import { useReactions } from '../state/reactions';
 import { colors, radius, shadow, space, touch, type } from '../theme';
 
-export function usePhotoUrl(path: string | null) {
-  const [state, setState] = useState<{ url: string | null; error: boolean }>({ url: null, error: false });
-  useEffect(() => {
-    let alive = true;
-    if (!path) return;
-    api.photoUrl(path).then((url) => alive && setState({ url, error: !url }));
-    return () => {
-      alive = false;
-    };
-  }, [path]);
-  return state;
-}
+export { usePhotoUrl } from '../lib/usePhotoUrl';
+import { usePhotoUrl } from '../lib/usePhotoUrl';
+import { Avatar } from './Avatar';
 
 export function HeartButton({ momentId }: { momentId: string }) {
   const { t } = useTranslation();
@@ -64,7 +55,7 @@ export function HeartIcon({ filled, size = 28 }: { filled: boolean; size?: numbe
   );
 }
 
-export function MomentCard({ m, myId, partnerName }: { m: MomentRow; myId: string; partnerName: string }) {
+export function MomentCard({ m, myId, partnerName, avatarPath }: { m: MomentRow; myId: string; partnerName: string; avatarPath?: string | null }) {
   const { t } = useTranslation();
   const reactions = useReactions();
   reactions.seed(m.id, { active: m.my_reaction_active, version: m.my_reaction_version });
@@ -79,9 +70,12 @@ export function MomentCard({ m, myId, partnerName }: { m: MomentRow; myId: strin
         onPress={() => router.push({ pathname: '/moment/[id]', params: { id: m.id } })}
         style={{ gap: space.md }}
       >
-        <Text style={type.label}>
-          {author} <Text style={type.caption}>· {relativeFrom(new Date(m.published_at), new Date(), currentLocale())}</Text>
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm + 4 }}>
+          <Avatar name={author} path={avatarPath} size={40} />
+          <Text style={[type.label, { flex: 1 }]}>
+            {author} <Text style={type.caption}>· {relativeFrom(new Date(m.published_at), new Date(), currentLocale())}</Text>
+          </Text>
+        </View>
         {m.media_path ? (
           photo.error ? (
             <Text style={type.caption}>{t('moment.mediaError')}</Text>

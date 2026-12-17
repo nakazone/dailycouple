@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { HeartSymbol } from '../../components/HeartSymbol';
 import { Icon, type IconName } from '../../components/Icon';
 import { AppHeader } from '../../components/AppHeader';
+import { Avatar } from '../../components/Avatar';
 import { DualClock } from '../../components/DualClock';
 import { useBestTime } from '../../components/BestTimeCard';
 import { PlanRow } from '../../components/PlanRow';
@@ -114,7 +115,7 @@ export default function Today() {
             onPress={() => router.push('/space')}
             style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.blush, borderRadius: radius.md, padding: space.md }}
           >
-            <Icon name="heart" size={26} color={colors.text} strokeWidth={1.6} />
+            <Avatar name={partner.display_name} path={partner.avatar_path} size={44} />
             <Text style={[type.body, { flex: 1 }]}>
               {t('today.shared', { name: partner.display_name })}
               {'\n'}
@@ -186,7 +187,7 @@ export default function Today() {
               <Text style={[type.caption, { textAlign: 'center' }]}>{t('today.emptyBody')}</Text>
             </Pressable>
           ) : recent?.[0] ? (
-            <MomentCard m={recent[0]} myId={me.id} partnerName={partner.display_name} />
+            <MomentCard m={recent[0]} myId={me.id} partnerName={partner.display_name} avatarPath={recent[0].author_id === me.id ? me.avatar_path : partner.avatar_path} />
           ) : null}
         </View>
 

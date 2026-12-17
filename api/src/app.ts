@@ -52,6 +52,7 @@ const RPC: Record<string, { params: string[]; returnsRows?: boolean }> = {
   link_watch_external: { params: ['p_entry_id', 'p_external_id'] },
   send_nudge: { params: ['p_id'] },
   nudge_summary: { params: [] },
+  set_avatar: { params: ['p_media_id'] },
   // Nosso espaço (especificação V2): desejos, surpresas, tarefas, rituais, desafios, recompensas,
   // música, séries, localização própria, contexto, cuidados, cartas, preparo da visita e fase.
   accept_reward: { params: ['p_id', 'p_revision'] },

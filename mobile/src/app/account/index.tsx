@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import { DayWindowSection } from '../../components/DayWindowSection';
 import { ExportSection } from '../../components/ExportSection';
 import { NotificationsSection } from '../../components/NotificationsSection';
+import { ProfilePhotoSection } from '../../components/ProfilePhotoSection';
 import { Button, Screen } from '../../components/ui';
 import { useSession } from '../../state/session';
 import { space, type } from '../../theme';
@@ -25,6 +26,7 @@ export default function Account() {
         </Text>
         <Text style={type.caption}>{`${t('account.zone')}: ${profile.time_zone}`}</Text>
       </View>
+      <ProfilePhotoSection />
       <Button label={t('profile.title')} variant="secondary" onPress={() => router.push('/profile-setup')} />
 
       <NotificationsSection profile={profile} onChange={refresh} />
