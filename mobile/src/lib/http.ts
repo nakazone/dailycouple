@@ -100,6 +100,15 @@ export const authApi = {
       return false;
     }
   },
+  /** E-mail da conta desta sessão, para a pessoa ver com qual conta entrou. */
+  async email(): Promise<string | null> {
+    try {
+      const { data } = await http<{ user?: { email?: string } } | null>('/api/auth/get-session', { method: 'GET' });
+      return data?.user?.email ?? null;
+    } catch {
+      return null;
+    }
+  },
   async signOut() {
     try {
       await http('/api/auth/sign-out', { body: {} });

@@ -66,6 +66,8 @@ const enUS: Strings = {
     claimExpired: 'The request expired. Ask them to open the invite again.',
     prepareDraft: 'Prepare a moment while you wait',
     haveCode: 'I got an invite',
+    signedInAs: 'Signed in as {{email}}',
+    otherAccount: 'Sign out and use another account',
   },
   join: {
     title: 'Connect accounts',

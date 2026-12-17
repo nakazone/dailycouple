@@ -65,6 +65,8 @@ const ptBR = {
     claimExpired: 'O pedido venceu. Peça para a pessoa abrir o convite de novo.',
     prepareDraft: 'Preparar um momento enquanto espera',
     haveCode: 'Recebi um convite',
+    signedInAs: 'Você entrou como {{email}}',
+    otherAccount: 'Sair e entrar com outra conta',
   },
   join: {
     title: 'Conectar contas',

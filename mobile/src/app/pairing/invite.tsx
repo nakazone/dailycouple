@@ -2,12 +2,13 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Share, Text, View } from 'react-native';
 import { Button, Notice, Screen } from '../../components/ui';
 import { currentLocale } from '../../i18n';
 import { api } from '../../lib/api';
+import { authApi } from '../../lib/http';
 import { useSession } from '../../state/session';
 import { colors, font, space, type } from '../../theme';
 import { errorText } from '../../lib/errorText';
@@ -17,7 +18,12 @@ type Claim = { invite_id: string; claimant_name: string; claim_expires_at: strin
 
 export default function InviteScreen() {
   const { t } = useTranslation();
-  const { space: status, refresh } = useSession();
+  const { space: status, refresh, signOut } = useSession();
+  // Mostra com qual conta a pessoa entrou: evita esperar convite na conta errada.
+  const [email, setEmail] = useState<string | null>(null);
+  useEffect(() => {
+    void authApi.email().then(setEmail);
+  }, []);
   // O token só existe na memória desta tela: o servidor guarda apenas o hash.
   const [invite, setInvite] = useState<Invite | null>(null);
   const [claim, setClaim] = useState<Claim | null>(null);
@@ -150,6 +156,15 @@ export default function InviteScreen() {
       <Button label={t('invite.prepareDraft')} variant="secondary" onPress={() => router.push('/moment/new')} />
       <Button label={t('invite.haveCode')} variant="text" onPress={() => router.push('/pairing/join')} />
       <Button label={t('account.title')} variant="text" onPress={() => router.push('/account')} />
+      {email ? <Text style={[type.caption, { textAlign: 'center' }]}>{t('invite.signedInAs', { email })}</Text> : null}
+      <Button
+        label={t('invite.otherAccount')}
+        variant="text"
+        onPress={async () => {
+          await signOut();
+          router.replace('/welcome');
+        }}
+      />
     </Screen>
   );
 }
