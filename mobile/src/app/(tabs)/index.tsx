@@ -1,4 +1,5 @@
-// S07 - Hoje: assinatura, dois horários, compartilhar (ação principal), momento recente e próximo plano.
+// S07 - Hoje (referência 02): logo e data, dois relógios, o que o par compartilhou,
+// "Compartilhar momento" como ação principal, momento recente, plano de hoje e o countdown.
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +7,12 @@ import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HeartSymbol } from '../../components/HeartSymbol';
 import { Icon, type IconName } from '../../components/Icon';
-import { TodayHero } from '../../components/TodayHero';
+import { AppHeader } from '../../components/AppHeader';
+import { DualClock } from '../../components/DualClock';
+import { useBestTime } from '../../components/BestTimeCard';
+import { PlanRow } from '../../components/PlanRow';
+import { spaceApi, type CoupleContext } from '../../lib/space';
+import { DateTime } from 'luxon';
 import { MomentCard } from '../../components/MomentCard';
 import { Button, Notice } from '../../components/ui';
 import { currentLocale } from '../../i18n';
@@ -17,7 +23,7 @@ import { StatusSection } from '../../components/StatusSection';
 import { formatDay } from '../../lib/time';
 import type { Plan } from '../../lib/plans';
 import { PushPrompt } from '../../components/PushPrompt';
-import { nextEncounter } from '../../lib/plans';
+import { nextEncounter, planDay, sectionOf } from '../../lib/plans';
 import { Countdown } from '../../components/Countdown';
 import { NudgeButton, NudgeReceived } from '../../components/Nudge';
 import * as Crypto from 'expo-crypto';
@@ -38,6 +44,7 @@ export default function Today() {
   const [statusError, setStatusError] = useState<string | null>(null);
   const [question, setQuestion] = useState<DailyQuestion | null>(null);
   const [nudges, setNudges] = useState<NudgeSummary | null>(null);
+  const [ctx, setCtx] = useState<CoupleContext | null>(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -50,7 +57,8 @@ export default function Today() {
       setPlans(list);
       setError(false);
       // Extras leves: se falharem, o resto da tela continua.
-      const [st, q, nd] = await Promise.allSettled([api.coupleStatus(), api.todayQuestion(), api.nudgeSummary()]);
+      const [st, q, nd, cx] = await Promise.allSettled([api.coupleStatus(), api.todayQuestion(), api.nudgeSummary(), spaceApi.coupleContext()]);
+      if (cx.status === 'fulfilled') setCtx(cx.value);
       if (nd.status === 'fulfilled') setNudges(nd.value);
       if (st.status === 'fulfilled') setStatus(st.value);
       if (q.status === 'fulfilled') setQuestion(q.value);
@@ -81,41 +89,49 @@ export default function Today() {
   const pending = items.filter((i) => i.state !== 'draft' && i.state !== 'published');
 
   const encounter = plans ? nextEncounter(plans, me.time_zone) : null;
+  const todayIso = DateTime.now().setZone(me.time_zone).toISODate();
+  const todayPlans = (plans ?? []).filter((p) => p.confirmed && !p.pending && sectionOf(p) === 'upcoming' && planDay(p, me.time_zone) === todayIso);
+  const who = { me: { name: me.display_name, zone: me.time_zone }, partner: { name: partner.display_name, zone: partner.time_zone } };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScrollView
-        contentContainerStyle={{ padding: space.lg, paddingTop: space.md, gap: space.lg }}
+        contentContainerStyle={{ padding: space.lg, paddingTop: space.md, gap: space.md + 4 }}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.primary} />}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <View style={{ flex: 1 }}>
-            <Text style={type.overline}>{formatDay(new Date(), me.time_zone, currentLocale())}</Text>
-            <Text accessibilityRole="header" style={type.title}>{t('tabs.today')}</Text>
-          </View>
+        <AppHeader me={me.display_name} date={capitalize(formatDay(new Date(), me.time_zone, currentLocale()))} />
+
+        <DualClock
+          me={{ name: me.display_name, zone: me.time_zone, city: me.city_label }}
+          partner={{ name: partner.display_name, zone: partner.time_zone, city: partner.city_label }}
+          hourCycle={me.hour_cycle}
+        />
+        <BestTimeLine me={me} partner={partner} hourCycle={me.hour_cycle} />
+
+        {ctx?.partner ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t('today.profile')}
-            onPress={() => router.push('/account')}
-            style={[{ width: touch, height: touch, borderRadius: touch / 2, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }, shadow]}
+            onPress={() => router.push('/space')}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.blush, borderRadius: radius.md, padding: space.md }}
           >
-            <Text style={[type.label, { color: colors.primary }]}>{me.display_name.slice(0, 1).toUpperCase()}</Text>
+            <Icon name="heart" size={26} color={colors.text} strokeWidth={1.6} />
+            <Text style={[type.body, { flex: 1 }]}>
+              {t('today.shared', { name: partner.display_name })}
+              {'\n'}
+              <Text style={type.label}>{ctx.partner.body}</Text>
+            </Text>
+            <Text style={[type.label, { color: colors.primary }]}>{t('today.seeShared')}</Text>
           </Pressable>
-        </View>
+        ) : null}
 
-        <TodayHero
-          me={{ name: me.display_name, zone: me.time_zone, city: me.city_label, from: me.awake_from ?? 480, to: me.awake_to ?? 1380 }}
-          partner={{ name: partner.display_name, zone: partner.time_zone, city: partner.city_label, from: partner.awake_from ?? 480, to: partner.awake_to ?? 1380 }}
-          hourCycle={me.hour_cycle}
-          countdown={plans ? <Countdown encounter={encounter} onEnded={load} /> : null}
-          action={<NudgeButton partnerName={partner.display_name} />}
+        <Button
+          label={t('today.shareMoment')}
+          icon={<Icon name="camera" size={24} color={colors.onPrimary} />}
+          onPress={() => router.push('/moment/new')}
         />
 
-        <View accessibilityLabel={t('today.quickLabel')} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Quick icon="camera" label={t('today.quick.moment')} primary onPress={() => router.push('/moment/new')} />
-          <Quick icon="sunrise" label={t('today.quick.note')} onPress={() => router.push('/space/passage')} />
-          <Quick icon="calendarPlus" label={t('today.quick.plan')} onPress={() => router.push('/plan/new')} />
-          <Quick icon="mail" label={t('today.quick.letter')} onPress={() => router.push('/space/letters')} />
+        <View style={{ alignItems: 'center' }}>
+          <NudgeButton partnerName={partner.display_name} />
         </View>
 
         <StatusSection
@@ -142,9 +158,6 @@ export default function Today() {
           </Notice>
         ))}
 
-        <MusicHomeCard partnerName={partner.display_name} />
-
-        {question ? <QuestionCard q={question} partnerName={partner.display_name} /> : null}
 
         <View style={{ gap: space.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -176,27 +189,64 @@ export default function Today() {
             <MomentCard m={recent[0]} myId={me.id} partnerName={partner.display_name} />
           ) : null}
         </View>
+
+        {todayPlans.map((p) => (
+          <PlanRow key={p.id} plan={p} {...who} hourCycle={me.hour_cycle} tone="cream" title={t('today.planToday', { activity: p.confirmed!.activity })} />
+        ))}
+        {plans ? <Countdown encounter={encounter} onEnded={load} /> : null}
+
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
+          <Quick icon="sunrise" label={t('today.quick.note')} onPress={() => router.push('/space/passage')} />
+          <Quick icon="calendarPlus" label={t('today.quick.plan')} onPress={() => router.push('/plan/new')} />
+          <Quick icon="mail" label={t('today.quick.letter')} onPress={() => router.push('/space/letters')} />
+        </View>
+
+        <MusicHomeCard partnerName={partner.display_name} />
+
+        {question ? <QuestionCard q={question} partnerName={partner.display_name} /> : null}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-function Quick({ icon, label, onPress, primary }: { icon: IconName; label: string; onPress: () => void; primary?: boolean }) {
+function Quick({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={{ alignItems: 'center', gap: space.xs, width: 76 }}>
-      {({ pressed }) => (
-        <>
-          <View
-            style={[
-              { width: 60, height: 60, borderRadius: 22, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.94 : 1 }], backgroundColor: primary ? (pressed ? colors.primaryPressed : colors.primary) : pressed ? colors.blush : colors.surface },
-              shadow,
-            ]}
-          >
-            <Icon name={icon} size={26} color={primary ? colors.onPrimary : colors.primary} />
-          </View>
-          <Text style={[type.caption, { fontSize: 13, color: colors.text }]}>{label}</Text>
-        </>
-      )}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs + 2, minHeight: touch,
+        borderRadius: radius.pill, borderWidth: 1, borderColor: colors.divider, backgroundColor: pressed ? colors.blush : colors.surface,
+      })}
+    >
+      <Icon name={icon} size={18} color={colors.primary} />
+      <Text style={[type.label, { fontSize: 14 }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function capitalize(s: string) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+type Person = { display_name: string; time_zone: string; awake_from?: number | null; awake_to?: number | null };
+
+/** Melhor hora para conversar, em uma linha abaixo dos relógios. */
+function BestTimeLine({ me, partner, hourCycle }: { me: Person; partner: Person; hourCycle: 'h23' | 'h12' }) {
+  const best = useBestTime(
+    { zone: me.time_zone, from: me.awake_from ?? 480, to: me.awake_to ?? 1380 },
+    { zone: partner.time_zone, from: partner.awake_from ?? 480, to: partner.awake_to ?? 1380 },
+    partner.display_name,
+    hourCycle,
+  );
+  return (
+    <Pressable accessibilityRole="button" onPress={() => router.push('/space/week')} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: -space.xs, paddingHorizontal: space.xs }}>
+      <Icon name="clock" size={18} color={colors.primary} />
+      <Text style={[type.caption, { flex: 1 }]} numberOfLines={2}>
+        <Text style={[type.caption, { color: colors.text, fontFamily: type.label.fontFamily }]}>{best.line}</Text>
+        {best.sub ? ` ${best.sub}` : ''}
+      </Text>
     </Pressable>
   );
 }

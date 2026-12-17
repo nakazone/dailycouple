@@ -1,10 +1,11 @@
-// Nosso espaço: entrada para tudo que o casal organiza junto, agrupado por intenção,
+// Nós (antes "Nosso espaço"): entrada para tudo que o casal organiza junto, agrupado por intenção,
 // com o recado de contexto e a fase do casal no topo.
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
-import { Card, Chips, ErrorNotice, Header, LinkRow, Row, SmallButton, Tile, useLoader } from '../../components/space/kit';
+import { AppHeader } from '../../components/AppHeader';
+import { Card, Chips, ErrorNotice, LinkRow, Row, SmallButton, Tile, useLoader } from '../../components/space/kit';
 import { Field, Screen, Segmented } from '../../components/ui';
 import type { IconName } from '../../components/Icon';
 import { spaceApi, type Phase } from '../../lib/space';
@@ -13,11 +14,6 @@ import { colors, space, type } from '../../theme';
 
 type Link = { k: string; icon: IconName; tint: keyof typeof colors.tint };
 const GROUPS: { g: string; items: Link[] }[] = [
-  { g: 'together', items: [
-    { k: 'plans', icon: 'calendarHeart', tint: 'rose' },
-    { k: 'week', icon: 'calendar', tint: 'sky' },
-    { k: 'passage', icon: 'sunrise', tint: 'peach' },
-  ] },
   { g: 'dreams', items: [
     { k: 'wishes', icon: 'sparkles', tint: 'lilac' },
     { k: 'gifts', icon: 'gift', tint: 'rose' },
@@ -50,7 +46,8 @@ export default function SpaceHub() {
 
   return (
     <Screen>
-      <Header title={t('space.hub.title')} subtitle={t('space.hub.subtitle')} noBack />
+      <AppHeader me={active.me.display_name} title={t('space.hub.title')} />
+      <Text style={[type.caption, { marginTop: -space.sm }]}>{t('space.hub.subtitle')}</Text>
 
       <Card>
         <Text style={type.overline}>{t('space.hub.contextTitle')}</Text>

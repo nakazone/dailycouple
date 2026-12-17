@@ -1,11 +1,15 @@
-// S13 - Memórias: os mesmos momentos, paginados por cursor do servidor (RF07).
-import { useFocusEffect } from 'expo-router';
+// S13 - Momentos (referência 02 · 06): grade de momentos paginada pelo servidor (RF07)
+// e, na outra aba, as cartas recebidas e as suas agendadas.
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MemoryTile } from '../../components/MomentCard';
-import { Button, Notice } from '../../components/ui';
+import { Button, Notice, Segmented } from '../../components/ui';
+import { AppHeader } from '../../components/AppHeader';
+import { Icon } from '../../components/Icon';
+import { LettersPane } from '../../components/LettersPane';
 import { api, type MomentRow } from '../../lib/api';
 import { RecapCard } from '../../components/RecapCard';
 import { EmptyState } from '../../components/space/kit';
@@ -23,6 +27,7 @@ export default function Memories() {
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
   const loadingRef = useRef(false);
+  const [tab, setTab] = useState<'moments' | 'letters'>('moments');
 
   const loadPage = useCallback(async (reset: boolean) => {
     if (loadingRef.current) return;
@@ -49,6 +54,25 @@ export default function Memories() {
   useFocusEffect(useCallback(() => void loadPage(true), [])); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!active) return null;
+  const head = (
+    <View style={{ gap: space.md }}>
+      <AppHeader me={active.me.display_name} title={t('memories.title')} />
+      <Segmented
+        hideLabel
+        label={t('memories.title')}
+        value={tab}
+        onChange={setTab}
+        options={[{ value: 'moments', label: t('memories.tabs.moments') }, { value: 'letters', label: t('memories.tabs.letters') }]}
+      />
+    </View>
+  );
+  if (tab === 'letters') {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
+        <LettersPane header={head} />
+      </SafeAreaView>
+    );
+  }
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <FlatList
@@ -59,7 +83,8 @@ export default function Memories() {
         contentContainerStyle={{ padding: space.lg, paddingTop: space.md, gap: space.md - 4 }}
         ListHeaderComponent={
           <View style={{ gap: space.md, marginBottom: space.sm }}>
-            <Text accessibilityRole="header" style={type.title}>{t('memories.title')}</Text>
+            {head}
+            <Button label={t('memories.new')} icon={<Icon name="camera" size={22} color={colors.onPrimary} />} onPress={() => router.push('/moment/new')} />
             <RecapCard
               zone={active.me.time_zone}
               since={bond?.status === 'active' ? bond.activated_at : null}

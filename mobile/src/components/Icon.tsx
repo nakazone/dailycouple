@@ -2,7 +2,7 @@
 import {
   Bell, CalendarDays, CalendarHeart, CalendarPlus, Camera, ChevronLeft, ChevronRight, Clapperboard, Clock, Gift,
   HeartHandshake, House, Image as ImageIcon, ListChecks, Mail, MapPin, MessageCircleHeart, Music, Pencil, Plug,
-  Plus, Sparkles, Sunrise, TrendingUp, Trophy, User, Heart, MessageCircleQuestion,
+  Plus, Sparkles, Sunrise, TrendingUp, Trophy, User, Heart, MessageCircleQuestion, Users, Video, Plane, Lock,
 } from 'lucide-react-native';
 import { colors } from '../theme';
 
@@ -11,7 +11,7 @@ const ICONS = {
   back: ChevronLeft, chevron: ChevronRight, film: Clapperboard, clock: Clock, gift: Gift, care: HeartHandshake,
   home: House, image: ImageIcon, checks: ListChecks, mail: Mail, pin: MapPin, note: MessageCircleHeart, music: Music,
   pencil: Pencil, plug: Plug, plus: Plus, sparkles: Sparkles, sunrise: Sunrise, trend: TrendingUp, trophy: Trophy,
-  user: User, heart: Heart, question: MessageCircleQuestion,
+  user: User, heart: Heart, question: MessageCircleQuestion, users: Users, video: Video, plane: Plane, lock: Lock,
 } as const;
 
 export type IconName = keyof typeof ICONS;

@@ -152,3 +152,24 @@ export function countdownParts(target: Date, now = new Date()): { d: number; h: 
   const m = Math.floor(t / 60);
   return { d, h, m, s: t - m * 60 };
 }
+
+/** Revisão que vale para a agenda: a combinada ou, se ainda não houver, a proposta. */
+export function agendaRev(p: Plan): Revision | null {
+  if (p.state === 'cancelled' || p.state === 'declined') return null;
+  return p.confirmed ?? p.pending ?? null;
+}
+
+/** Dia do plano (YYYY-MM-DD) no seu fuso; visita por data usa a própria data. */
+export function planDay(p: Plan, myZone: string): string | null {
+  const r = agendaRev(p);
+  if (!r) return null;
+  if (r.starts_at) return DateTime.fromISO(r.starts_at).setZone(myZone).toISODate();
+  return r.local_date;
+}
+
+/** Semana de segunda a domingo que contém hoje, no seu fuso. */
+export function weekDays(myZone: string, now = new Date()): string[] {
+  const start = DateTime.fromJSDate(now).setZone(myZone).startOf('day');
+  const monday = start.minus({ days: start.weekday - 1 });
+  return Array.from({ length: 7 }, (_, i) => monday.plus({ days: i }).toISODate()!);
+}

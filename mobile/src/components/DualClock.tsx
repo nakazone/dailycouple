@@ -21,7 +21,7 @@ export function DualClock({ me, partner, hourCycle }: { me: Person; partner: Per
 
   return (
     <View style={styles.box}>
-      <Side label={me.city ? `${t('today.you')} · ${me.city}` : t('today.you')} time={c.me.time} />
+      <Side label={me.city ? `${me.name} · ${me.city}` : me.name} time={c.me.time} />
       <View style={styles.divider} />
       <Side
         label={partner.city ? `${partner.name} · ${partner.city}` : partner.name}

@@ -1,14 +1,18 @@
 // Tokens visuais: identidade DailyCouple v1.1 (paleta de 14/12/2026) e seção 5 da especificação.
 // Redesenho 17/12/2026: fundo levemente rosado, superfícies brancas com sombra suave,
 // escala de títulos maior e ícones de traço (lucide).
+// Rodada 4 (referências de Naka, 17/12/2026): tela quase branca e quente, cartões blush e creme,
+// botões pílula vermelhos de largura total, logo no topo das abas.
 import { Platform, type ViewStyle } from 'react-native';
 
 export const colors = {
   /** Fundo das telas. */
-  background: '#FFF8F9',
+  background: '#FFFCFB',
   /** Cartões, campos e botões claros sobre o fundo. */
   surface: '#FFFFFF',
   beige: '#F3E8DC',
+  /** Cartões creme (planos do dia, avisos). */
+  cream: '#F8F0EA',
   blush: '#FFF0F4',
   blushStrong: '#FBDCE5',
   text: '#352A30',

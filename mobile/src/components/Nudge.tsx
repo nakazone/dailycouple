@@ -71,7 +71,7 @@ export function NudgeButton({ partnerName, onSent }: { partnerName: string; onSe
             accessibilityLabel={t('today.nudge.send', { name: partnerName })}
             onPress={send}
             style={({ pressed }) => ({
-              flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: pressed ? 'rgba(255,255,255,0.85)' : '#FFFFFF',
+              flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: pressed ? colors.blushStrong : colors.blush,
               borderRadius: radius.pill, paddingHorizontal: space.lg, minHeight: 44,
             })}
           >
@@ -80,7 +80,7 @@ export function NudgeButton({ partnerName, onSent }: { partnerName: string; onSe
           </Pressable>
         </Animated.View>
       </View>
-      {msg ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: font.semibold, fontSize: 13, color: '#FFFFFF' }}>{msg}</Text> : null}
+      {msg ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: font.semibold, fontSize: 13, color: colors.primary }}>{msg}</Text> : null}
     </View>
   );
 }

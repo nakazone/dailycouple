@@ -21,9 +21,9 @@ export function StatusSection({
   const mine = status?.mine?.key ?? null;
 
   return (
-    <View style={[{ backgroundColor: colors.surface, borderRadius: radius.md, padding: space.md, gap: space.md }, shadow]}>
+    <View style={{ backgroundColor: colors.blush, borderRadius: radius.md, padding: space.md, gap: space.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }} accessible accessibilityLiveRegion="polite">
-        <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.blush, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ fontSize: 26 }}>{p ? STATUS_EMOJI[p.key] : '💭'}</Text>
         </View>
         <View style={{ flex: 1, gap: 2 }}>
@@ -41,12 +41,12 @@ export function StatusSection({
 
       {extra ? (
         <>
-          <View style={{ height: 1, backgroundColor: colors.divider }} />
+          <View style={{ height: 1, backgroundColor: colors.blushStrong }} />
           {extra}
         </>
       ) : null}
 
-      <View style={{ height: 1, backgroundColor: colors.divider }} />
+      <View style={{ height: 1, backgroundColor: colors.blushStrong }} />
 
       <Pressable
         accessibilityRole="button"

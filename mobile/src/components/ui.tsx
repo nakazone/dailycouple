@@ -99,12 +99,12 @@ export function Notice({ children, tone = 'beige' }: { children: ReactNode; tone
 }
 
 export function Segmented<T extends string>({
-  value, options, onChange, label,
-}: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
+  value, options, onChange, label, hideLabel,
+}: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string; hideLabel?: boolean }) {
   return (
     <View style={{ gap: space.sm }}>
-      <Text style={type.label}>{label}</Text>
-      <View accessibilityRole="radiogroup" style={styles.segmented}>
+      {hideLabel ? null : <Text style={type.label}>{label}</Text>}
+      <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.segmented}>
         {options.map((o) => {
           const selected = o.value === value;
           return (

@@ -82,3 +82,21 @@ describe('countdown do próximo encontro', () => {
     expect(countdownParts(new Date('2026-12-17T19:00:00Z'), now)).toEqual({ d: 0, h: 0, m: 0, s: 0 });
   });
 });
+
+import { planDay, weekDays } from '../src/lib/plans';
+
+describe('agenda da semana', () => {
+  it('semana começa na segunda, no seu fuso', () => {
+    // quinta, 17/12/2026 às 15:00 em Los Angeles (23:00 UTC)
+    const w = weekDays('America/Los_Angeles', new Date('2026-12-17T23:00:00Z'));
+    expect(w[0]).toBe('2026-12-14');
+    expect(w[6]).toBe('2026-12-20');
+  });
+  it('dia do plano usa o seu fuso e ignora recusados', () => {
+    const rev = { starts_at: '2026-12-18T04:00:00Z', local_date: null } as never;
+    const p = { id: '1', state: 'confirmed', version: 1, created_by: 'a', confirmed: rev, pending: null, latest: rev } as never;
+    expect(planDay(p, 'America/Los_Angeles')).toBe('2026-12-17');
+    expect(planDay(p, 'America/New_York')).toBe('2026-12-17');
+    expect(planDay({ ...(p as object), state: 'declined' } as never, 'America/Los_Angeles')).toBeNull();
+  });
+});

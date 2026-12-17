@@ -26,7 +26,7 @@ export function Countdown({ encounter, onEnded }: { encounter: Encounter | null;
       <Pressable
         accessibilityRole="button"
         onPress={() => router.push('/plan/new')}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.surface, borderRadius: radius.md, padding: space.md }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.divider, borderRadius: radius.md, padding: space.md }}
       >
         <Icon name="calendarPlus" size={22} color={colors.primary} />
         <View style={{ flex: 1 }}>
@@ -44,7 +44,7 @@ export function Countdown({ encounter, onEnded }: { encounter: Encounter | null;
 
   if (encounter.live) {
     return (
-      <Pressable accessibilityRole="button" onPress={open} style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: space.md, gap: space.sm }}>
+      <Pressable accessibilityRole="button" onPress={open} style={{ backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.divider, borderRadius: radius.md, padding: space.md, gap: space.sm }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
           <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary }} />
           <Text style={[type.overline, { color: colors.primary }]}>{t('today.countdown.live')}</Text>
@@ -75,7 +75,7 @@ export function Countdown({ encounter, onEnded }: { encounter: Encounter | null;
       accessibilityRole="button"
       accessibilityLabel={`${visit ? t('today.countdown.visit') : t('today.countdown.title')}: ${rev.activity}. ${t('today.countdown.a11y', { d: c.d, h: c.h, m: c.m })}`}
       onPress={open}
-      style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: space.md, gap: space.sm }}
+      style={{ backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.divider, borderRadius: radius.md, padding: space.md, gap: space.sm }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <Icon name={visit ? 'heart' : 'calendarHeart'} size={16} color={colors.primary} />
