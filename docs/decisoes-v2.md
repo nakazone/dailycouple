@@ -14,3 +14,5 @@
    da política do casal, estorno ao desfazer, sem ranking e sem compra. Recompensas são acordos.
 5. **Avisos genéricos.** Categorias novas (`action`, `gift`, `letter`) usam texto genérico, sem
    conteúdo, e revalidam o objeto antes do envio. Surpresa e carta nunca vazam antes da revelação.
+6. **Tudo grátis (Naka, 17/12/2026).** Não há planos de assinatura, preços, paywall nem compras.
+   Nenhuma tela ou regra de cobrança deve ser criada.
