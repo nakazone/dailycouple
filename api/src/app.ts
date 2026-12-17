@@ -50,6 +50,8 @@ const RPC: Record<string, { params: string[]; returnsRows?: boolean }> = {
   question_history: { params: ['p_before', 'p_limit'] },
   month_recap: { params: ['p_year', 'p_month'] },
   link_watch_external: { params: ['p_entry_id', 'p_external_id'] },
+  send_nudge: { params: ['p_id'] },
+  nudge_summary: { params: [] },
   // Nosso espaço (especificação V2): desejos, surpresas, tarefas, rituais, desafios, recompensas,
   // música, séries, localização própria, contexto, cuidados, cartas, preparo da visita e fase.
   accept_reward: { params: ['p_id', 'p_revision'] },

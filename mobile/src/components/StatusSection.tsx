@@ -1,6 +1,6 @@
 // Status rápido de um toque (benchmark item 6). Some sozinho depois de 12 h.
 // Mostra primeiro como o par está; o seletor do seu status abre só quando você quer trocar.
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { currentLocale } from '../i18n';
@@ -13,8 +13,8 @@ export const STATUS_EMOJI: Record<StatusKey, string> = {
 };
 
 export function StatusSection({
-  status, partnerName, onChoose, busy,
-}: { status: CoupleStatus | null; partnerName: string; onChoose: (k: StatusKey | null) => void; busy: boolean }) {
+  status, partnerName, onChoose, busy, extra,
+}: { status: CoupleStatus | null; partnerName: string; onChoose: (k: StatusKey | null) => void; busy: boolean; extra?: ReactNode }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const p = status?.partner;
@@ -38,6 +38,13 @@ export function StatusSection({
           )}
         </View>
       </View>
+
+      {extra ? (
+        <>
+          <View style={{ height: 1, backgroundColor: colors.divider }} />
+          {extra}
+        </>
+      ) : null}
 
       <View style={{ height: 1, backgroundColor: colors.divider }} />
 

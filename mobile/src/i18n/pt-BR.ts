@@ -96,6 +96,14 @@ const ptBR = {
   },
   tabs: { today: 'Hoje', space: 'Nosso espaço', memories: 'Memórias' },
   today: {
+    nudge: {
+      send: 'Pensando em {{name}}',
+      sent: 'Enviado. {{name}} vai saber 💗',
+      tooSoon: 'Você acabou de mandar. Espere um minutinho.',
+      received: '{{name}} pensou em você',
+      receivedMany: '{{name}} pensou em você {{count}} vezes hoje',
+      back: 'Retribuir',
+    },
     countdown: {
       title: 'Próximo encontro',
       visit: 'Vocês se veem em',

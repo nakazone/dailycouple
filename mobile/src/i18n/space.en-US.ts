@@ -260,6 +260,23 @@ const spaceEn: Widen<typeof spacePt> = {
     send: 'Send',
     empty: 'No songs yet.',
     open: 'Listen',
+    spotify: {
+      title: 'Your Spotify',
+      connectHint: "Connect your Spotify to see what {{name}} is listening to and get your shared playlist.",
+      connect: 'Connect Spotify',
+      partnerNow: '{{name}} is listening to',
+      partnerPaused: '{{name}} paused',
+      nothing: "{{name}} isn't listening to anything right now.",
+      partnerOff: "{{name}} isn't sharing what they listen to yet.",
+      share: 'Show {{name}} what I am listening to',
+      shareHint: 'Only the current song, and only while this is on.',
+      playlist: 'Our playlist',
+      playlistHint: 'Every Spotify song you dedicate to each other is added automatically.',
+      createPlaylist: 'Create our playlist',
+      openPlaylist: 'Open in Spotify',
+      listenOn: 'Listen on Spotify',
+    },
+    searchResults: 'Tap to choose',
     providers: { spotify: 'Spotify', apple_music: 'Apple Music', youtube: 'YouTube', deezer: 'Deezer', soundcloud: 'SoundCloud', other: 'Link' },
   },
   watch: {
@@ -401,7 +418,7 @@ const spaceEn: Widen<typeof spacePt> = {
       failed: 'Could not connect {{name}}. Try again.',
     },
     use: {
-      spotify: 'In Music, search for the track and send it with a dedication.',
+      spotify: 'In Music: see what your partner is listening to, your playlist and the player.',
       tmdb: 'In Shows and movies, search the title in the catalog.',
       trakt: 'In Shows and movies, use “Import from Trakt” on a catalog title. We only read your progress.',
       google_calendar: 'On a confirmed date, use “Save to Google Calendar”. It is a copy in your calendar.',
@@ -414,7 +431,7 @@ const spaceEn: Widen<typeof spacePt> = {
     },
     manual: {
       default: 'Not connected yet. Use the app’s own features meanwhile.',
-      spotify: 'For now: paste the song link in Music.',
+      spotify: 'For now: search or paste the song link in Music.',
       trakt: 'For now: mark episodes in Shows and movies.',
       tmdb: 'For now: type the title in Shows and movies.',
       google_calendar: 'For now: plans live in the app, with both time zones.',
@@ -432,6 +449,8 @@ const spaceEn: Widen<typeof spacePt> = {
 export default spaceEn;
 
 export const spaceStatusEn: Widen<typeof spaceStatusPt> = {
+  owner_not_connected: 'The playlist is in your partner\'s account. Ask them to reconnect Spotify.',
+  playlist_missing: 'The playlist was deleted on Spotify. Tap again to create a new one.',
   trakt_not_found: 'This title was not found on Trakt.',
   trakt_nothing: 'Nothing marked as watched on Trakt for this title.',
   duplicate_title: 'This title is already on your list.',
@@ -454,6 +473,7 @@ export const spaceStatusEn: Widen<typeof spaceStatusPt> = {
 };
 
 export const spaceErrorsEn: Widen<typeof spaceErrorsPt> = {
+  spotify_not_allowed: 'Your Spotify account is not enabled for this app yet. Its email must be in the app\'s user list on Spotify.',
   not_connected: 'Connect your account in Integrations first.',
   reconnect_needed: 'The connection expired. Connect again in Integrations.',
   provider_unavailable: 'The external service did not respond. Try again.',

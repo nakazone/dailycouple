@@ -97,6 +97,14 @@ const enUS: Strings = {
   },
   tabs: { today: 'Today', space: 'Our space', memories: 'Memories' },
   today: {
+    nudge: {
+      send: 'Thinking of {{name}}',
+      sent: 'Sent. {{name}} will know 💗',
+      tooSoon: 'You just sent one. Wait a minute.',
+      received: '{{name}} thought of you',
+      receivedMany: '{{name}} thought of you {{count}} times today',
+      back: 'Send one back',
+    },
     countdown: {
       title: 'Next date',
       visit: 'You see each other in',

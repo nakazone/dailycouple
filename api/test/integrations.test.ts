@@ -29,7 +29,18 @@ const fakeFetch: typeof fetch = async (input, init) => {
     tokenCount += 1;
     return json({ access_token: `at-${tokenCount}`, refresh_token: `rt-${tokenCount}`, expires_in: 3600 });
   }
-  if (url === 'https://accounts.spotify.com/api/token') return json({ access_token: 'app-token', expires_in: 3600 });
+  if (url === 'https://accounts.spotify.com/api/token') {
+    const body = new URLSearchParams(String(init?.body));
+    if (body.get('grant_type') === 'client_credentials') return json({ access_token: 'app-token', expires_in: 3600 });
+    if (body.has('client_secret') || !String((init?.headers as Record<string, string>)?.authorization ?? '').startsWith('Basic ')) return json({ error: 'invalid_client' }, 400);
+    tokenCount += 1;
+    return json({ access_token: `sp-${tokenCount}`, refresh_token: `spr-${tokenCount}`, expires_in: 3600 });
+  }
+  if (url === 'https://api.spotify.com/v1/me/player/currently-playing') {
+    return json({ is_playing: true, item: { name: 'Velha Infância', artists: [{ name: 'Tribalistas' }], album: { images: [{ url: 'big' }, { url: 'small' }] }, external_urls: { spotify: 'https://open.spotify.com/track/x' } } });
+  }
+  if (url === 'https://api.spotify.com/v1/me/playlists' && init?.method === 'POST') return json({ id: 'pl1', external_urls: { spotify: 'https://open.spotify.com/playlist/pl1' } }, 201);
+  if (url === 'https://api.spotify.com/v1/playlists/pl1/items' && init?.method === 'POST') return json({ snapshot_id: 's' }, 201);
   if (url.startsWith('https://api.spotify.com/v1/search')) {
     return json({ tracks: { items: [{ name: 'Nossa Música', artists: [{ name: 'Banda' }], external_urls: { spotify: 'https://open.spotify.com/track/1' } }] } });
   }
@@ -95,7 +106,7 @@ afterAll(async () => db.end());
 
 const stateOf = (list: { id: string; state: string }[], id: string) => list.find((p) => p.id === id)?.state;
 
-async function connect(token: string, p: 'trakt' | 'google_calendar', code = 'good') {
+async function connect(token: string, p: 'trakt' | 'google_calendar' | 'spotify', code = 'good') {
   const start = await req(app, `/v1/integrations/${p}/start`, { token, body: {} });
   const url = new URL(start.json.url);
   const state = url.searchParams.get('state')!;
@@ -197,5 +208,32 @@ describe('integrações', () => {
     expect(c2.json.status).toBe('updated');
     // Quem não conectou não grava nada; terceiro não lê o plano.
     expect((await req(app, '/v1/google-calendar/plan', { token: le, body: { plan_id: planId } })).status).toBe(409);
+  });
+
+  it('Spotify: ouvindo agora só aparece quando o par liga, e a playlist do casal recebe as dedicadas', async () => {
+    const { cb } = await connect(le, 'spotify');
+    expect(cb.headers.get('location')).toContain('result=connected');
+    let now = await req(app, '/v1/spotify/now', { token: naka });
+    expect(now.json.partner).toEqual({ connected: true, sharing: false, now: null });
+    expect((await req(app, '/v1/spotify/share', { token: naka, body: { on: true } })).status).toBe(409); // Naka não conectou
+    expect((await req(app, '/v1/spotify/share', { token: le, body: { on: true } })).json.sharing).toBe(true);
+    now = await req(app, '/v1/spotify/now', { token: naka });
+    expect(now.json.partner.now).toEqual({ title: 'Velha Infância', artists: 'Tribalistas', image: 'small', url: 'https://open.spotify.com/track/x', is_playing: true });
+    expect(now.json.me).toEqual({ connected: false, sharing: false });
+
+    await rpc(naka, 'share_music', { p_id: crypto.randomUUID(), p_url: 'https://open.spotify.com/intl-pt/track/4uLU6hMCjMI75M1A2tKUQC?si=1', p_title: null, p_dedication: 'pra você', p_plan_id: null });
+    await rpc(naka, 'share_music', { p_id: crypto.randomUUID(), p_url: 'https://music.apple.com/x', p_title: null, p_dedication: null, p_plan_id: null });
+    expect((await req(app, '/v1/spotify/playlist/sync', { token: naka, body: {} })).status).toBe(409); // sem conta, não cria
+    const s1 = await req(app, '/v1/spotify/playlist/sync', { token: le, body: {} });
+    expect(s1.json).toEqual({ status: 'ok', url: 'https://open.spotify.com/playlist/pl1', mine: true, added: 1 });
+    const add = calls.filter((c) => c.url === 'https://api.spotify.com/v1/playlists/pl1/items').at(-1)!;
+    expect(JSON.parse(String(add.init!.body))).toEqual({ uris: ['spotify:track:4uLU6hMCjMI75M1A2tKUQC'] });
+    const s2 = await req(app, '/v1/spotify/playlist/sync', { token: naka, body: {} });
+    expect(s2.json).toMatchObject({ status: 'ok', mine: false, added: 0 });
+    expect((await req(app, '/v1/spotify/playlist', { token: naka })).json.playlist).toEqual({ url: 'https://open.spotify.com/playlist/pl1', mine: false });
+
+    await req(app, '/v1/integrations/spotify/disconnect', { token: le, body: {} });
+    now = await req(app, '/v1/spotify/now', { token: naka });
+    expect(now.json.partner).toEqual({ connected: false, sharing: false, now: null });
   });
 });

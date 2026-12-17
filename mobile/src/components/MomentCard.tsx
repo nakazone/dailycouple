@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { currentLocale } from '../i18n';
 import { api, type MomentRow } from '../lib/api';
@@ -26,16 +26,27 @@ export function HeartButton({ momentId }: { momentId: string }) {
   const { t } = useTranslation();
   const reactions = useReactions();
   const on = reactions.visible(momentId);
+  const pop = useRef(new Animated.Value(1)).current;
+  function press() {
+    if (!on) {
+      // Pulo curto ao mandar carinho.
+      pop.setValue(0.6);
+      Animated.spring(pop, { toValue: 1, friction: 3, tension: 180, useNativeDriver: Platform.OS !== 'web' }).start();
+    }
+    void reactions.set(momentId, !on);
+  }
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={on ? t('moment.unreact') : t('moment.react')}
       accessibilityState={{ selected: on }}
-      onPress={() => void reactions.set(momentId, !on)}
+      onPress={press}
       hitSlop={8}
       style={styles.heart}
     >
-      <HeartIcon filled={on} />
+      <Animated.View style={{ transform: [{ scale: pop }] }}>
+        <HeartIcon filled={on} />
+      </Animated.View>
     </Pressable>
   );
 }

@@ -255,6 +255,23 @@ const spacePt = {
     send: 'Enviar',
     empty: 'Nenhuma música ainda.',
     open: 'Ouvir',
+    spotify: {
+      title: 'Spotify de vocês',
+      connectHint: 'Conecte seu Spotify para ver o que {{name}} está ouvindo e ter a playlist de vocês.',
+      connect: 'Conectar Spotify',
+      partnerNow: '{{name}} está ouvindo',
+      partnerPaused: '{{name}} pausou',
+      nothing: '{{name}} não está ouvindo nada agora.',
+      partnerOff: '{{name}} ainda não mostra o que ouve.',
+      share: 'Mostrar para {{name}} o que estou ouvindo',
+      shareHint: 'Só a música do momento, e só enquanto isto estiver ligado.',
+      playlist: 'Nossa playlist',
+      playlistHint: 'Cada música do Spotify que vocês dedicarem entra nela sozinha.',
+      createPlaylist: 'Criar nossa playlist',
+      openPlaylist: 'Abrir no Spotify',
+      listenOn: 'Ouvir no Spotify',
+    },
+    searchResults: 'Toque para escolher',
     providers: { spotify: 'Spotify', apple_music: 'Apple Music', youtube: 'YouTube', deezer: 'Deezer', soundcloud: 'SoundCloud', other: 'Link' },
   },
   watch: {
@@ -396,7 +413,7 @@ const spacePt = {
       failed: 'Não deu para conectar {{name}}. Tente de novo.',
     },
     use: {
-      spotify: 'Em Músicas, busque a faixa e mande com dedicatória.',
+      spotify: 'Em Músicas: veja o que seu par está ouvindo, a playlist de vocês e o player.',
       tmdb: 'Em Séries e filmes, busque o título no catálogo.',
       trakt: 'Em Séries e filmes, use “Importar do Trakt” num título do catálogo. Só lemos o seu progresso.',
       google_calendar: 'No encontro confirmado, use “Salvar no Google Agenda”. É uma cópia na sua agenda.',
@@ -409,7 +426,7 @@ const spacePt = {
     },
     manual: {
       default: 'Ainda não conectada. Use os recursos do próprio app enquanto isso.',
-      spotify: 'Por enquanto: cole o link da música em Músicas.',
+      spotify: 'Por enquanto: busque ou cole o link da música em Músicas.',
       trakt: 'Por enquanto: marque episódios em Séries e filmes.',
       tmdb: 'Por enquanto: digite o título em Séries e filmes.',
       google_calendar: 'Por enquanto: os planos ficam no app, com os dois fusos.',
@@ -427,6 +444,8 @@ const spacePt = {
 export default spacePt;
 
 export const spaceStatusPt = {
+  owner_not_connected: 'A playlist está na conta do seu par. Peça para reconectar o Spotify.',
+  playlist_missing: 'A playlist foi apagada no Spotify. Toque de novo para criar outra.',
   trakt_not_found: 'Esse título não foi encontrado no Trakt.',
   trakt_nothing: 'Nada marcado como visto no Trakt para esse título.',
   duplicate_title: 'Esse título já está na lista de vocês.',
@@ -449,6 +468,7 @@ export const spaceStatusPt = {
 };
 
 export const spaceErrorsPt = {
+  spotify_not_allowed: 'Sua conta do Spotify ainda não foi liberada no app. O e-mail dela precisa estar na lista de usuários do app no Spotify.',
   not_connected: 'Conecte sua conta em Integrações primeiro.',
   reconnect_needed: 'A conexão venceu. Conecte de novo em Integrações.',
   provider_unavailable: 'O serviço externo não respondeu. Tente de novo.',

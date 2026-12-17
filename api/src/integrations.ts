@@ -8,7 +8,7 @@ import { asUser } from './db.js';
 
 export const PROVIDERS = ['spotify', 'trakt', 'tmdb', 'google_calendar', 'google_photos', 'instagram', 'gymrats', 'strava', 'health', 'maps', 'meet'] as const;
 type Provider = (typeof PROVIDERS)[number];
-type OAuthProvider = 'trakt' | 'google_calendar';
+type OAuthProvider = 'trakt' | 'google_calendar' | 'spotify';
 export type IntegrationState = 'not_configured' | 'unsupported' | 'ready' | 'available' | 'connected';
 
 export type IntegrationsConfig = {
@@ -59,7 +59,15 @@ export function integrationRoutes(db: Db, cfg: IntegrationsConfig) {
   };
   const callbackUrl = (p: OAuthProvider) => `${cfg.apiBase}/v1/integrations/${p}/callback`;
 
-  const oauth: Record<OAuthProvider, { creds: () => IntegrationsConfig['trakt']; authorize: string; token: string; extra: Record<string, string> }> = {
+  const oauth: Record<OAuthProvider, { creds: () => IntegrationsConfig['trakt']; authorize: string; token: string; extra: Record<string, string>; basic?: boolean }> = {
+    spotify: {
+      creds: () => cfg.spotify,
+      authorize: 'https://accounts.spotify.com/authorize',
+      token: 'https://accounts.spotify.com/api/token',
+      // Só o necessário: o que está tocando (se a pessoa ligar) e a playlist do casal.
+      extra: { scope: 'user-read-currently-playing playlist-modify-private playlist-modify-public' },
+      basic: true,
+    },
     trakt: { creds: () => cfg.trakt, authorize: 'https://trakt.tv/oauth/authorize', token: 'https://api.trakt.tv/oauth/token', extra: {} },
     google_calendar: {
       creds: () => cfg.google,
@@ -76,7 +84,6 @@ export function integrationRoutes(db: Db, cfg: IntegrationsConfig) {
     return PROVIDERS.map((id): { id: Provider; state: IntegrationState } => {
       if (UNSUPPORTED.includes(id)) return { id, state: 'unsupported' };
       if (id === 'tmdb') return { id, state: cfg.tmdbToken ? 'ready' : 'not_configured' };
-      if (id === 'spotify') return { id, state: cfg.spotify ? 'ready' : 'not_configured' };
       const p = id as OAuthProvider;
       if (!oauth[p].creds()) return { id, state: 'not_configured' };
       return { id, state: conn.get(p) === 'connected' ? 'connected' : 'available' };
@@ -86,10 +93,13 @@ export function integrationRoutes(db: Db, cfg: IntegrationsConfig) {
   async function tokenRequest(p: OAuthProvider, params: Record<string, string>) {
     const creds = oauth[p].creds()!;
     const body: Record<string, string> = { client_id: creds.clientId, redirect_uri: callbackUrl(p), ...params };
-    if (creds.clientSecret) body.client_secret = creds.clientSecret;
+    const headers: Record<string, string> = { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' };
+    // Spotify pede o segredo no cabeçalho Basic; os demais aceitam no corpo.
+    if (creds.clientSecret && oauth[p].basic) headers.authorization = `Basic ${Buffer.from(`${creds.clientId}:${creds.clientSecret}`).toString('base64')}`;
+    else if (creds.clientSecret) body.client_secret = creds.clientSecret;
     const r = await f(oauth[p].token, {
       method: 'POST',
-      headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
+      headers,
       body: new URLSearchParams(body).toString(),
     });
     if (!r.ok) throw new Upstream(r.status === 400 || r.status === 401 ? 'grant_invalid' : 'provider_unavailable');
@@ -181,7 +191,9 @@ export function integrationRoutes(db: Db, cfg: IntegrationsConfig) {
   // Público: o navegador volta do provedor sem o token do app. O state identifica a pessoa.
   app.get('/integrations/:p/callback', async (c) => {
     const p = c.req.param('p') as OAuthProvider;
-    const back = (status: string) => c.redirect(`${cfg.appBase}/space/integrations?provider=${encodeURIComponent(p)}&result=${status}`);
+    // O Spotify volta para Músicas, onde a pessoa usa a conexão; os demais para Integrações.
+    const screen = p === 'spotify' ? 'music' : 'integrations';
+    const back = (status: string) => c.redirect(`${cfg.appBase}/space/${screen}?provider=${encodeURIComponent(p)}&result=${status}`);
     const state = c.req.query('state') ?? '';
     const { rows } = await db.query<{ user_id: string; provider: string; generation: number; code_verifier: string | null }>(
       `delete from public.integration_oauth_states where state = $1 and expires_at > now() returning user_id, provider, generation, code_verifier`, [state]);
@@ -208,6 +220,10 @@ export function integrationRoutes(db: Db, cfg: IntegrationsConfig) {
               generation = generation + 1, updated_at = now() where user_id = $1 and provider = $2`, [c.get('userId'), p]);
     await db.query('delete from public.integration_oauth_states where user_id = $1 and provider = $2', [c.get('userId'), p]);
     if (p === 'google_calendar') await db.query('delete from public.calendar_event_links where user_id = $1', [c.get('userId')]);
+    if (p === 'spotify') {
+      await db.query('update public.spotify_prefs set share_now_playing = false, updated_at = now() where user_id = $1', [c.get('userId')]);
+      nowCache.delete(c.get('userId'));
+    }
     return c.json({ status: 'ok' });
   });
 
@@ -254,6 +270,140 @@ export function integrationRoutes(db: Db, cfg: IntegrationsConfig) {
         image: t.album?.images?.at(-1)?.url ?? null,
       })),
     });
+  });
+
+  // ----- Spotify com conta da pessoa -----
+  const spotifyApi = async (token: string, path: string, init: RequestInit = {}) => {
+    const r = await f(`https://api.spotify.com/v1${path}`, {
+      ...init,
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', ...(init.headers ?? {}) },
+    });
+    if (r.status === 429) throw new Upstream('rate_limited', 429);
+    if (r.status === 401) throw new Upstream('reconnect_needed', 409);
+    if (r.status === 403) throw new Upstream('spotify_not_allowed', 409);
+    return r;
+  };
+  const isConnected = async (userId: string, p: OAuthProvider) =>
+    (await db.query(`select 1 from public.integration_connections where user_id = $1 and provider = $2 and state = 'connected'`, [userId, p])).rowCount === 1;
+  const partnerOf = async (userId: string) =>
+    (await db.query<{ id: string | null }>('select public.dc_partner_of($1) as id', [userId])).rows[0]?.id ?? null;
+  const spaceOf = async (userId: string) =>
+    (await db.query<{ id: string | null }>('select public.dc_active_space_of($1) as id', [userId])).rows[0]?.id ?? null;
+  const sharing = async (userId: string) =>
+    (await db.query<{ on: boolean }>('select share_now_playing as on from public.spotify_prefs where user_id = $1', [userId])).rows[0]?.on ?? false;
+
+  type NowPlaying = { title: string; artists: string; image: string | null; url: string | null; is_playing: boolean };
+  const nowCache = new Map<string, { at: number; v: NowPlaying | null }>();
+  async function nowPlaying(userId: string): Promise<NowPlaying | null> {
+    const hit = nowCache.get(userId);
+    if (hit && Date.now() - hit.at < 20_000) return hit.v;
+    const r = await spotifyApi(await accessToken(userId, 'spotify'), '/me/player/currently-playing');
+    let v: NowPlaying | null = null;
+    if (r.status === 200) {
+      const j = (await r.json()) as { is_playing: boolean; item?: { name: string; artists?: { name: string }[]; album?: { images?: { url: string }[] }; external_urls?: { spotify?: string } } | null };
+      if (j.item) {
+        v = {
+          title: j.item.name.slice(0, 100),
+          artists: (j.item.artists ?? []).map((a) => a.name).join(', ').slice(0, 100),
+          image: j.item.album?.images?.at(-1)?.url ?? null,
+          url: j.item.external_urls?.spotify ?? null,
+          is_playing: j.is_playing,
+        };
+      }
+    } else if (r.status !== 204) throw new Upstream('provider_unavailable');
+    nowCache.set(userId, { at: Date.now(), v });
+    return v;
+  }
+
+  // O que o par está ouvindo, só se ele ligou o compartilhamento. Também diz o seu estado.
+  app.get('/spotify/now', async (c) => {
+    if (!cfg.spotify) return c.json({ error: 'not_configured' }, 409);
+    const me = c.get('userId');
+    const partner = await partnerOf(me);
+    const out = { me: { connected: await isConnected(me, 'spotify'), sharing: await sharing(me) }, partner: null as null | { connected: boolean; sharing: boolean; now: NowPlaying | null } };
+    if (partner) {
+      const connected = await isConnected(partner, 'spotify');
+      const on = connected && (await sharing(partner));
+      let now: NowPlaying | null = null;
+      if (on) {
+        try {
+          now = await nowPlaying(partner);
+        } catch {
+          now = null; // falha do par não quebra a tela de quem pergunta
+        }
+      }
+      out.partner = { connected, sharing: on, now };
+    }
+    return c.json(out);
+  });
+
+  app.post('/spotify/share', async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as { on?: unknown };
+    const on = body.on === true;
+    const me = c.get('userId');
+    if (on && !(await isConnected(me, 'spotify'))) return c.json({ error: 'not_connected' }, 409);
+    await db.query(
+      `insert into public.spotify_prefs(user_id, share_now_playing) values ($1, $2)
+       on conflict (user_id) do update set share_now_playing = excluded.share_now_playing, updated_at = now()`, [me, on]);
+    nowCache.delete(me);
+    return c.json({ status: 'ok', sharing: on });
+  });
+
+  const trackIdOf = (url: string) => url.match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/([A-Za-z0-9]{22})/)?.[1] ?? null;
+
+  app.get('/spotify/playlist', async (c) => {
+    const space = await spaceOf(c.get('userId'));
+    if (!space) return c.json({ playlist: null });
+    const { rows } = await db.query<{ url: string; owner_id: string }>('select url, owner_id from public.couple_playlists where space_id = $1', [space]);
+    return c.json({ playlist: rows[0] ? { url: rows[0].url, mine: rows[0].owner_id === c.get('userId') } : null });
+  });
+
+  // Cria a playlist do casal (na conta de quem pede, se ainda não existe) e adiciona as
+  // músicas do Spotify dedicadas que ainda não estão nela.
+  app.post('/spotify/playlist/sync', async (c) => {
+    if (!cfg.spotify) return c.json({ error: 'not_configured' }, 409);
+    const me = c.get('userId');
+    const space = await spaceOf(me);
+    if (!space) return c.json({ status: 'bond_not_active' });
+    let pl = (await db.query<{ owner_id: string; playlist_id: string; url: string }>(
+      'select owner_id, playlist_id, url from public.couple_playlists where space_id = $1', [space])).rows[0];
+    if (!pl) {
+      if (!(await isConnected(me, 'spotify'))) return c.json({ error: 'not_connected' }, 409);
+      const names = (await db.query<{ a: string; b: string }>(
+        `select (select display_name from public.profiles where id = $1) as a, (select display_name from public.profiles where id = public.dc_partner_of($1)) as b`, [me])).rows[0];
+      const r = await spotifyApi(await accessToken(me, 'spotify'), '/me/playlists', {
+        method: 'POST',
+        body: JSON.stringify({ name: `${names?.a ?? ''} ♡ ${names?.b ?? ''}`.trim(), description: 'Músicas que dedicamos um ao outro no DailyCouple.', public: false, collaborative: true }),
+      });
+      if (!r.ok) throw new Upstream('provider_unavailable');
+      const j = (await r.json()) as { id: string; external_urls: { spotify: string } };
+      await db.query(
+        `insert into public.couple_playlists(space_id, owner_id, playlist_id, url) values ($1, $2, $3, $4) on conflict (space_id) do nothing`,
+        [space, me, j.id, j.external_urls.spotify]);
+      pl = (await db.query<{ owner_id: string; playlist_id: string; url: string }>(
+        'select owner_id, playlist_id, url from public.couple_playlists where space_id = $1', [space])).rows[0];
+    }
+    const { rows } = await db.query<{ url: string }>(
+      `select url from public.music_shares where space_id = $1 and deleted_at is null and provider = 'spotify' order by created_at`, [space]);
+    const done = new Set((await db.query<{ track_id: string }>('select track_id from public.couple_playlist_items where space_id = $1', [space])).rows.map((r) => r.track_id));
+    const missing = [...new Set(rows.map((r) => trackIdOf(r.url)).filter((x): x is string => !!x && !done.has(x)))].slice(0, 100);
+    if (missing.length) {
+      if (!(await isConnected(pl.owner_id, 'spotify'))) return c.json({ status: 'owner_not_connected', url: pl.url, mine: pl.owner_id === me });
+      const r = await spotifyApi(await accessToken(pl.owner_id, 'spotify'), `/playlists/${encodeURIComponent(pl.playlist_id)}/items`, {
+        method: 'POST',
+        body: JSON.stringify({ uris: missing.map((id) => `spotify:track:${id}`) }),
+      });
+      if (r.status === 404) {
+        // A playlist foi apagada no Spotify: esquece para criar outra na próxima vez.
+        await db.query('delete from public.couple_playlist_items where space_id = $1', [space]);
+        await db.query('delete from public.couple_playlists where space_id = $1', [space]);
+        return c.json({ status: 'playlist_missing' });
+      }
+      if (!r.ok) throw new Upstream('provider_unavailable');
+      await db.query(
+        `insert into public.couple_playlist_items(space_id, track_id) select $1, unnest($2::text[]) on conflict do nothing`, [space, missing]);
+    }
+    return c.json({ status: 'ok', url: pl.url, mine: pl.owner_id === me, added: missing.length });
   });
 
   // Trakt: lê o progresso da própria pessoa para um título do catálogo. Não escreve no Trakt.

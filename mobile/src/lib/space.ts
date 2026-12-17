@@ -247,6 +247,10 @@ export const spaceApi = {
     (await http<{ status: string; last?: { season: number; episode: number } | null; movie_seen?: boolean }>('/v1/trakt/progress', { body: { external_id: externalId } })).data,
   googleCalendarSave: async (planId: string) =>
     (await http<{ status: string; url?: string | null }>('/v1/google-calendar/plan', { body: { plan_id: planId } })).data,
+  spotifyNow: async () => (await http<SpotifyNow>('/v1/spotify/now', { method: 'GET' })).data,
+  spotifyShare: async (on: boolean) => (await http<{ status: string; sharing: boolean }>('/v1/spotify/share', { body: { on } })).data,
+  spotifyPlaylist: async () => (await http<{ playlist: { url: string; mine: boolean } | null }>('/v1/spotify/playlist', { method: 'GET' })).data.playlist,
+  spotifyPlaylistSync: async () => (await http<{ status: string; url?: string; mine?: boolean; added?: number }>('/v1/spotify/playlist/sync', { body: {} })).data,
   linkWatchExternal: (entryId: string, externalId: string) => rpc<{ status: string }>('link_watch_external', { p_entry_id: entryId, p_external_id: externalId }),
 };
 
@@ -286,6 +290,17 @@ export function nextLocalTime(hour: number, minute: number, zone: string, now = 
 }
 
 /** Estados das integrações, carregados uma vez por tela. */
+export type NowPlaying = { title: string; artists: string; image: string | null; url: string | null; is_playing: boolean };
+export type SpotifyNow = {
+  me: { connected: boolean; sharing: boolean };
+  partner: { connected: boolean; sharing: boolean; now: NowPlaying | null } | null;
+};
+
+/** Id da faixa num link do Spotify (open.spotify.com/.../track/ID), para o player embutido. */
+export function spotifyTrackId(url: string): string | null {
+  return url.match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/([A-Za-z0-9]{22})/)?.[1] ?? null;
+}
+
 export function useIntegrationStates() {
   const [map, setMap] = useState<Record<string, IntegrationState>>({});
   useEffect(() => {

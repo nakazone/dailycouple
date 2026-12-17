@@ -17,8 +17,8 @@ const white = '#FFFFFF';
 const soft = 'rgba(255,255,255,0.82)';
 
 export function TodayHero({
-  me, partner, hourCycle, countdown,
-}: { me: Person; partner: Person; hourCycle: HourCycle; countdown: ReactNode }) {
+  me, partner, hourCycle, countdown, action,
+}: { me: Person; partner: Person; hourCycle: HourCycle; countdown: ReactNode; action?: ReactNode }) {
   const { t } = useTranslation();
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -58,6 +58,8 @@ export function TodayHero({
           note={dayNote ? `${dayNote}, ${c.partner.dayLabel}` : null}
         />
       </View>
+
+      {action}
 
       <Pressable
         accessibilityRole="button"

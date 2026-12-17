@@ -10,7 +10,7 @@ import { TodayHero } from '../../components/TodayHero';
 import { MomentCard } from '../../components/MomentCard';
 import { Button, Notice } from '../../components/ui';
 import { currentLocale } from '../../i18n';
-import { api, type CoupleStatus, type DailyQuestion, type MomentRow, type StatusKey } from '../../lib/api';
+import { api, type CoupleStatus, type DailyQuestion, type MomentRow, type NudgeSummary, type StatusKey } from '../../lib/api';
 import { errorText } from '../../lib/errorText';
 import { QuestionCard } from '../../components/QuestionCard';
 import { StatusSection } from '../../components/StatusSection';
@@ -19,6 +19,10 @@ import type { Plan } from '../../lib/plans';
 import { PushPrompt } from '../../components/PushPrompt';
 import { nextEncounter } from '../../lib/plans';
 import { Countdown } from '../../components/Countdown';
+import { NudgeButton, NudgeReceived } from '../../components/Nudge';
+import * as Crypto from 'expo-crypto';
+import { NowPlayingRow } from '../../components/NowPlaying';
+import { spaceApi, type NowPlaying } from '../../lib/space';
 import { useOutbox } from '../../state/outbox';
 import { useActiveSpace, useSession } from '../../state/session';
 import { colors, radius, shadow, space, touch, type } from '../../theme';
@@ -34,6 +38,8 @@ export default function Today() {
   const [statusBusy, setStatusBusy] = useState(false);
   const [statusError, setStatusError] = useState<string | null>(null);
   const [question, setQuestion] = useState<DailyQuestion | null>(null);
+  const [listening, setListening] = useState<NowPlaying | null>(null);
+  const [nudges, setNudges] = useState<NudgeSummary | null>(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -46,9 +52,11 @@ export default function Today() {
       setPlans(list);
       setError(false);
       // Extras leves: se falharem, o resto da tela continua.
-      const [st, q] = await Promise.allSettled([api.coupleStatus(), api.todayQuestion()]);
+      const [st, q, sp, nd] = await Promise.allSettled([api.coupleStatus(), api.todayQuestion(), spaceApi.spotifyNow(), api.nudgeSummary()]);
+      if (nd.status === 'fulfilled') setNudges(nd.value);
       if (st.status === 'fulfilled') setStatus(st.value);
       if (q.status === 'fulfilled') setQuestion(q.value);
+      setListening(sp.status === 'fulfilled' && sp.value.partner?.sharing ? sp.value.partner.now : null);
     } catch {
       setError(true); // sem cache antigo como prova de vínculo (RF09)
     } finally {
@@ -103,6 +111,7 @@ export default function Today() {
           partner={{ name: partner.display_name, zone: partner.time_zone, city: partner.city_label, from: partner.awake_from ?? 480, to: partner.awake_to ?? 1380 }}
           hourCycle={me.hour_cycle}
           countdown={plans ? <Countdown encounter={encounter} onEnded={load} /> : null}
+          action={<NudgeButton partnerName={partner.display_name} />}
         />
 
         <View accessibilityLabel={t('today.quickLabel')} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -112,8 +121,22 @@ export default function Today() {
           <Quick icon="mail" label={t('today.quick.letter')} onPress={() => router.push('/space/letters')} />
         </View>
 
-        <StatusSection status={status} partnerName={partner.display_name} onChoose={chooseStatus} busy={statusBusy} />
+        <StatusSection
+          status={status}
+          partnerName={partner.display_name}
+          onChoose={chooseStatus}
+          busy={statusBusy}
+          extra={listening ? <NowPlayingRow now={listening} partnerName={partner.display_name} /> : null}
+        />
         {statusError ? <Notice tone="danger">{statusError}</Notice> : null}
+
+        {nudges?.partner_last && (!nudges.mine_last || nudges.mine_last < nudges.partner_last) ? (
+          <NudgeReceived
+            summary={nudges}
+            partnerName={partner.display_name}
+            onBack={() => void api.sendNudge(Crypto.randomUUID()).then(() => setNudges({ ...nudges, mine_last: new Date().toISOString() }), () => {})}
+          />
+        ) : null}
 
         <PushPrompt partnerName={partner.display_name} />
 

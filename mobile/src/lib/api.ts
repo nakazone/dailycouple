@@ -53,6 +53,7 @@ export type StatusKey = (typeof STATUS_KEYS)[number];
 export type MemberStatus = { key: StatusKey; set_at: string; expires_at: string } | null;
 export type CoupleStatus = { mine: MemberStatus; partner: MemberStatus };
 
+export type NudgeSummary = { partner_last: string | null; partner_today: number; mine_last: string | null };
 export type Answer = { body: string; at: string } | null;
 export type DailyQuestion = {
   day: string;
@@ -181,6 +182,8 @@ export const api = {
   setStatus: (key: StatusKey | null) => rpc<{ status: 'ok'; mine: MemberStatus }>('set_status', { p_key: key }),
   coupleStatus: () => rpc<CoupleStatus>('couple_status'),
   todayQuestion: () => rpc<DailyQuestion | null>('today_question'),
+  sendNudge: (id: string) => rpc<{ status: string }>('send_nudge', { p_id: id }),
+  nudgeSummary: () => rpc<NudgeSummary>('nudge_summary'),
   answerQuestion: (day: string, body: string) =>
     rpc<{ status: 'ok' | 'day_closed'; question?: DailyQuestion }>('answer_question', { p_day: day, p_body: body }),
   questionHistory: (before: string | null, limit = 20) =>
