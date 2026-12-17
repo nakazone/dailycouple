@@ -4,10 +4,11 @@ import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { MomentCard } from '../../components/MomentCard';
+import { MemoryTile } from '../../components/MomentCard';
 import { Button, Notice } from '../../components/ui';
 import { api, type MomentRow } from '../../lib/api';
 import { RecapCard } from '../../components/RecapCard';
+import { EmptyState } from '../../components/space/kit';
 import { useActiveSpace, useSession } from '../../state/session';
 import { colors, space, type } from '../../theme';
 
@@ -51,9 +52,11 @@ export default function Memories() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <FlatList
-        data={items}
-        keyExtractor={(m) => m.id}
-        contentContainerStyle={{ padding: space.lg, paddingTop: space.md, gap: space.md }}
+        data={items.length % 2 ? [...items, null] : items}
+        keyExtractor={(m) => m?.id ?? 'spacer'}
+        numColumns={2}
+        columnWrapperStyle={{ gap: space.md - 4 }}
+        contentContainerStyle={{ padding: space.lg, paddingTop: space.md, gap: space.md - 4 }}
         ListHeaderComponent={
           <View style={{ gap: space.md, marginBottom: space.sm }}>
             <Text accessibilityRole="header" style={type.title}>{t('memories.title')}</Text>
@@ -64,12 +67,12 @@ export default function Memories() {
             />
           </View>
         }
-        renderItem={({ item }) => <MomentCard m={item} myId={active.me.id} partnerName={active.partner.display_name} />}
+        renderItem={({ item }) => !item ? <View style={{ flex: 1 }} /> : <MemoryTile m={item} myId={active.me.id} partnerName={active.partner.display_name} />}
         onEndReached={() => !done && !error && void loadPage(false)}
         onEndReachedThreshold={0.5}
         refreshing={loading && items.length === 0}
         onRefresh={() => loadPage(true)}
-        ListEmptyComponent={!loading && !error ? <Text style={type.caption}>{t('memories.empty')}</Text> : undefined}
+        ListEmptyComponent={!loading && !error ? <EmptyState icon="image" text={t('memories.empty')} /> : undefined}
         ListFooterComponent={
           error ? (
             <View style={{ gap: space.sm }}>

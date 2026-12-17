@@ -10,7 +10,8 @@ import { currentLocale } from '../../i18n';
 import { api } from '../../lib/api';
 import { authApi } from '../../lib/http';
 import { useSession } from '../../state/session';
-import { colors, font, space, type } from '../../theme';
+import { colors, font, radius, shadow, space, type } from '../../theme';
+import { HeartSymbol } from '../../components/HeartSymbol';
 import { errorText } from '../../lib/errorText';
 
 type Invite = { token: string; code: string; expires_at: string };
@@ -105,7 +106,10 @@ export default function InviteScreen() {
 
   return (
     <Screen>
-      <Text accessibilityRole="header" style={type.title}>{t('invite.title')}</Text>
+      <View style={{ alignItems: 'center', gap: space.sm }}>
+        <HeartSymbol size={96} />
+        <Text accessibilityRole="header" style={[type.title, { textAlign: 'center' }]}>{t('invite.title')}</Text>
+      </View>
 
       {claim ? (
         <Notice tone="blush">
@@ -118,7 +122,20 @@ export default function InviteScreen() {
         </Notice>
       ) : null}
 
-      <Text style={type.body}>{t('invite.intro')}</Text>
+      <Text style={[type.body, { textAlign: 'center', color: colors.textMuted }]}>{t('invite.intro')}</Text>
+
+      {!invite && !claim ? (
+        <View style={[{ backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.md, gap: space.md }, shadow]}>
+          {(['one', 'two', 'three'] as const).map((k, i) => (
+            <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+              <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: colors.blush, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={[type.label, { color: colors.primary }]}>{i + 1}</Text>
+              </View>
+              <Text style={[type.body, { flex: 1, fontSize: 15 }]}>{t(`invite.steps.${k}`)}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
 
       {invite && !expired ? (
         <View style={{ gap: space.md }}>

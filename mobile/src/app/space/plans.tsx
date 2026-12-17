@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PlanTimes } from '../../components/PlanSummary';
-import { Header } from '../../components/space/kit';
+import { Header, EmptyState } from '../../components/space/kit';
 import { Button, Notice } from '../../components/ui';
 import { api } from '../../lib/api';
 import { sectionOf, type Plan, type PlanSection } from '../../lib/plans';
@@ -48,7 +48,7 @@ export default function Plans() {
         <Header title={t('plans.title')} />
         <Button label={t('plans.new')} onPress={() => router.push('/plan/new')} />
         {error ? <Notice>{t('common.offline')}</Notice> : null}
-        {plans && plans.length === 0 ? <Text style={type.caption}>{t('plans.empty')}</Text> : null}
+        {plans && plans.length === 0 ? <EmptyState icon="calendarHeart" text={t('plans.empty')} /> : null}
         {sections.map(({ key, title }) => {
           const items = (plans ?? []).filter((p) => sectionOf(p) === key);
           if (!items.length) return null;

@@ -13,6 +13,12 @@ const enUS: Strings = {
     loading: 'Loading',
   },
   welcome: {
+    points: {
+      clocks: 'Both clocks and the best time to talk',
+      dates: 'Dates agreed in both time zones, with a countdown',
+      moments: 'Moments, letters and surprises just for you two',
+    },
+    free: 'Free and ad-free',
     tagline: 'A small moment from your day, and your next time together.',
     start: 'Sign in or create account',
   },
@@ -45,6 +51,7 @@ const enUS: Strings = {
     h12: '12-hour',
   },
   invite: {
+    steps: { one: 'Create the invite here', two: 'Send the link or code to your partner', three: 'Confirm when their request arrives' },
     title: 'Your invite',
     intro: 'Share the link or code with your partner. Nothing is sent automatically.',
     create: 'Create invite',
@@ -90,6 +97,16 @@ const enUS: Strings = {
   },
   tabs: { today: 'Today', space: 'Our space', memories: 'Memories' },
   today: {
+    countdown: {
+      title: 'Next date',
+      visit: 'You see each other in',
+      live: 'Happening now',
+      none: 'No date planned yet',
+      propose: 'Propose a date',
+      join: 'Join the call',
+      units: { d: 'days', h: 'hours', m: 'min', s: 'sec' },
+      a11y: '{{d}} days, {{h}} hours and {{m}} minutes to go',
+    },
     quick: { moment: 'Moment', note: 'Note', plan: 'Date', letter: 'Letter' },
     quickLabel: 'Shortcuts',
     latest: 'Latest moment',

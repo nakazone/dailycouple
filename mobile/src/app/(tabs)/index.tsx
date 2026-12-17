@@ -16,9 +16,9 @@ import { QuestionCard } from '../../components/QuestionCard';
 import { StatusSection } from '../../components/StatusSection';
 import { formatDay } from '../../lib/time';
 import type { Plan } from '../../lib/plans';
-import { PlanTimes } from '../../components/PlanSummary';
 import { PushPrompt } from '../../components/PushPrompt';
-import { nextVisitDays } from '../../lib/plans';
+import { nextEncounter } from '../../lib/plans';
+import { Countdown } from '../../components/Countdown';
 import { useOutbox } from '../../state/outbox';
 import { useActiveSpace, useSession } from '../../state/session';
 import { colors, radius, shadow, space, touch, type } from '../../theme';
@@ -29,8 +29,7 @@ export default function Today() {
   const active = useActiveSpace();
   const { items } = useOutbox();
   const [recent, setRecent] = useState<MomentRow[] | null>(null);
-  const [next, setNext] = useState<Plan | null>(null);
-  const [visit, setVisit] = useState<{ days: number; plan: Plan } | null>(null);
+  const [plans, setPlans] = useState<Plan[] | null>(null);
   const [status, setStatus] = useState<CoupleStatus | null>(null);
   const [statusBusy, setStatusBusy] = useState(false);
   const [statusError, setStatusError] = useState<string | null>(null);
@@ -42,10 +41,9 @@ export default function Today() {
     setLoading(true);
     try {
       await refresh();
-      const [moments, plan, plans] = await Promise.all([api.listMoments(null, 3), api.nextPlan(), api.listPlans()]);
+      const [moments, list] = await Promise.all([api.listMoments(null, 3), api.listPlans()]);
       setRecent(moments);
-      setNext(plan);
-      setVisit(nextVisitDays(plans, active?.me.time_zone ?? 'UTC'));
+      setPlans(list);
       setError(false);
       // Extras leves: se falharem, o resto da tela continua.
       const [st, q] = await Promise.allSettled([api.coupleStatus(), api.todayQuestion()]);
@@ -56,7 +54,7 @@ export default function Today() {
     } finally {
       setLoading(false);
     }
-  }, [refresh, active?.me.time_zone]);
+  }, [refresh]);
 
   useFocusEffect(useCallback(() => void load(), [load]));
 
@@ -77,13 +75,7 @@ export default function Today() {
   const { me, partner } = active;
   const pending = items.filter((i) => i.state !== 'draft' && i.state !== 'published');
 
-  const visitInfo = visit
-    ? {
-        label: visit.days === 0 ? t('today.visitToday') : visit.days === 1 ? t('today.visitTomorrow') : t('today.visitIn', { count: visit.days }),
-        activity: visit.plan.confirmed?.activity,
-        onPress: () => router.push({ pathname: '/plan/[id]', params: { id: visit.plan.id } }),
-      }
-    : null;
+  const encounter = plans ? nextEncounter(plans, me.time_zone) : null;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
@@ -110,7 +102,7 @@ export default function Today() {
           me={{ name: me.display_name, zone: me.time_zone, city: me.city_label, from: me.awake_from ?? 480, to: me.awake_to ?? 1380 }}
           partner={{ name: partner.display_name, zone: partner.time_zone, city: partner.city_label, from: partner.awake_from ?? 480, to: partner.awake_to ?? 1380 }}
           hourCycle={me.hour_cycle}
-          visit={visitInfo}
+          countdown={plans ? <Countdown encounter={encounter} onEnded={load} /> : null}
         />
 
         <View accessibilityLabel={t('today.quickLabel')} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -132,33 +124,6 @@ export default function Today() {
         ))}
 
         {question ? <QuestionCard q={question} partnerName={partner.display_name} /> : null}
-
-        {/* Próximo plano confirmado (com horário primeiro; senão visita por data). Propostas não entram aqui. */}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => (next ? router.push({ pathname: '/plan/[id]', params: { id: next.id } }) : router.push('/space/plans'))}
-          style={({ pressed }) => [
-            { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: pressed ? colors.blush : colors.surface, borderRadius: radius.md, padding: space.md },
-            shadow,
-          ]}
-        >
-          <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: colors.tint.rose.bg, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="calendarHeart" color={colors.tint.rose.fg} />
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={type.overline}>{t('today.nextPlanSoon')}</Text>
-            <Text style={type.label}>{next?.confirmed ? next.confirmed.activity : t('today.noPlan')}</Text>
-            {next?.confirmed ? (
-              <PlanTimes
-                compact
-                rev={next.confirmed}
-                me={{ zone: me.time_zone, hourCycle: me.hour_cycle }}
-                partner={{ name: partner.display_name, zone: partner.time_zone }}
-              />
-            ) : null}
-          </View>
-          <Icon name="chevron" size={20} color={colors.textMuted} />
-        </Pressable>
 
         <View style={{ gap: space.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -202,7 +167,7 @@ function Quick({ icon, label, onPress, primary }: { icon: IconName; label: strin
         <>
           <View
             style={[
-              { width: 60, height: 60, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: primary ? (pressed ? colors.primaryPressed : colors.primary) : pressed ? colors.blush : colors.surface },
+              { width: 60, height: 60, borderRadius: 22, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.94 : 1 }], backgroundColor: primary ? (pressed ? colors.primaryPressed : colors.primary) : pressed ? colors.blush : colors.surface },
               shadow,
             ]}
           >

@@ -1,12 +1,12 @@
 // Cartão principal de Hoje: o casal, os dois relógios, a melhor hora para conversar
 // e a contagem para o próximo encontro, sobre o degradê da marca.
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, Text, View } from 'react-native';
 import { currentLocale } from '../i18n';
 import { dualClock, type HourCycle } from '../lib/time';
-import { colors, font, radius, space } from '../theme';
+import { font, radius, space } from '../theme';
 import { useBestTime } from './BestTimeCard';
 import { Gradient } from './Gradient';
 import { Icon } from './Icon';
@@ -17,8 +17,8 @@ const white = '#FFFFFF';
 const soft = 'rgba(255,255,255,0.82)';
 
 export function TodayHero({
-  me, partner, hourCycle, visit,
-}: { me: Person; partner: Person; hourCycle: HourCycle; visit: { label: string; activity?: string; onPress: () => void } | null }) {
+  me, partner, hourCycle, countdown,
+}: { me: Person; partner: Person; hourCycle: HourCycle; countdown: ReactNode }) {
   const { t } = useTranslation();
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -43,7 +43,9 @@ export function TodayHero({
         style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm }}
       >
         <Text style={{ fontFamily: font.semibold, fontSize: 26, color: white }}>{me.name}</Text>
-        <Icon name="heart" size={22} color={white} strokeWidth={2.2} />
+        <Beat>
+          <Icon name="heart" size={22} color={white} strokeWidth={2.2} />
+        </Beat>
         <Text style={{ fontFamily: font.semibold, fontSize: 26, color: white }}>{partner.name}</Text>
       </View>
 
@@ -70,19 +72,7 @@ export function TodayHero({
         </View>
       </Pressable>
 
-      {visit ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={visit.onPress}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: white, borderRadius: radius.md, padding: space.md - 4 }}
-        >
-          <Icon name="calendarHeart" size={20} color={colors.primary} />
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontFamily: font.semibold, fontSize: 15, lineHeight: 20, color: colors.primary }}>{visit.label}</Text>
-            {visit.activity ? <Text style={{ fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted }}>{visit.activity}</Text> : null}
-          </View>
-        </Pressable>
-      ) : null}
+      {countdown}
     </Gradient>
   );
 }
@@ -95,4 +85,29 @@ function Clock({ label, time, note }: { label: string; time: string; note?: stri
       {note ? <Text style={{ fontFamily: font.semibold, fontSize: 13, lineHeight: 18, color: white }}>{note}</Text> : null}
     </View>
   );
+}
+
+/** Batida suave do coração entre os nomes (desligada quando o sistema pede menos movimento). */
+function Beat({ children }: { children: ReactNode }) {
+  const v = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    let loop: Animated.CompositeAnimation | null = null;
+    let cancelled = false;
+    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (reduce || cancelled) return;
+      loop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(v, { toValue: 1.18, duration: 220, easing: Easing.out(Easing.quad), useNativeDriver: Platform.OS !== 'web' }),
+          Animated.timing(v, { toValue: 1, duration: 260, easing: Easing.in(Easing.quad), useNativeDriver: Platform.OS !== 'web' }),
+          Animated.delay(1800),
+        ]),
+      );
+      loop.start();
+    });
+    return () => {
+      cancelled = true;
+      loop?.stop();
+    };
+  }, [v]);
+  return <Animated.View style={{ transform: [{ scale: v }] }}>{children}</Animated.View>;
 }

@@ -113,3 +113,42 @@ export function nextVisitDays(plans: Plan[], myZone: string, now = new Date()): 
   }
   return best;
 }
+
+export type Encounter = { plan: Plan; target: Date; end: Date; live: boolean };
+
+/**
+ * Próximo encontro confirmado para o countdown da Home: o que está acontecendo agora,
+ * senão o que começa primeiro. Visita por data conta até o início do dia no fuso de referência.
+ */
+export function nextEncounter(plans: Plan[], myZone: string, now = new Date()): Encounter | null {
+  let best: Encounter | null = null;
+  for (const p of plans) {
+    const r = p.confirmed;
+    if (p.state !== 'confirmed' || !r) continue;
+    let target: DateTime;
+    let end: DateTime;
+    if (r.starts_at) {
+      target = DateTime.fromISO(r.starts_at);
+      end = target.plus({ minutes: r.duration_minutes ?? 60 });
+    } else if (r.local_date) {
+      target = DateTime.fromISO(r.local_date, { zone: r.ref_zone ?? myZone }).startOf('day');
+      end = target.plus({ days: 1 });
+    } else continue;
+    const n = DateTime.fromJSDate(now);
+    if (end <= n) continue;
+    const e: Encounter = { plan: p, target: target.toJSDate(), end: end.toJSDate(), live: target <= n };
+    if (!best || (e.live && !best.live) || (e.live === best.live && e.target < best.target)) best = e;
+  }
+  return best;
+}
+
+/** Dias, horas, minutos e segundos que faltam (nunca negativos). */
+export function countdownParts(target: Date, now = new Date()): { d: number; h: number; m: number; s: number } {
+  let t = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
+  const d = Math.floor(t / 86400);
+  t -= d * 86400;
+  const h = Math.floor(t / 3600);
+  t -= h * 3600;
+  const m = Math.floor(t / 60);
+  return { d, h, m, s: t - m * 60 };
+}

@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text } from 'react-native';
-import { Card, Chips, ErrorNotice, Header, Row, Section, SmallButton, useLoader } from '../../components/space/kit';
+import { Card, Chips, ErrorNotice, Header, Row, Section, SmallButton, useLoader, EmptyState } from '../../components/space/kit';
 import { Button, Field, Screen, Segmented } from '../../components/ui';
 import { confirmAction } from '../../lib/confirm';
 import { spaceApi, type Visibility, type Wish, type WishInput, type WishKind } from '../../lib/space';
@@ -153,7 +153,7 @@ export default function Wishes() {
         <ErrorNotice msg={list.msg} />
       )}
 
-      {items.length === 0 ? <Text style={type.caption}>{view === 'quick' ? t('space.wishes.noIdeas') : t('space.wishes.empty')}</Text> : null}
+      {items.length === 0 ? <EmptyState icon="sparkles" tint="lilac" text={view === 'quick' ? t('space.wishes.noIdeas') : t('space.wishes.empty')} /> : null}
 
       <Section title={view === 'quick' ? t('space.wishes.ideasFound', { count: items.length }) : ''}>
         {items.map((w) => (

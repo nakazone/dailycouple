@@ -4,7 +4,7 @@ import * as Crypto from 'expo-crypto';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text } from 'react-native';
-import { Card, ErrorNotice, Header, Row, SmallButton, useLoader } from '../../components/space/kit';
+import { Card, ErrorNotice, Header, Row, SmallButton, useLoader, EmptyState } from '../../components/space/kit';
 import { Field, Screen } from '../../components/ui';
 import { spaceApi, useIntegrationStates, type TrackItem } from '../../lib/space';
 import { useActiveSpace } from '../../state/session';
@@ -69,7 +69,7 @@ export default function Music() {
         />
       </Card>
       <ErrorNotice msg={list.msg} />
-      {(list.data ?? []).length === 0 ? <Text style={type.caption}>{t('space.music.empty')}</Text> : null}
+      {(list.data ?? []).length === 0 ? <EmptyState icon="music" tint="lilac" text={t('space.music.empty')} /> : null}
       {(list.data ?? []).map((m) => (
         <Card key={m.id}>
           <Text style={type.label}>{m.title ?? t(`space.music.providers.${m.provider}`, { defaultValue: m.provider })}</Text>

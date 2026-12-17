@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { DateTimeField } from '../../components/DateTimeField';
-import { Card, Chips, ErrorNotice, Header, Row, Section, SmallButton, Toggle, useLoader } from '../../components/space/kit';
+import { Card, Chips, ErrorNotice, Header, Row, Section, SmallButton, Toggle, useLoader, EmptyState } from '../../components/space/kit';
 import { Button, Field, Screen, Segmented } from '../../components/ui';
 import { confirmAction } from '../../lib/confirm';
 import { fmtDay, localDay, spaceApi, type Action, type ActionInput, type Visibility } from '../../lib/space';
@@ -152,7 +152,7 @@ export default function Actions() {
         <ErrorNotice msg={list.msg} />
       )}
 
-      {items.length === 0 ? <Text style={type.caption}>{t(kind === 'task' ? 'space.actions.emptyTasks' : 'space.actions.emptyRituals')}</Text> : null}
+      {items.length === 0 ? <EmptyState icon="checks" tint="mint" text={t(kind === 'task' ? 'space.actions.emptyTasks' : 'space.actions.emptyRituals')} /> : null}
       {items.map((a) => (
         <ActionCard key={a.id} a={a} open={open === a.id} onToggle={() => setOpen(open === a.id ? null : a.id)} run={list.run} partner={partner} weekdayNames={weekdayNames} />
       ))}

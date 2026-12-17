@@ -4,7 +4,7 @@ import * as Crypto from 'expo-crypto';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
-import { Card, Chips, ErrorNotice, Header, Section, SmallButton, useLoader } from '../../components/space/kit';
+import { Card, Chips, ErrorNotice, Header, Section, SmallButton, useLoader, EmptyState } from '../../components/space/kit';
 import { Button, Field, Screen } from '../../components/ui';
 import { currentLocale } from '../../i18n';
 import { nextLocalTime, spaceApi } from '../../lib/space';
@@ -55,7 +55,7 @@ export default function Passage() {
         />
       </Card>
       <Section title={t('space.passage.scheduled')}>
-        {(list.data ?? []).length === 0 ? <Text style={type.caption}>{t('space.passage.none')}</Text> : null}
+        {(list.data ?? []).length === 0 ? <EmptyState icon="sunrise" tint="peach" text={t('space.passage.none')} /> : null}
         {(list.data ?? []).map((s) => (
           <Card key={s.id}>
             <Text style={type.body}>{s.body}</Text>

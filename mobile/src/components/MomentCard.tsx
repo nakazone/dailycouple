@@ -108,3 +108,33 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   heart: { width: touch, height: touch, alignItems: 'center', justifyContent: 'center' },
 });
+
+/** Quadrado da grade de Memórias: foto em tela cheia, ou o recado sobre o rosa da marca. */
+export function MemoryTile({ m, myId, partnerName }: { m: MomentRow; myId: string; partnerName: string }) {
+  const { t } = useTranslation();
+  const author = m.author_id === myId ? t('today.you') : partnerName;
+  const photo = usePhotoUrl(m.media_path);
+  const when = relativeFrom(new Date(m.published_at), new Date(), currentLocale());
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[author, when, m.body].filter(Boolean).join(', ')}
+      onPress={() => router.push({ pathname: '/moment/[id]', params: { id: m.id } })}
+      style={{ flex: 1, aspectRatio: 1, borderRadius: radius.md, overflow: 'hidden', backgroundColor: m.media_path ? colors.beige : colors.blush, ...shadow }}
+    >
+      {m.media_path && photo.url ? (
+        <>
+          <Image source={{ uri: photo.url }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: space.sm, backgroundColor: 'rgba(53,42,48,0.35)' }}>
+            <Text style={[type.caption, { color: '#FFF', fontSize: 12, lineHeight: 16 }]} numberOfLines={1}>{author} · {when}</Text>
+          </View>
+        </>
+      ) : (
+        <View style={{ flex: 1, padding: space.md, justifyContent: 'space-between' }}>
+          <Text style={[type.body, { fontSize: 15, lineHeight: 21 }]} numberOfLines={5}>{m.body ?? ''}</Text>
+          <Text style={[type.caption, { fontSize: 12, lineHeight: 16 }]} numberOfLines={1}>{author} · {when}</Text>
+        </View>
+      )}
+    </Pressable>
+  );
+}

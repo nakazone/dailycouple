@@ -4,7 +4,7 @@ import * as Crypto from 'expo-crypto';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
-import { Card, ErrorNotice, Header, Row, Section, SmallButton, useLoader } from '../../components/space/kit';
+import { Card, ErrorNotice, Header, Row, Section, SmallButton, useLoader, EmptyState } from '../../components/space/kit';
 import { Button, Field, Notice, Screen } from '../../components/ui';
 import { confirmAction } from '../../lib/confirm';
 import { spaceApi, type Gift } from '../../lib/space';
@@ -70,7 +70,7 @@ export default function Gifts() {
       ) : null}
 
       <Section title={t('space.gifts.preparing')}>
-        {gifts.length === 0 ? <Text style={type.caption}>{t('space.gifts.empty')}</Text> : null}
+        {gifts.length === 0 ? <EmptyState icon="gift" text={t('space.gifts.empty')} /> : null}
         {gifts.map((g) => (
           <Card key={g.id}>
             <Text style={type.label}>{g.title}</Text>

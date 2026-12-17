@@ -1,0 +1,100 @@
+// Countdown do próximo encontro na Home: dias, horas, minutos e segundos até o início.
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Linking, Pressable, Text, View } from 'react-native';
+import { countdownParts, type Encounter } from '../lib/plans';
+import { colors, font, radius, space, type } from '../theme';
+import { Icon } from './Icon';
+
+export function Countdown({ encounter, onEnded }: { encounter: Encounter | null; onEnded?: () => void }) {
+  const { t } = useTranslation();
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  // Ao começar ou terminar, a tela recarrega para trocar de estado.
+  const target = encounter ? (encounter.live ? encounter.end : encounter.target) : null;
+  const crossed = !!target && now >= target;
+  useEffect(() => {
+    if (crossed) onEnded?.();
+  }, [crossed, onEnded]);
+
+  if (!encounter) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push('/plan/new')}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.surface, borderRadius: radius.md, padding: space.md }}
+      >
+        <Icon name="calendarPlus" size={22} color={colors.primary} />
+        <View style={{ flex: 1 }}>
+          <Text style={type.caption}>{t('today.countdown.none')}</Text>
+          <Text style={[type.label, { color: colors.primary }]}>{t('today.countdown.propose')}</Text>
+        </View>
+        <Icon name="chevron" size={20} color={colors.primary} />
+      </Pressable>
+    );
+  }
+
+  const rev = encounter.plan.confirmed!;
+  const open = () => router.push({ pathname: '/plan/[id]', params: { id: encounter.plan.id } });
+  const visit = rev.kind === 'in_person';
+
+  if (encounter.live) {
+    return (
+      <Pressable accessibilityRole="button" onPress={open} style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: space.md, gap: space.sm }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary }} />
+          <Text style={[type.overline, { color: colors.primary }]}>{t('today.countdown.live')}</Text>
+        </View>
+        <Text style={type.heading}>{rev.activity}</Text>
+        {rev.link ? (
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => void Linking.openURL(rev.link!)}
+            style={{ alignSelf: 'flex-start', backgroundColor: colors.primary, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 40, justifyContent: 'center' }}
+          >
+            <Text style={[type.label, { color: colors.onPrimary }]}>{t('today.countdown.join')}</Text>
+          </Pressable>
+        ) : null}
+      </Pressable>
+    );
+  }
+
+  const c = countdownParts(encounter.target, now);
+  const units: [number, string][] = [
+    [c.d, t('today.countdown.units.d')],
+    [c.h, t('today.countdown.units.h')],
+    [c.m, t('today.countdown.units.m')],
+    [c.s, t('today.countdown.units.s')],
+  ];
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${visit ? t('today.countdown.visit') : t('today.countdown.title')}: ${rev.activity}. ${t('today.countdown.a11y', { d: c.d, h: c.h, m: c.m })}`}
+      onPress={open}
+      style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: space.md, gap: space.sm }}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <Icon name={visit ? 'heart' : 'calendarHeart'} size={16} color={colors.primary} />
+        <Text style={[type.overline, { color: colors.primary, flex: 1 }]} numberOfLines={1}>
+          {visit ? t('today.countdown.visit') : t('today.countdown.title')}
+        </Text>
+        <Icon name="chevron" size={18} color={colors.textMuted} />
+      </View>
+      <Text style={type.label} numberOfLines={1}>{rev.activity}</Text>
+      <View style={{ flexDirection: 'row', gap: space.sm }} importantForAccessibility="no-hide-descendants">
+        {units.map(([n, label]) => (
+          <View key={label} style={{ flex: 1, alignItems: 'center', backgroundColor: colors.blush, borderRadius: radius.sm, paddingVertical: space.sm }}>
+            <Text style={{ fontFamily: font.semibold, fontSize: 26, lineHeight: 32, color: colors.primary, fontVariant: ['tabular-nums'] }}>
+              {String(n).padStart(2, '0')}
+            </Text>
+            <Text style={[type.caption, { fontSize: 12, lineHeight: 16 }]}>{label}</Text>
+          </View>
+        ))}
+      </View>
+    </Pressable>
+  );
+}

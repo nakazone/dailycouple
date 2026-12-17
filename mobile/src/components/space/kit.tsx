@@ -90,7 +90,7 @@ export function Tile({ icon, tint, title, hint, onPress, badge, wide }: { icon: 
       accessibilityLabel={[title, hint, badge].filter(Boolean).join('. ')}
       onPress={onPress}
       style={({ pressed }) => [
-        { flexBasis: '47%', flexGrow: 1, minHeight: 124, borderRadius: radius.md, padding: space.md, gap: space.sm, backgroundColor: pressed ? colors.blush : colors.surface },
+        { flexBasis: '47%', flexGrow: 1, minHeight: 124, borderRadius: radius.md, padding: space.md, gap: space.sm, backgroundColor: pressed ? colors.blush : colors.surface, transform: [{ scale: pressed ? 0.97 : 1 }] },
         shadow,
       ]}
     >
@@ -258,4 +258,17 @@ export function useLoader<T>(fn: () => Promise<T>) {
 
 export function ErrorNotice({ msg }: { msg: string | null }) {
   return msg ? <Notice tone="danger">{msg}</Notice> : null;
+}
+
+/** Estado vazio com ícone em círculo colorido, para quando ainda não há nada na área. */
+export function EmptyState({ icon, tint = 'rose', text }: { icon: IconName; tint?: Tint; text: string }) {
+  const c = colors.tint[tint];
+  return (
+    <View style={{ alignItems: 'center', gap: space.md, paddingVertical: space.xl, paddingHorizontal: space.lg }}>
+      <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={32} color={c.fg} strokeWidth={1.7} />
+      </View>
+      <Text style={[type.body, { textAlign: 'center', color: colors.textMuted }]}>{text}</Text>
+    </View>
+  );
 }

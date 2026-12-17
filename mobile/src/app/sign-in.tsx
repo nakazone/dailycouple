@@ -2,13 +2,14 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text } from 'react-native';
+import { HeartSymbol } from '../components/HeartSymbol';
+import { Text, View } from 'react-native';
 import { Button, Field, Notice, Screen } from '../components/ui';
 import { signInWithGoogle } from '../lib/google';
 import { ApiError, authApi } from '../lib/http';
 import { NetworkError } from '../lib/outbox';
 import { useSession } from '../state/session';
-import { type } from '../theme';
+import { space, type } from '../theme';
 import { errorText } from '../lib/errorText';
 
 export default function SignIn() {
@@ -73,7 +74,10 @@ export default function SignIn() {
 
   return (
     <Screen>
-      <Text accessibilityRole="header" style={type.title}>{t('signIn.title')}</Text>
+      <View style={{ alignItems: 'center', gap: space.sm }}>
+        <HeartSymbol size={88} />
+        <Text accessibilityRole="header" style={[type.title, { textAlign: 'center' }]}>{t('signIn.title')}</Text>
+      </View>
       {google && !sent ? (
         <>
           <Button label={t('signIn.google')} variant="secondary" onPress={withGoogle} disabled={busy} />

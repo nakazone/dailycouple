@@ -45,3 +45,40 @@ describe('contagem do reencontro', () => {
     expect(r.days).toBe(4);
   });
 });
+
+describe('countdown do próximo encontro', () => {
+  const rev = (o: Partial<import('../src/lib/plans').Revision>) => ({
+    id: 'r', plan_id: 'p', rev_no: 1, proposer_id: 'u', kind: 'remote' as const, activity: 'x', starts_at: null, origin_zone: null,
+    duration_minutes: 60, local_date: null, ref_zone: null, link: null, note: null, ...o,
+  });
+  const plan = (id: string, r: ReturnType<typeof rev>, state: 'confirmed' | 'proposed' = 'confirmed') =>
+    ({ id, state, version: 1, created_by: 'u', confirmed: state === 'confirmed' ? r : null, pending: null, latest: r });
+  const now = new Date('2026-12-17T20:00:00Z');
+
+  it('escolhe o que começa primeiro e ignora propostas e encontros que já acabaram', async () => {
+    const { nextEncounter } = await import('../src/lib/plans');
+    const e = nextEncounter([
+      plan('a', rev({ starts_at: '2026-12-20T03:00:00Z' })),
+      plan('b', rev({ starts_at: '2026-12-18T03:00:00Z' })),
+      plan('c', rev({ starts_at: '2026-12-17T10:00:00Z' })),
+      plan('d', rev({ starts_at: '2026-12-17T21:00:00Z' }), 'proposed'),
+    ], 'America/Los_Angeles', now);
+    expect(e?.plan.id).toBe('b');
+    expect(e?.live).toBe(false);
+  });
+
+  it('marca como agora o encontro em andamento e conta visita por data até o início do dia', async () => {
+    const { nextEncounter } = await import('../src/lib/plans');
+    const live = nextEncounter([plan('a', rev({ starts_at: '2026-12-17T19:30:00Z' })), plan('b', rev({ starts_at: '2026-12-17T20:30:00Z' }))], 'UTC', now);
+    expect(live?.plan.id).toBe('a');
+    expect(live?.live).toBe(true);
+    const visit = nextEncounter([plan('v', rev({ kind: 'in_person', local_date: '2026-12-24', ref_zone: 'America/New_York' }))], 'UTC', now);
+    expect(visit?.target.toISOString()).toBe('2026-12-24T05:00:00.000Z');
+  });
+
+  it('quebra o tempo em dias, horas, minutos e segundos', async () => {
+    const { countdownParts } = await import('../src/lib/plans');
+    expect(countdownParts(new Date('2026-12-19T01:02:03Z'), now)).toEqual({ d: 1, h: 5, m: 2, s: 3 });
+    expect(countdownParts(new Date('2026-12-17T19:00:00Z'), now)).toEqual({ d: 0, h: 0, m: 0, s: 0 });
+  });
+});

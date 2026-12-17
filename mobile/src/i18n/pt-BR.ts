@@ -12,6 +12,12 @@ const ptBR = {
     loading: 'Carregando',
   },
   welcome: {
+    points: {
+      clocks: 'Os dois relógios e a melhor hora para conversar',
+      dates: 'Encontros combinados nos dois fusos, com contagem regressiva',
+      moments: 'Momentos, cartas e surpresas só de vocês dois',
+    },
+    free: 'Grátis e sem anúncios',
     tagline: 'Um pequeno momento do dia e o próximo tempo juntos.',
     start: 'Entrar ou criar conta',
   },
@@ -44,6 +50,7 @@ const ptBR = {
     h12: '12 horas',
   },
   invite: {
+    steps: { one: 'Crie o convite aqui', two: 'Mande o link ou o código para seu par', three: 'Confirme quando o pedido chegar' },
     title: 'Seu convite',
     intro: 'Compartilhe o link ou o código com seu par. Nada é enviado automaticamente.',
     create: 'Criar convite',
@@ -89,6 +96,16 @@ const ptBR = {
   },
   tabs: { today: 'Hoje', space: 'Nosso espaço', memories: 'Memórias' },
   today: {
+    countdown: {
+      title: 'Próximo encontro',
+      visit: 'Vocês se veem em',
+      live: 'Acontecendo agora',
+      none: 'Nenhum encontro marcado ainda',
+      propose: 'Propor um encontro',
+      join: 'Entrar na chamada',
+      units: { d: 'dias', h: 'horas', m: 'min', s: 'seg' },
+      a11y: 'Faltam {{d}} dias, {{h}} horas e {{m}} minutos',
+    },
     quick: { moment: 'Momento', note: 'Recado', plan: 'Encontro', letter: 'Carta' },
     quickLabel: 'Atalhos',
     latest: 'Último momento',

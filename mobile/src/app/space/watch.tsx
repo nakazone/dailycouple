@@ -5,7 +5,7 @@ import * as Crypto from 'expo-crypto';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text, TextInput, View } from 'react-native';
-import { Card, Chips, ErrorNotice, Header, Row, SmallButton, Toggle, useLoader } from '../../components/space/kit';
+import { Card, Chips, ErrorNotice, Header, Row, SmallButton, Toggle, useLoader, EmptyState } from '../../components/space/kit';
 import { Button, Field, Screen, styles as ui } from '../../components/ui';
 import { epLabel, spaceApi, useIntegrationStates, type CatalogItem, type WatchEntry } from '../../lib/space';
 import { useActiveSpace } from '../../state/session';
@@ -91,7 +91,7 @@ export default function Watch() {
         </Card>
       )}
       <ErrorNotice msg={list.msg} />
-      {(list.data ?? []).length === 0 ? <Text style={type.caption}>{t('space.watch.empty')}</Text> : null}
+      {(list.data ?? []).length === 0 ? <EmptyState icon="film" tint="sky" text={t('space.watch.empty')} /> : null}
       {(list.data ?? []).map((e) => (
         <Entry key={e.id} e={e} run={list.run} partner={active.partner.display_name} trakt={integ.trakt === 'connected'} />
       ))}

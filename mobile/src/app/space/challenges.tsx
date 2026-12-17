@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
-import { Card, Chips, ErrorNotice, Header, Row, Section, SmallButton, useLoader } from '../../components/space/kit';
+import { Card, Chips, ErrorNotice, Header, Row, Section, SmallButton, useLoader, EmptyState } from '../../components/space/kit';
 import { Button, Field, Notice, Screen } from '../../components/ui';
 import { confirmAction } from '../../lib/confirm';
 import { fmtDay, localDay, spaceApi, type Challenge, type Reward } from '../../lib/space';
@@ -77,7 +77,7 @@ export default function Challenges() {
             <Button label={t('common.cancel')} variant="text" onPress={() => setCForm(false)} />
           </Card>
         )}
-        {challenges.length === 0 ? <Text style={type.caption}>{t('space.challenges.empty')}</Text> : null}
+        {challenges.length === 0 ? <EmptyState icon="trophy" tint="sand" text={t('space.challenges.empty')} /> : null}
         {challenges.map((c) => {
           const me = c.participants.find((p) => p.me);
           const done = c.mode === 'cooperative' ? c.progress.total : c.progress.mine;
