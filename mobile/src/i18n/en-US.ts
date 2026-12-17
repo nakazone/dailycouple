@@ -90,6 +90,11 @@ const enUS: Strings = {
   },
   tabs: { today: 'Today', space: 'Our space', memories: 'Memories' },
   today: {
+    quick: { moment: 'Moment', note: 'Note', plan: 'Date', letter: 'Letter' },
+    quickLabel: 'Shortcuts',
+    latest: 'Latest moment',
+    seeAll: 'See all',
+    nextPlanSoon: 'Next date',
     you: 'You',
     tomorrow: 'tomorrow',
     yesterday: 'yesterday',
@@ -223,6 +228,11 @@ const enUS: Strings = {
     openLink: 'Open link',
   },
   status: {
+    partnerNow: '{{name}} now',
+    you: 'You',
+    setMine: 'Set how you are',
+    change: 'Change',
+    close: 'Close',
     title: 'How you both are',
     partnerNone: "{{name}} hasn't set a status yet.",
     mine: 'Your status (one tap, clears after 12 h):',

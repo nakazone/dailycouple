@@ -22,7 +22,15 @@ const spaceEn: Widen<typeof spacePt> = {
   },
   hub: {
     title: 'Our space',
-    subtitle: 'Dates and everything you organize together.',
+    subtitle: 'Everything you plan, dream and care for together.',
+    groups: { together: 'Dates and time', dreams: 'Dreams and surprises', routine: 'Life together', fun: 'Enjoy together', care: 'Care' },
+    tiles: {
+      plans: 'Propose and agree', week: 'Next 7 days', passage: 'A note on their clock', wishes: 'Places, trips, goals',
+      gifts: 'Secret until revealed', letters: 'Open on the right day', actions: 'Agreements and habits', challenges: 'Goals and rewards',
+      progress: 'Consistency, no ranking', music: 'With a dedication', watch: 'Where each one stopped', care: 'What feels good', location: 'Timed check-in',
+    },
+    writeContext: 'Leave a context note',
+    cancel: 'Cancel',
     contextTitle: 'How we are right now',
     partnerContext: '{{name}}: {{body}}',
     noPartnerContext: '{{name}} has not left a context note.',

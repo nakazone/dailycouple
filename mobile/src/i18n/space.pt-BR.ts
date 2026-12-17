@@ -17,7 +17,15 @@ const spacePt = {
   },
   hub: {
     title: 'Nosso espaço',
-    subtitle: 'Encontros e tudo que vocês organizam juntos.',
+    subtitle: 'Tudo que vocês planejam, sonham e cuidam juntos.',
+    groups: { together: 'Encontros e tempo', dreams: 'Sonhos e surpresas', routine: 'Rotina a dois', fun: 'Para curtir juntos', care: 'Cuidado' },
+    tiles: {
+      plans: 'Propor e combinar', week: 'Próximos 7 dias', passage: 'Recado no fuso do par', wishes: 'Lugares, viagens, metas',
+      gifts: 'Em segredo até revelar', letters: 'Abrir no dia certo', actions: 'Combinados e hábitos', challenges: 'Metas e prêmios',
+      progress: 'Constância, sem ranking', music: 'Com dedicatória', watch: 'Onde cada um parou', care: 'O que faz bem', location: 'Check-in por tempo',
+    },
+    writeContext: 'Deixar um recado de contexto',
+    cancel: 'Cancelar',
     contextTitle: 'Como estamos agora',
     partnerContext: '{{name}}: {{body}}',
     noPartnerContext: '{{name}} não deixou um recado de contexto.',
@@ -29,7 +37,7 @@ const spacePt = {
     hours_one: '{{count}} hora',
     hours_other: '{{count}} horas',
     phase: 'Fase de vocês',
-    phases: { apart: 'Longe', visiting: 'Visita chegando', together: 'Juntos agora' },
+    phases: { apart: 'Longe', visiting: 'Visita perto', together: 'Juntos' },
     links: {
       passage: 'Passagem do dia',
       week: 'Combinar a semana',

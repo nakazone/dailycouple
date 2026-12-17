@@ -4,19 +4,36 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { errorText } from '../../lib/errorText';
-import { colors, radius, space, touch, type } from '../../theme';
+import { colors, font, radius, shadow, space, touch, type } from '../../theme';
+import { Icon, type IconName } from '../Icon';
 import { Button, Notice } from '../ui';
 
-export function Header({ title, subtitle, noBack }: { title: string; subtitle?: string; noBack?: boolean }) {
+export function BackButton({ fallback = '/space' }: { fallback?: string }) {
   const { t } = useTranslation();
   return (
-    <View style={{ gap: space.xs }}>
-      {noBack ? null : (
-        <View style={{ alignSelf: 'flex-start' }}>
-          <Button label={t('common.back')} variant="text" onPress={() => (router.canGoBack() ? router.back() : router.replace('/space'))} />
-        </View>
-      )}
-      <Text accessibilityRole="header" style={type.title}>{title}</Text>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('common.back')}
+      hitSlop={6}
+      onPress={() => (router.canGoBack() ? router.back() : router.replace(fallback as never))}
+      style={({ pressed }) => [
+        { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? colors.blush : colors.surface },
+        shadow,
+      ]}
+    >
+      <Icon name="back" size={22} color={colors.text} />
+    </Pressable>
+  );
+}
+
+export function Header({ title, subtitle, noBack, icon }: { title: string; subtitle?: string; noBack?: boolean; icon?: IconName }) {
+  return (
+    <View style={{ gap: space.sm }}>
+      {noBack ? null : <BackButton />}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <Text accessibilityRole="header" style={[type.title, { flexShrink: 1 }]}>{title}</Text>
+        {icon ? <Icon name={icon} size={24} color={colors.primary} /> : null}
+      </View>
       {subtitle ? <Text style={type.caption}>{subtitle}</Text> : null}
     </View>
   );
@@ -25,17 +42,94 @@ export function Header({ title, subtitle, noBack }: { title: string; subtitle?: 
 export function Card({ children, tone = 'white' }: { children: ReactNode; tone?: 'white' | 'blush' | 'beige' }) {
   return (
     <View
-      style={{
-        borderRadius: radius.md,
-        padding: space.md,
-        gap: space.sm,
-        backgroundColor: tone === 'blush' ? colors.blush : tone === 'beige' ? colors.beige : colors.background,
-        borderWidth: tone === 'white' ? 1 : 0,
-        borderColor: colors.divider,
-      }}
+      style={[
+        {
+          borderRadius: radius.md,
+          padding: space.md,
+          gap: space.sm,
+          backgroundColor: tone === 'blush' ? colors.blush : tone === 'beige' ? colors.beige : colors.surface,
+        },
+        tone === 'white' ? shadow : null,
+      ]}
     >
       {children}
     </View>
+  );
+}
+
+type Tint = keyof typeof colors.tint;
+
+/** Bloco de entrada para uma área: ícone em círculo colorido, nome e dica curta. */
+export function Tile({ icon, tint, title, hint, onPress, badge, wide }: { icon: IconName; tint: Tint; title: string; hint?: string; onPress: () => void; badge?: string | null; wide?: boolean }) {
+  const c = colors.tint[tint];
+  if (wide) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={[title, hint, badge].filter(Boolean).join('. ')}
+        onPress={onPress}
+        style={({ pressed }) => [
+          { flexBasis: '100%', flexDirection: 'row', alignItems: 'center', gap: space.md, borderRadius: radius.md, padding: space.md, backgroundColor: pressed ? colors.blush : colors.surface },
+          shadow,
+        ]}
+      >
+        <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={icon} size={22} color={c.fg} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={type.label}>{title}</Text>
+          {hint ? <Text style={[type.caption, { fontSize: 13, lineHeight: 18 }]}>{hint}</Text> : null}
+        </View>
+        <Icon name="chevron" size={20} color={colors.textMuted} />
+      </Pressable>
+    );
+  }
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[title, hint, badge].filter(Boolean).join('. ')}
+      onPress={onPress}
+      style={({ pressed }) => [
+        { flexBasis: '47%', flexGrow: 1, minHeight: 124, borderRadius: radius.md, padding: space.md, gap: space.sm, backgroundColor: pressed ? colors.blush : colors.surface },
+        shadow,
+      ]}
+    >
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={icon} size={22} color={c.fg} />
+        </View>
+        {badge ? (
+          <View style={{ backgroundColor: colors.primary, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2 }}>
+            <Text style={[type.caption, { color: colors.onPrimary, fontSize: 12, lineHeight: 16, fontFamily: font.semibold }]}>{badge}</Text>
+          </View>
+        ) : null}
+      </View>
+      <View style={{ gap: 2 }}>
+        <Text style={type.label}>{title}</Text>
+        {hint ? <Text style={[type.caption, { fontSize: 13, lineHeight: 18 }]} numberOfLines={2}>{hint}</Text> : null}
+      </View>
+    </Pressable>
+  );
+}
+
+/** Linha de lista com ícone e seta, para entradas secundárias. */
+export function LinkRow({ icon, title, hint, onPress }: { icon: IconName; title: string; hint?: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [
+        { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: touch + 16, paddingHorizontal: space.md, borderRadius: radius.md, backgroundColor: pressed ? colors.blush : colors.surface },
+        shadow,
+      ]}
+    >
+      <Icon name={icon} size={22} color={colors.textMuted} />
+      <View style={{ flex: 1, paddingVertical: space.sm }}>
+        <Text style={type.label}>{title}</Text>
+        {hint ? <Text style={type.caption}>{hint}</Text> : null}
+      </View>
+      <Icon name="chevron" size={20} color={colors.textMuted} />
+    </Pressable>
   );
 }
 
@@ -63,10 +157,10 @@ export function Chips<T extends string | number>({
               onPress={() => onChange(o.value)}
               style={{
                 minHeight: touch - 8, paddingHorizontal: space.md, borderRadius: radius.pill, justifyContent: 'center',
-                backgroundColor: on ? colors.blush : colors.beige, borderWidth: on ? 1 : 0, borderColor: colors.primary,
+                backgroundColor: on ? colors.primary : colors.surface, borderWidth: 1, borderColor: on ? colors.primary : colors.border,
               }}
             >
-              <Text style={[type.label, on && { color: colors.primary }]}>{o.label}</Text>
+              <Text style={[type.label, on && { color: colors.onPrimary }]}>{o.label}</Text>
             </Pressable>
           );
         })}
@@ -80,7 +174,14 @@ export function Toggle({ label, value, onChange, hint }: { label: string; value:
     <View style={{ gap: space.xs }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: touch, gap: space.md }}>
         <Text style={[type.body, { flex: 1 }]}>{label}</Text>
-        <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: colors.primary }} />
+        <Switch
+          accessibilityLabel={label}
+          value={value}
+          onValueChange={onChange}
+          trackColor={{ true: colors.primary, false: colors.border }}
+          thumbColor={colors.surface}
+          {...({ activeThumbColor: colors.surface } as object)}
+        />
       </View>
       {hint ? <Text style={type.caption}>{hint}</Text> : null}
     </View>
@@ -101,7 +202,7 @@ export function SmallButton({ label, onPress, tone = 'primary', disabled }: { la
       style={({ pressed }) => ({
         minHeight: touch - 8, paddingHorizontal: space.md, borderRadius: radius.pill, justifyContent: 'center',
         borderWidth: 1, borderColor: tone === 'primary' ? colors.primary : colors.border,
-        backgroundColor: pressed ? colors.blush : colors.background, opacity: disabled ? 0.5 : 1,
+        backgroundColor: pressed ? colors.blush : colors.surface, opacity: disabled ? 0.5 : 1,
       })}
     >
       <Text style={[type.label, { color: tone === 'primary' ? colors.primary : colors.textMuted }]}>{label}</Text>
@@ -112,7 +213,7 @@ export function SmallButton({ label, onPress, tone = 'primary', disabled }: { la
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={{ gap: space.sm }}>
-      <Text style={type.label}>{title}</Text>
+      <Text accessibilityRole="header" style={type.overline}>{title}</Text>
       {children}
     </View>
   );

@@ -4,9 +4,9 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
-import { CoupleSignature } from '../../components/CoupleSignature';
-import { DualClock } from '../../components/DualClock';
+import { HeartSymbol } from '../../components/HeartSymbol';
+import { Icon, type IconName } from '../../components/Icon';
+import { TodayHero } from '../../components/TodayHero';
 import { MomentCard } from '../../components/MomentCard';
 import { Button, Notice } from '../../components/ui';
 import { currentLocale } from '../../i18n';
@@ -17,12 +17,11 @@ import { StatusSection } from '../../components/StatusSection';
 import { formatDay } from '../../lib/time';
 import type { Plan } from '../../lib/plans';
 import { PlanTimes } from '../../components/PlanSummary';
-import { BestTimeCard } from '../../components/BestTimeCard';
 import { PushPrompt } from '../../components/PushPrompt';
 import { nextVisitDays } from '../../lib/plans';
 import { useOutbox } from '../../state/outbox';
 import { useActiveSpace, useSession } from '../../state/session';
-import { colors, radius, space, touch, type } from '../../theme';
+import { colors, radius, shadow, space, touch, type } from '../../theme';
 
 export default function Today() {
   const { t } = useTranslation();
@@ -78,47 +77,48 @@ export default function Today() {
   const { me, partner } = active;
   const pending = items.filter((i) => i.state !== 'draft' && i.state !== 'published');
 
+  const visitInfo = visit
+    ? {
+        label: visit.days === 0 ? t('today.visitToday') : visit.days === 1 ? t('today.visitTomorrow') : t('today.visitIn', { count: visit.days }),
+        activity: visit.plan.confirmed?.activity,
+        onPress: () => router.push({ pathname: '/plan/[id]', params: { id: visit.plan.id } }),
+      }
+    : null;
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScrollView
-        contentContainerStyle={{ padding: space.lg, gap: space.lg }}
+        contentContainerStyle={{ padding: space.lg, paddingTop: space.md, gap: space.lg }}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.primary} />}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-          <View style={{ flex: 1, gap: space.xs }}>
-            <CoupleSignature a={me.display_name} b={partner.display_name} />
-            <Text style={[type.caption, { textAlign: 'center' }]}>{formatDay(new Date(), me.time_zone, currentLocale())}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flex: 1 }}>
+            <Text style={type.overline}>{formatDay(new Date(), me.time_zone, currentLocale())}</Text>
+            <Text accessibilityRole="header" style={type.title}>{t('tabs.today')}</Text>
           </View>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('today.profile')}
             onPress={() => router.push('/account')}
-            style={{ width: touch, height: touch, borderRadius: touch / 2, backgroundColor: colors.beige, alignItems: 'center', justifyContent: 'center' }}
+            style={[{ width: touch, height: touch, borderRadius: touch / 2, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }, shadow]}
           >
-            <Text style={type.label}>{me.display_name.slice(0, 1).toUpperCase()}</Text>
+            <Text style={[type.label, { color: colors.primary }]}>{me.display_name.slice(0, 1).toUpperCase()}</Text>
           </Pressable>
         </View>
 
-        <DualClock
-          me={{ name: me.display_name, zone: me.time_zone, city: me.city_label }}
-          partner={{ name: partner.display_name, zone: partner.time_zone, city: partner.city_label }}
+        <TodayHero
+          me={{ name: me.display_name, zone: me.time_zone, city: me.city_label, from: me.awake_from ?? 480, to: me.awake_to ?? 1380 }}
+          partner={{ name: partner.display_name, zone: partner.time_zone, city: partner.city_label, from: partner.awake_from ?? 480, to: partner.awake_to ?? 1380 }}
           hourCycle={me.hour_cycle}
+          visit={visitInfo}
         />
 
-        {visit ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push({ pathname: '/plan/[id]', params: { id: visit.plan.id } })}
-            style={{ alignItems: 'center', gap: space.xs }}
-          >
-            <Text style={[type.title, { color: colors.primary, textAlign: 'center' }]}>
-              {visit.days === 0 ? t('today.visitToday') : visit.days === 1 ? t('today.visitTomorrow') : t('today.visitIn', { count: visit.days })}
-            </Text>
-            <Text style={type.caption}>{visit.plan.confirmed?.activity}</Text>
-          </Pressable>
-        ) : null}
-
-        <Button label={t('today.share')} onPress={() => router.push('/moment/new')} icon={<CameraIcon />} />
+        <View accessibilityLabel={t('today.quickLabel')} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <Quick icon="camera" label={t('today.quick.moment')} primary onPress={() => router.push('/moment/new')} />
+          <Quick icon="sunrise" label={t('today.quick.note')} onPress={() => router.push('/space/passage')} />
+          <Quick icon="calendarPlus" label={t('today.quick.plan')} onPress={() => router.push('/plan/new')} />
+          <Quick icon="mail" label={t('today.quick.letter')} onPress={() => router.push('/space/letters')} />
+        </View>
 
         <StatusSection status={status} partnerName={partner.display_name} onChoose={chooseStatus} busy={statusBusy} />
         {statusError ? <Notice tone="danger">{statusError}</Notice> : null}
@@ -131,59 +131,86 @@ export default function Today() {
           </Notice>
         ))}
 
-        {error ? (
-          <Notice>
-            <View style={{ gap: space.sm }}>
-              <Text style={type.body}>{t('common.offline')}</Text>
-              <Button label={t('common.retry')} variant="text" onPress={load} />
-            </View>
-          </Notice>
-        ) : recent && recent.length === 0 ? (
-          <View style={{ gap: space.xs }}>
-            <Text style={type.label}>{t('today.emptyTitle')}</Text>
-            <Text style={type.caption}>{t('today.emptyBody')}</Text>
-          </View>
-        ) : recent?.[0] ? (
-          <MomentCard m={recent[0]} myId={me.id} partnerName={partner.display_name} />
-        ) : null}
-
         {question ? <QuestionCard q={question} partnerName={partner.display_name} /> : null}
-
-        <BestTimeCard
-          me={{ zone: me.time_zone, from: me.awake_from ?? 480, to: me.awake_to ?? 1380 }}
-          partner={{ zone: partner.time_zone, from: partner.awake_from ?? 480, to: partner.awake_to ?? 1380 }}
-          partnerName={partner.display_name}
-          hourCycle={me.hour_cycle}
-        />
 
         {/* Próximo plano confirmado (com horário primeiro; senão visita por data). Propostas não entram aqui. */}
         <Pressable
           accessibilityRole="button"
           onPress={() => (next ? router.push({ pathname: '/plan/[id]', params: { id: next.id } }) : router.push('/space/plans'))}
-          style={{ backgroundColor: colors.beige, borderRadius: radius.md, padding: space.md, gap: space.xs }}
+          style={({ pressed }) => [
+            { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: pressed ? colors.blush : colors.surface, borderRadius: radius.md, padding: space.md },
+            shadow,
+          ]}
         >
-          <Text style={type.label}>{next?.confirmed ? next.confirmed.activity : t('today.nextPlan')}</Text>
-          {next?.confirmed ? (
-            <PlanTimes
-              compact
-              rev={next.confirmed}
-              me={{ zone: me.time_zone, hourCycle: me.hour_cycle }}
-              partner={{ name: partner.display_name, zone: partner.time_zone }}
-            />
-          ) : (
-            <Text style={type.caption}>{t('today.noPlan')}</Text>
-          )}
+          <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: colors.tint.rose.bg, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="calendarHeart" color={colors.tint.rose.fg} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={type.overline}>{t('today.nextPlanSoon')}</Text>
+            <Text style={type.label}>{next?.confirmed ? next.confirmed.activity : t('today.noPlan')}</Text>
+            {next?.confirmed ? (
+              <PlanTimes
+                compact
+                rev={next.confirmed}
+                me={{ zone: me.time_zone, hourCycle: me.hour_cycle }}
+                partner={{ name: partner.display_name, zone: partner.time_zone }}
+              />
+            ) : null}
+          </View>
+          <Icon name="chevron" size={20} color={colors.textMuted} />
         </Pressable>
+
+        <View style={{ gap: space.sm }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text accessibilityRole="header" style={type.overline}>{t('today.latest')}</Text>
+            {recent && recent.length > 0 ? (
+              <Pressable accessibilityRole="link" onPress={() => router.push('/memories')} hitSlop={8}>
+                <Text style={[type.label, { color: colors.primary }]}>{t('today.seeAll')}</Text>
+              </Pressable>
+            ) : null}
+          </View>
+          {error ? (
+            <Notice>
+              <View style={{ gap: space.sm }}>
+                <Text style={type.body}>{t('common.offline')}</Text>
+                <Button label={t('common.retry')} variant="text" onPress={load} />
+              </View>
+            </Notice>
+          ) : recent && recent.length === 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/moment/new')}
+              style={{ alignItems: 'center', gap: space.sm, padding: space.lg, borderRadius: radius.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.pink }}
+            >
+              <HeartSymbol size={56} />
+              <Text style={type.label}>{t('today.emptyTitle')}</Text>
+              <Text style={[type.caption, { textAlign: 'center' }]}>{t('today.emptyBody')}</Text>
+            </Pressable>
+          ) : recent?.[0] ? (
+            <MomentCard m={recent[0]} myId={me.id} partnerName={partner.display_name} />
+          ) : null}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-function CameraIcon() {
+function Quick({ icon, label, onPress, primary }: { icon: IconName; label: string; onPress: () => void; primary?: boolean }) {
   return (
-    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={colors.onPrimary} strokeWidth={1.8}>
-      <Path d="M4 8h3l2-3h6l2 3h3v11H4z" />
-      <Circle cx={12} cy={13} r={3.5} />
-    </Svg>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={{ alignItems: 'center', gap: space.xs, width: 76 }}>
+      {({ pressed }) => (
+        <>
+          <View
+            style={[
+              { width: 60, height: 60, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: primary ? (pressed ? colors.primaryPressed : colors.primary) : pressed ? colors.blush : colors.surface },
+              shadow,
+            ]}
+          >
+            <Icon name={icon} size={26} color={primary ? colors.onPrimary : colors.primary} />
+          </View>
+          <Text style={[type.caption, { fontSize: 13, color: colors.text }]}>{label}</Text>
+        </>
+      )}
+    </Pressable>
   );
 }

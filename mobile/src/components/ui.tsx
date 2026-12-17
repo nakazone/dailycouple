@@ -6,7 +6,7 @@ import {
   type StyleProp, type TextInputProps, type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, radius, space, touch, type } from '../theme';
+import { colors, radius, shadow, space, touch, type } from '../theme';
 
 export function Screen({ children, scroll = true, style }: { children: ReactNode; scroll?: boolean; style?: StyleProp<ViewStyle> }) {
   return (
@@ -113,9 +113,9 @@ export function Segmented<T extends string>({
               accessibilityRole="radio"
               accessibilityState={{ selected }}
               onPress={() => onChange(o.value)}
-              style={[styles.segment, selected && { backgroundColor: colors.blush }]}
+              style={[styles.segment, selected && [{ backgroundColor: colors.surface }, shadow]]}
             >
-              <Text style={[type.label, selected && { color: colors.primary }]}>{o.label}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[type.label, { fontSize: 14, paddingHorizontal: 4 }, selected && { color: colors.primary }]}>{o.label}</Text>
             </Pressable>
           );
         })}
@@ -135,18 +135,19 @@ export const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
   },
   buttonInner: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  secondary: { borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.background },
+  secondary: { borderWidth: 1.5, borderColor: colors.primary, backgroundColor: colors.surface },
   textButton: { minHeight: touch, backgroundColor: 'transparent' },
   input: {
     ...type.body,
     minHeight: touch + 8,
     borderWidth: 1,
     borderColor: colors.border,
+    backgroundColor: colors.surface,
     borderRadius: radius.sm,
     paddingHorizontal: space.md,
     paddingVertical: space.md - 4,
   },
-  notice: { borderRadius: radius.sm, padding: space.md },
-  segmented: { flexDirection: 'row', backgroundColor: colors.beige, borderRadius: radius.md, padding: space.xs },
-  segment: { flex: 1, minHeight: touch, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm },
+  notice: { borderRadius: radius.md, padding: space.md },
+  segmented: { flexDirection: 'row', backgroundColor: colors.blush, borderRadius: radius.pill, padding: space.xs },
+  segment: { flex: 1, minHeight: touch - 4, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
 });

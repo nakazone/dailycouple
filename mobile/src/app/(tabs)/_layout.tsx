@@ -31,8 +31,8 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarLabelStyle: { fontFamily: font.semibold, fontSize: 13 },
-        tabBarStyle: { minHeight: 64 },
+        tabBarLabelStyle: { fontFamily: font.semibold, fontSize: 12 },
+        tabBarStyle: { minHeight: 64, backgroundColor: colors.surface, borderTopColor: colors.divider },
       }}
     >
       <Tabs.Screen name="index" options={{ title: t('tabs.today'), tabBarIcon: ({ color }) => <Icon name="home" color={String(color)} /> }} />

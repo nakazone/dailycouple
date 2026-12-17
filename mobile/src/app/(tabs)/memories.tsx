@@ -53,7 +53,7 @@ export default function Memories() {
       <FlatList
         data={items}
         keyExtractor={(m) => m.id}
-        contentContainerStyle={{ padding: space.lg, gap: space.sm }}
+        contentContainerStyle={{ padding: space.lg, paddingTop: space.md, gap: space.md }}
         ListHeaderComponent={
           <View style={{ gap: space.md, marginBottom: space.sm }}>
             <Text accessibilityRole="header" style={type.title}>{t('memories.title')}</Text>

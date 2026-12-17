@@ -37,7 +37,7 @@ export function RecapCard({ zone, since, partnerName }: { zone: string; since: s
   const total = recap ? recap.moments_mine + recap.moments_partner : 0;
 
   return (
-    <View style={{ backgroundColor: colors.blush, borderRadius: radius.md, padding: space.md, gap: space.md }}>
+    <View style={{ backgroundColor: colors.blush, borderRadius: radius.lg, padding: space.md, gap: space.md, borderWidth: 1, borderColor: colors.blushStrong }}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Arrow label={t('recap.prev')} glyph="‹" disabled={!canPrev} onPress={() => setMonth(month.minus({ months: 1 }))} />
         <Text accessibilityRole="header" style={[type.label, { flex: 1, textAlign: 'center' }]}>
@@ -76,7 +76,7 @@ export function RecapCard({ zone, since, partnerName }: { zone: string; since: s
 
 function Stat({ n, label, sub }: { n: number; label: string; sub?: string }) {
   return (
-    <View style={{ flexBasis: '30%', flexGrow: 1, backgroundColor: colors.background, borderRadius: radius.sm, padding: space.sm }}>
+    <View style={{ flexBasis: '30%', flexGrow: 1, backgroundColor: colors.surface, borderRadius: radius.sm, padding: space.sm }}>
       <Text style={[type.title, { color: colors.primary }]}>{n}</Text>
       <Text style={type.caption}>{label}</Text>
       {sub ? <Text style={[type.caption, { fontSize: 12 }]}>{sub}</Text> : null}

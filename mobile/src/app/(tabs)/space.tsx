@@ -1,22 +1,48 @@
-// Nosso espaço: entrada para tudo que o casal organiza junto, mais o cartão de contexto e a fase.
+// Nosso espaço: entrada para tudo que o casal organiza junto, agrupado por intenção,
+// com o recado de contexto e a fase do casal no topo.
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
-import { Card, Chips, ErrorNotice, Header, Row, SmallButton, useLoader } from '../../components/space/kit';
-import { Field, Screen } from '../../components/ui';
+import { Text, View } from 'react-native';
+import { Card, Chips, ErrorNotice, Header, LinkRow, Row, SmallButton, Tile, useLoader } from '../../components/space/kit';
+import { Field, Screen, Segmented } from '../../components/ui';
+import type { IconName } from '../../components/Icon';
 import { spaceApi, type Phase } from '../../lib/space';
 import { useActiveSpace } from '../../state/session';
-import { colors, space, touch, type } from '../../theme';
+import { colors, space, type } from '../../theme';
 
-const LINKS = [
-  'plans', 'week', 'passage', 'wishes', 'gifts', 'actions', 'challenges', 'progress', 'letters', 'music', 'watch', 'location', 'care', 'integrations',
-] as const;
+type Link = { k: string; icon: IconName; tint: keyof typeof colors.tint };
+const GROUPS: { g: string; items: Link[] }[] = [
+  { g: 'together', items: [
+    { k: 'plans', icon: 'calendarHeart', tint: 'rose' },
+    { k: 'week', icon: 'calendar', tint: 'sky' },
+    { k: 'passage', icon: 'sunrise', tint: 'peach' },
+  ] },
+  { g: 'dreams', items: [
+    { k: 'wishes', icon: 'sparkles', tint: 'lilac' },
+    { k: 'gifts', icon: 'gift', tint: 'rose' },
+    { k: 'letters', icon: 'mail', tint: 'peach' },
+  ] },
+  { g: 'routine', items: [
+    { k: 'actions', icon: 'checks', tint: 'mint' },
+    { k: 'challenges', icon: 'trophy', tint: 'sand' },
+    { k: 'progress', icon: 'trend', tint: 'sky' },
+  ] },
+  { g: 'fun', items: [
+    { k: 'music', icon: 'music', tint: 'lilac' },
+    { k: 'watch', icon: 'film', tint: 'sky' },
+  ] },
+  { g: 'care', items: [
+    { k: 'care', icon: 'care', tint: 'rose' },
+    { k: 'location', icon: 'pin', tint: 'mint' },
+  ] },
+];
 
 export default function SpaceHub() {
   const { t } = useTranslation();
   const active = useActiveSpace();
   const ctx = useLoader(() => spaceApi.coupleContext());
+  const [editing, setEditing] = useState(false);
   const [body, setBody] = useState('');
   const [hours, setHours] = useState(4);
   if (!active) return null;
@@ -26,8 +52,8 @@ export default function SpaceHub() {
     <Screen>
       <Header title={t('space.hub.title')} subtitle={t('space.hub.subtitle')} noBack />
 
-      <Card tone="blush">
-        <Text style={type.label}>{t('space.hub.contextTitle')}</Text>
+      <Card>
+        <Text style={type.overline}>{t('space.hub.contextTitle')}</Text>
         {c?.partner ? (
           <Text style={type.body}>{t('space.hub.partnerContext', { name: active.partner.display_name, body: c.partner.body })}</Text>
         ) : (
@@ -39,21 +65,32 @@ export default function SpaceHub() {
             <SmallButton label={t('space.hub.clear')} tone="muted" onPress={() => ctx.run(() => spaceApi.setContextCard('', 1))} />
           </Row>
         ) : null}
-        <Field label={t('space.hub.contextLabel')} placeholder={t('space.hub.contextPlaceholder')} value={body} onChangeText={setBody} maxLength={140} />
-        <Chips
-          label={t('space.hub.contextFor')}
-          value={hours}
-          onChange={setHours}
-          options={[2, 4, 8, 24].map((h) => ({ value: h, label: t('space.hub.hours', { count: h }) }))}
-        />
-        <SmallButton
-          label={t('common.save')}
-          disabled={!body.trim() || ctx.busy}
-          onPress={() => ctx.run(() => spaceApi.setContextCard(body.trim(), hours), () => setBody(''))}
-        />
+        {editing ? (
+          <View style={{ gap: space.md, marginTop: space.xs }}>
+            <Field label={t('space.hub.contextLabel')} placeholder={t('space.hub.contextPlaceholder')} value={body} onChangeText={setBody} maxLength={140} autoFocus />
+            <Chips
+              label={t('space.hub.contextFor')}
+              value={hours}
+              onChange={setHours}
+              options={[2, 4, 8, 24].map((h) => ({ value: h, label: t('space.hub.hours', { count: h }) }))}
+            />
+            <Row>
+              <SmallButton
+                label={t('common.save')}
+                disabled={!body.trim() || ctx.busy}
+                onPress={() => ctx.run(() => spaceApi.setContextCard(body.trim(), hours), () => { setBody(''); setEditing(false); })}
+              />
+              <SmallButton label={t('space.hub.cancel')} tone="muted" onPress={() => setEditing(false)} />
+            </Row>
+          </View>
+        ) : (
+          <View style={{ alignSelf: 'flex-start' }}>
+            <SmallButton label={t('space.hub.writeContext')} onPress={() => setEditing(true)} />
+          </View>
+        )}
       </Card>
 
-      <Chips<Phase>
+      <Segmented<Phase>
         label={t('space.hub.phase')}
         value={c?.phase ?? 'apart'}
         onChange={(p) => ctx.run(() => spaceApi.setPhase(p))}
@@ -61,22 +98,26 @@ export default function SpaceHub() {
       />
       <ErrorNotice msg={ctx.msg} />
 
-      <View>
-        {LINKS.map((k) => (
-          <Pressable
-            key={k}
-            accessibilityRole="button"
-            onPress={() => router.push(`/space/${k}`)}
-            style={({ pressed }) => ({
-              minHeight: touch + 16, paddingVertical: space.sm, borderTopWidth: 1, borderColor: colors.divider,
-              justifyContent: 'center', backgroundColor: pressed ? colors.blush : undefined,
-            })}
-          >
-            <Text style={type.label}>{t(`space.hub.links.${k}`)}</Text>
-            <Text style={type.caption}>{t(`space.hub.linkHints.${k}`)}</Text>
-          </Pressable>
-        ))}
-      </View>
+      {GROUPS.map(({ g, items }) => (
+        <View key={g} style={{ gap: space.sm }}>
+          <Text accessibilityRole="header" style={type.overline}>{t(`space.hub.groups.${g}`)}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm + 4 }}>
+            {items.map((l, i) => (
+              <Tile
+                wide={items.length % 2 === 1 && i === items.length - 1}
+                key={l.k}
+                icon={l.icon}
+                tint={l.tint}
+                title={t(`space.hub.links.${l.k}`)}
+                hint={t(`space.hub.tiles.${l.k}`)}
+                onPress={() => router.push(`/space/${l.k}` as never)}
+              />
+            ))}
+          </View>
+        </View>
+      ))}
+
+      <LinkRow icon="plug" title={t('space.hub.links.integrations')} hint={t('space.hub.linkHints.integrations')} onPress={() => router.push('/space/integrations')} />
     </Screen>
   );
 }

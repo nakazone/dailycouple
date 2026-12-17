@@ -89,6 +89,11 @@ const ptBR = {
   },
   tabs: { today: 'Hoje', space: 'Nosso espaço', memories: 'Memórias' },
   today: {
+    quick: { moment: 'Momento', note: 'Recado', plan: 'Encontro', letter: 'Carta' },
+    quickLabel: 'Atalhos',
+    latest: 'Último momento',
+    seeAll: 'Ver todos',
+    nextPlanSoon: 'Próximo encontro',
     you: 'Você',
     tomorrow: 'amanhã',
     yesterday: 'ontem',
@@ -222,6 +227,11 @@ const ptBR = {
     openLink: 'Abrir link',
   },
   status: {
+    partnerNow: '{{name}} agora',
+    you: 'Você',
+    setMine: 'Marcar como você está',
+    change: 'Trocar',
+    close: 'Fechar',
     title: 'Como vocês estão',
     partnerNone: '{{name}} ainda não marcou um status.',
     mine: 'Seu status (um toque, some em 12 h):',

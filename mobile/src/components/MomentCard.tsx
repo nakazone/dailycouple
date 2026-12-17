@@ -7,7 +7,7 @@ import { currentLocale } from '../i18n';
 import { api, type MomentRow } from '../lib/api';
 import { relativeFrom } from '../lib/time';
 import { useReactions } from '../state/reactions';
-import { colors, radius, space, touch, type } from '../theme';
+import { colors, radius, shadow, space, touch, type } from '../theme';
 
 export function usePhotoUrl(path: string | null) {
   const [state, setState] = useState<{ url: string | null; error: boolean }>({ url: null, error: false });
@@ -103,7 +103,7 @@ export function MomentCard({ m, myId, partnerName }: { m: MomentRow; myId: strin
 }
 
 const styles = StyleSheet.create({
-  card: { gap: space.md, paddingVertical: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.divider },
+  card: { gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surface, ...shadow },
   photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   heart: { width: touch, height: touch, alignItems: 'center', justifyContent: 'center' },

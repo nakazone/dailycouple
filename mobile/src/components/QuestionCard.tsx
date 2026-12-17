@@ -1,7 +1,8 @@
 // Pergunta do dia na tela Hoje (benchmark item 7). Opcional, sem sequência.
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { Icon } from './Icon';
 import { currentLocale } from '../i18n';
 import type { DailyQuestion } from '../lib/api';
 import { colors, radius, space, type } from '../theme';
@@ -17,13 +18,21 @@ export function QuestionCard({ q, partnerName }: { q: DailyQuestion; partnerName
     <Pressable
       accessibilityRole="button"
       onPress={() => router.push('/question')}
-      style={{ backgroundColor: colors.beige, borderRadius: radius.md, padding: space.md, gap: space.xs }}
+      style={({ pressed }) => [
+        { backgroundColor: pressed ? colors.blushStrong : colors.blush, borderRadius: radius.md, padding: space.md, gap: space.sm, borderWidth: 1, borderColor: colors.blushStrong },
+      ]}
     >
-      <Text style={type.label}>{t('question.title')}</Text>
-      <Text style={type.body}>{questionText(q)}</Text>
-      <Text style={[type.caption, state !== 'waiting' && { color: colors.primary }]}>
-        {t(`question.card.${state}`, { name: partnerName })}
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <Icon name="question" size={18} color={colors.primary} />
+        <Text style={[type.overline, { color: colors.primary }]}>{t('question.title')}</Text>
+      </View>
+      <Text style={[type.heading, { fontSize: 20, lineHeight: 28 }]}>{questionText(q)}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+        <Text style={[type.label, { color: state !== 'waiting' ? colors.primary : colors.textMuted }]}>
+          {t(`question.card.${state}`, { name: partnerName })}
+        </Text>
+        {state !== 'waiting' ? <Icon name="chevron" size={18} color={colors.primary} /> : null}
+      </View>
     </Pressable>
   );
 }
