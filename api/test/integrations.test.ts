@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 // Integrações pela API com provedores falsos: estados reais, OAuth com generation (T57),
 // tokens cifrados, renovação, busca TMDB/Spotify, progresso Trakt e cópia no Google Agenda.
 import { execFileSync } from 'node:child_process';
@@ -23,6 +24,8 @@ const fakeFetch: typeof fetch = async (input, init) => {
   if (url === 'https://api.trakt.tv/oauth/token' || url === 'https://oauth2.googleapis.com/token') {
     const body = new URLSearchParams(String(init?.body));
     if (body.get('code') === 'bad') return json({ error: 'invalid_grant' }, 400);
+    if (url.includes('trakt') && body.has('client_secret')) return json({ error: 'unexpected_secret' }, 400);
+    if (body.get('grant_type') === 'authorization_code' && !body.get('code_verifier')) return json({ error: 'pkce_required' }, 400);
     tokenCount += 1;
     return json({ access_token: `at-${tokenCount}`, refresh_token: `rt-${tokenCount}`, expires_in: 3600 });
   }
@@ -75,7 +78,7 @@ beforeAll(async () => {
     db, storage: null, authHandler: (r) => auth.handler(r), userIdFrom,
     integrations: {
       secret: 'test-secret', apiBase: 'https://api.test', appBase: 'https://app.test', fetch: fakeFetch,
-      tmdbToken: 'tmdb', spotify: { clientId: 'sp', clientSecret: 'sps' }, trakt: { clientId: 'tr', clientSecret: 'trs' },
+      tmdbToken: 'tmdb', spotify: { clientId: 'sp', clientSecret: 'sps' }, trakt: { clientId: 'tr' },
       google: { clientId: 'go', clientSecret: 'gos' },
     },
   });
@@ -121,7 +124,12 @@ describe('integrações', () => {
     const { url, state, cb } = await connect(naka, 'trakt');
     expect(url.origin + url.pathname).toBe('https://trakt.tv/oauth/authorize');
     expect(url.searchParams.get('redirect_uri')).toBe('https://api.test/v1/integrations/trakt/callback');
+    expect(url.searchParams.get('code_challenge_method')).toBe('S256');
     expect(cb.headers.get('location')).toContain('result=connected');
+    const tok = calls.filter((x) => x.url === 'https://api.trakt.tv/oauth/token').at(-1)!;
+    const sent = new URLSearchParams(String(tok.init?.body));
+    expect(createHash('sha256').update(sent.get('code_verifier')!).digest('base64url')).toBe(url.searchParams.get('code_challenge'));
+    expect(sent.has('client_secret')).toBe(false);
     const row = (await db.query(`select * from public.integration_connections where provider = 'trakt'`)).rows[0];
     expect(row.state).toBe('connected');
     expect(row.access_enc).not.toContain('at-');

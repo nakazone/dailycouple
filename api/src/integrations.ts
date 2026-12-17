@@ -17,7 +17,8 @@ export type IntegrationsConfig = {
   appBase: string; // https://app.dailycouple.app
   tmdbToken?: string | null;
   spotify?: { clientId: string; clientSecret: string } | null;
-  trakt?: { clientId: string; clientSecret: string } | null;
+  /** Apps novos do Trakt usam só PKCE, sem secret. */
+  trakt?: { clientId: string; clientSecret?: string } | null;
   google?: { clientId: string; clientSecret: string } | null;
   fetch?: typeof fetch;
 };
@@ -30,7 +31,7 @@ export function integrationsFromEnv(env = process.env): Omit<IntegrationsConfig,
   return {
     tmdbToken: env.TMDB_READ_TOKEN || null,
     spotify: pair('SPOTIFY_CLIENT_ID', 'SPOTIFY_CLIENT_SECRET'),
-    trakt: pair('TRAKT_CLIENT_ID', 'TRAKT_CLIENT_SECRET'),
+    trakt: env.TRAKT_CLIENT_ID ? { clientId: env.TRAKT_CLIENT_ID, clientSecret: env.TRAKT_CLIENT_SECRET || undefined } : null,
     google: pair('GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'),
   };
 }
@@ -84,7 +85,8 @@ export function integrationRoutes(db: Db, cfg: IntegrationsConfig) {
 
   async function tokenRequest(p: OAuthProvider, params: Record<string, string>) {
     const creds = oauth[p].creds()!;
-    const body = { client_id: creds.clientId, client_secret: creds.clientSecret, redirect_uri: callbackUrl(p), ...params };
+    const body: Record<string, string> = { client_id: creds.clientId, redirect_uri: callbackUrl(p), ...params };
+    if (creds.clientSecret) body.client_secret = creds.clientSecret;
     const r = await f(oauth[p].token, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
@@ -164,10 +166,15 @@ export function integrationRoutes(db: Db, cfg: IntegrationsConfig) {
       `insert into public.integration_connections(user_id, provider) values ($1, $2)
        on conflict (user_id, provider) do update set updated_at = now() returning generation`, [userId, p]);
     const state = randomBytes(24).toString('base64url');
+    const verifier = randomBytes(48).toString('base64url');
+    const challenge = createHash('sha256').update(verifier).digest('base64url');
     await db.query(
-      `insert into public.integration_oauth_states(state, user_id, provider, generation, expires_at) values ($1, $2, $3, $4, now() + interval '10 minutes')`,
-      [state, userId, p, rows[0].generation]);
-    const q = new URLSearchParams({ response_type: 'code', client_id: oauth[p].creds()!.clientId, redirect_uri: callbackUrl(p), state, ...oauth[p].extra });
+      `insert into public.integration_oauth_states(state, user_id, provider, generation, code_verifier, expires_at) values ($1, $2, $3, $4, $5, now() + interval '10 minutes')`,
+      [state, userId, p, rows[0].generation, verifier]);
+    const q = new URLSearchParams({
+      response_type: 'code', client_id: oauth[p].creds()!.clientId, redirect_uri: callbackUrl(p), state,
+      code_challenge: challenge, code_challenge_method: 'S256', ...oauth[p].extra,
+    });
     return c.json({ url: `${oauth[p].authorize}?${q.toString()}` });
   });
 
@@ -176,14 +183,14 @@ export function integrationRoutes(db: Db, cfg: IntegrationsConfig) {
     const p = c.req.param('p') as OAuthProvider;
     const back = (status: string) => c.redirect(`${cfg.appBase}/space/integrations?provider=${encodeURIComponent(p)}&result=${status}`);
     const state = c.req.query('state') ?? '';
-    const { rows } = await db.query<{ user_id: string; provider: string; generation: number }>(
-      `delete from public.integration_oauth_states where state = $1 and expires_at > now() returning user_id, provider, generation`, [state]);
+    const { rows } = await db.query<{ user_id: string; provider: string; generation: number; code_verifier: string | null }>(
+      `delete from public.integration_oauth_states where state = $1 and expires_at > now() returning user_id, provider, generation, code_verifier`, [state]);
     const s = rows[0];
     if (!s || s.provider !== p || !(p in oauth)) return back('expired');
     const code = c.req.query('code');
     if (!code) return back('denied');
     try {
-      const t = await tokenRequest(p, { grant_type: 'authorization_code', code });
+      const t = await tokenRequest(p, { grant_type: 'authorization_code', code, ...(s.code_verifier ? { code_verifier: s.code_verifier } : {}) });
       const r = await db.query(
         `update public.integration_connections set state = 'connected', access_enc = $3, refresh_enc = $4, expires_at = $5, updated_at = now()
           where user_id = $1 and provider = $2 and generation = $6`,
