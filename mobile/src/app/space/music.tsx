@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Linking, Text } from 'react-native';
 import { Card, ErrorNotice, Header, Row, SmallButton, useLoader } from '../../components/space/kit';
 import { Field, Screen } from '../../components/ui';
-import { spaceApi } from '../../lib/space';
+import { spaceApi, useIntegrationStates, type TrackItem } from '../../lib/space';
 import { useActiveSpace } from '../../state/session';
 import { type } from '../../theme';
 
@@ -18,12 +18,40 @@ export default function Music() {
   const [title, setTitle] = useState('');
   const [ded, setDed] = useState('');
   const [id, setId] = useState(() => Crypto.randomUUID());
+  const integ = useIntegrationStates();
+  const [q, setQ] = useState('');
+  const [tracks, setTracks] = useState<TrackItem[] | null>(null);
   if (!active) return null;
+  async function search() {
+    try {
+      setTracks(await spaceApi.spotifySearch(q.trim()));
+    } catch {
+      setTracks([]);
+    }
+  }
 
   return (
     <Screen>
       <Header title={t('space.music.title')} subtitle={t('space.music.subtitle')} />
       <Card tone="blush">
+        {integ.spotify === 'ready' ? (
+          <>
+            <Field label={t('space.music.searchSpotify')} value={q} onChangeText={setQ} onSubmitEditing={search} returnKeyType="search" />
+            <SmallButton label={t('space.watch.search')} disabled={!q.trim()} onPress={search} />
+            {tracks?.length === 0 ? <Text style={type.caption}>{t('space.watch.noResults')}</Text> : null}
+            {(tracks ?? []).map((tr) => (
+              <SmallButton
+                key={tr.url}
+                tone={url === tr.url ? 'primary' : 'muted'}
+                label={tr.title}
+                onPress={() => {
+                  setUrl(tr.url);
+                  setTitle(tr.title);
+                }}
+              />
+            ))}
+          </>
+        ) : null}
         <Field label={t('space.music.link')} value={url} onChangeText={setUrl} autoCapitalize="none" keyboardType="url" placeholder="https://open.spotify.com/..." />
         <Field label={t('space.music.songTitle')} optionalLabel={t('plans.optional')} value={title} onChangeText={setTitle} maxLength={100} />
         <Field label={t('space.music.dedication')} optionalLabel={t('plans.optional')} value={ded} onChangeText={setDed} multiline maxLength={500} />

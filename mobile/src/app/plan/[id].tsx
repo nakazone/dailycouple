@@ -14,6 +14,7 @@ import { errorText } from '../../lib/errorText';
 import { confirmAction } from '../../lib/confirm';
 import { VisitPrep } from '../../components/VisitPrep';
 import { addToCalendar } from '../../lib/saveCalendar';
+import { spaceApi, useIntegrationStates } from '../../lib/space';
 
 export default function PlanDetail() {
   const { t } = useTranslation();
@@ -22,6 +23,8 @@ export default function PlanDetail() {
   const [plan, setPlan] = useState<(Plan & { is_past?: boolean }) | null | undefined>(undefined);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const integ = useIntegrationStates();
+  const [gcal, setGcal] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -88,6 +91,23 @@ export default function PlanDetail() {
         <>
           <Button label={t('plans.addToCalendar')} variant="secondary" onPress={() => void addToCalendar(plan.id, plan.confirmed!)} />
           <Text style={type.caption}>{t('plans.addToCalendarHint')}</Text>
+          {integ.google_calendar === 'connected' ? (
+            <Button
+              label={t('plans.saveGoogle')}
+              variant="secondary"
+              disabled={busy}
+              onPress={async () => {
+                setGcal(null);
+                try {
+                  const r = await spaceApi.googleCalendarSave(plan.id);
+                  setGcal(t(`plans.google.${r.status}`, { defaultValue: t('common.genericError') }));
+                } catch (e) {
+                  setGcal(errorText(t, e));
+                }
+              }}
+            />
+          ) : null}
+          {gcal ? <Text style={type.caption}>{gcal}</Text> : null}
         </>
       ) : null}
       {pending ? (

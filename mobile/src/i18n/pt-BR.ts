@@ -148,6 +148,8 @@ const ptBR = {
     photoAlt: 'Foto de {{name}}',
   },
   plans: {
+    saveGoogle: 'Salvar no Google Agenda',
+    google: { created: 'Salvo no seu Google Agenda.', updated: 'Atualizado no seu Google Agenda.', not_confirmed: 'Só encontros confirmados vão para a agenda.' },
     addToCalendar: 'Adicionar ao calendário',
     addToCalendarHint: 'Cria uma cópia no seu calendário. Se o plano mudar, adicione de novo.',
     title: 'Encontros',

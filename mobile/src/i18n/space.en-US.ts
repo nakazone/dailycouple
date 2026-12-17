@@ -243,6 +243,7 @@ const spaceEn: Widen<typeof spacePt> = {
     footer: 'No ranking between you, no penalty for being late and nothing for sale. Undoing a step gives the XP back.',
   },
   music: {
+    searchSpotify: 'Search Spotify',
     title: 'Music',
     subtitle: 'Paste a link from any music app and write a dedication.',
     link: 'Song link',
@@ -254,6 +255,10 @@ const spaceEn: Widen<typeof spacePt> = {
     providers: { spotify: 'Spotify', apple_music: 'Apple Music', youtube: 'YouTube', deezer: 'Deezer', soundcloud: 'SoundCloud', other: 'Link' },
   },
   watch: {
+    searchCatalog: 'Search the catalog',
+    search: 'Search',
+    noResults: 'Nothing found.',
+    importTrakt: 'Import from Trakt',
     title: 'Shows and movies',
     subtitle: 'Your list, with each one’s progress.',
     add: 'Add title',
@@ -378,11 +383,26 @@ const spaceEn: Widen<typeof spacePt> = {
   integrations: {
     title: 'Integrations',
     subtitle: 'We show the real status. No connection is simulated.',
-    states: { not_configured: 'Not configured', connected: 'Connected' },
+    connect: 'Connect my account',
+    disconnect: 'Disconnect',
+    tmdbCredit: 'Movie and show data: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.',
+    results: {
+      connected: '{{name}} connected.',
+      denied: 'You did not authorize {{name}}.',
+      expired: 'The {{name}} connection expired. Try again.',
+      failed: 'Could not connect {{name}}. Try again.',
+    },
+    use: {
+      spotify: 'In Music, search for the track and send it with a dedication.',
+      tmdb: 'In Shows and movies, search the title in the catalog.',
+      trakt: 'In Shows and movies, use “Import from Trakt” on a catalog title. We only read your progress.',
+      google_calendar: 'On a confirmed date, use “Save to Google Calendar”. It is a copy in your calendar.',
+    },
+    states: { not_configured: 'Not configured', unsupported: 'Not available in this version', ready: 'Ready', available: 'Ready to connect', connected: 'Connected' },
     names: {
       spotify: 'Spotify', trakt: 'Trakt', tmdb: 'TMDB (movie and show catalog)', google_calendar: 'Google Calendar',
-      google_photos: 'Google Photos', instagram: 'Instagram', gymrats: 'GymRats', strava: 'Strava', health: 'Health (Apple/Google)',
-      maps: 'Maps', meet: 'Google Meet',
+      google_photos: 'After the pilot. Share photos through moments.', instagram: 'Instagram', gymrats: 'GymRats', strava: 'Strava', health: 'Health (Apple/Google)',
+      maps: 'Use the app’s own location and “View on map”.', meet: 'Google Meet',
     },
     manual: {
       default: 'Not connected yet. Use the app’s own features meanwhile.',
@@ -391,12 +411,12 @@ const spaceEn: Widen<typeof spacePt> = {
       tmdb: 'For now: type the title in Shows and movies.',
       google_calendar: 'For now: plans live in the app, with both time zones.',
       google_photos: 'For now: share photos through moments.',
-      instagram: 'For now: paste the link in a wish or moment.',
-      gymrats: 'For now: create a workout ritual.',
-      strava: 'For now: create a workout ritual.',
-      health: 'For now: create a self-care ritual.',
+      instagram: 'Not available: Meta shut down the API for personal apps. Paste the link in a wish or moment.',
+      gymrats: 'Not available: GymRats has no public API. Create a workout ritual.',
+      strava: 'After the pilot. Create a workout ritual.',
+      health: 'Only in the native app (next stage). For now, create a self-care ritual.',
       maps: 'For now: use the app’s own location and “View on map”.',
-      meet: 'For now: paste the call link in the plan.',
+      meet: 'Paste the call link in the remote date.',
     },
   },
 };
@@ -404,6 +424,9 @@ const spaceEn: Widen<typeof spacePt> = {
 export default spaceEn;
 
 export const spaceStatusEn: Widen<typeof spaceStatusPt> = {
+  trakt_not_found: 'This title was not found on Trakt.',
+  trakt_nothing: 'Nothing marked as watched on Trakt for this title.',
+  duplicate_title: 'This title is already on your list.',
   bond_not_active: 'The bond is not active.',
   version_conflict: 'This changed while you were editing. Check the current version and try again.',
   not_active: 'Not active yet: an acceptance is missing.',
@@ -423,6 +446,11 @@ export const spaceStatusEn: Widen<typeof spaceStatusPt> = {
 };
 
 export const spaceErrorsEn: Widen<typeof spaceErrorsPt> = {
+  not_connected: 'Connect your account in Integrations first.',
+  reconnect_needed: 'The connection expired. Connect again in Integrations.',
+  provider_unavailable: 'The external service did not respond. Try again.',
+  rate_limited: 'Too many searches right now. Try in a minute.',
+  not_configured: 'This integration is not configured yet.',
   invalid_title: 'Write a title (up to 100 characters).',
   invalid_url: 'Use a link that starts with https://',
   invalid_visibility: 'Choose who sees it.',

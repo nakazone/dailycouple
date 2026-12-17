@@ -1,5 +1,6 @@
 // API do DailyCouple. As regras de negócio estão no banco (db/migrations); aqui ficam
 // sessão, URLs assinadas do bucket e tradução de erros.
+import { integrationRoutes, type IntegrationsConfig } from './integrations.js';
 import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
 import { randomUUID } from 'node:crypto';
@@ -47,6 +48,7 @@ const RPC: Record<string, { params: string[]; returnsRows?: boolean }> = {
   answer_question: { params: ['p_day', 'p_body'] },
   question_history: { params: ['p_before', 'p_limit'] },
   month_recap: { params: ['p_year', 'p_month'] },
+  link_watch_external: { params: ['p_entry_id', 'p_external_id'] },
   // Nosso espaço (especificação V2): desejos, surpresas, tarefas, rituais, desafios, recompensas,
   // música, séries, localização própria, contexto, cuidados, cartas, preparo da visita e fase.
   accept_reward: { params: ['p_id', 'p_revision'] },
@@ -116,8 +118,6 @@ const RPC: Record<string, { params: string[]; returnsRows?: boolean }> = {
   stop_location_sharing: { params: [] },
 };
 
-const INTEGRATIONS = ['spotify', 'trakt', 'tmdb', 'google_calendar', 'google_photos', 'instagram', 'gymrats', 'strava', 'health', 'maps', 'meet'] as const;
-
 /** Limite por origem (IP) nas buscas de convite, além do limite por conta no banco (RF02). */
 const PAIRING_FNS = new Set(['preview_invite', 'claim_invite']);
 const PAIRING_PER_IP_PER_HOUR = 30;
@@ -135,6 +135,8 @@ export type AppDeps = {
   pushPublicKey?: string | null;
   /** Login social pelo navegador (/oauth/*). */
   oauth?: Hono;
+  /** Integrações externas; sem isto, todas aparecem como não configuradas. */
+  integrations?: IntegrationsConfig;
 };
 
 type Env = { Variables: { userId: string } };
@@ -174,6 +176,8 @@ export function createApp(deps: AppDeps) {
   if (deps.oauth) app.route('/oauth', deps.oauth);
 
   app.use('/v1/*', async (c, next) => {
+    // Volta do provedor (Trakt, Google) vem do navegador sem o token do app: o state identifica a pessoa.
+    if (c.req.method === 'GET' && /^\/v1\/integrations\/[a-z_]+\/callback$/.test(c.req.path)) return next();
     const id = await deps.userIdFrom(c.req.raw);
     if (!id) return c.json({ error: 'not_authenticated' }, 401);
     c.set('userId', id);
@@ -195,6 +199,8 @@ export function createApp(deps: AppDeps) {
       : c.query(`select public.${fn}(${placeholders}) as r`, args).then((r) => r.rows[0].r);
   };
 
+  app.route('/v1', integrationRoutes(deps.db, deps.integrations ?? { secret: 'unset', apiBase: '', appBase: '' }));
+
   app.post('/v1/rpc/:fn', async (c) => {
     const fn = c.req.param('fn');
     const spec = RPC[fn];
@@ -213,14 +219,6 @@ export function createApp(deps: AppDeps) {
     const out = await asUser(deps.db, c.get('userId'), (cl) => call(cl, fn, args, spec.returnsRows));
     return c.json(out ?? null);
   });
-
-  // Estado real das integrações externas (seção 15). Nenhuma está conectada: o app mostra
-  // "não configurada" e oferece o caminho manual (link, entrada própria). Nunca simula conexão.
-  app.get('/v1/integrations', (c) =>
-    c.json({
-      providers: INTEGRATIONS.map((id) => ({ id, state: 'not_configured' as const })),
-    }),
-  );
 
   app.get('/v1/push/key', (c) => c.json({ key: deps.pushPublicKey ?? null }));
 

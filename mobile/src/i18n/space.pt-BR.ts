@@ -238,6 +238,7 @@ const spacePt = {
     footer: 'Sem ranking entre vocês, sem perda por atraso e nada à venda. Desfazer um passo devolve o XP.',
   },
   music: {
+    searchSpotify: 'Buscar no Spotify',
     title: 'Músicas',
     subtitle: 'Cole o link de qualquer app de música e escreva uma dedicatória.',
     link: 'Link da música',
@@ -249,6 +250,10 @@ const spacePt = {
     providers: { spotify: 'Spotify', apple_music: 'Apple Music', youtube: 'YouTube', deezer: 'Deezer', soundcloud: 'SoundCloud', other: 'Link' },
   },
   watch: {
+    searchCatalog: 'Buscar no catálogo',
+    search: 'Buscar',
+    noResults: 'Nada encontrado.',
+    importTrakt: 'Importar do Trakt',
     title: 'Séries e filmes',
     subtitle: 'Lista de vocês, com o progresso de cada um.',
     add: 'Adicionar título',
@@ -373,11 +378,26 @@ const spacePt = {
   integrations: {
     title: 'Integrações',
     subtitle: 'Mostramos o estado real. Nenhuma conexão é simulada.',
-    states: { not_configured: 'Não configurada', connected: 'Conectada' },
+    connect: 'Conectar minha conta',
+    disconnect: 'Desconectar',
+    tmdbCredit: 'Dados de filmes e séries: TMDB. Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.',
+    results: {
+      connected: '{{name}} conectado.',
+      denied: 'Você não autorizou {{name}}.',
+      expired: 'A conexão com {{name}} expirou. Tente de novo.',
+      failed: 'Não deu para conectar {{name}}. Tente de novo.',
+    },
+    use: {
+      spotify: 'Em Músicas, busque a faixa e mande com dedicatória.',
+      tmdb: 'Em Séries e filmes, busque o título no catálogo.',
+      trakt: 'Em Séries e filmes, use “Importar do Trakt” num título do catálogo. Só lemos o seu progresso.',
+      google_calendar: 'No encontro confirmado, use “Salvar no Google Agenda”. É uma cópia na sua agenda.',
+    },
+    states: { not_configured: 'Não configurada', unsupported: 'Indisponível nesta versão', ready: 'Pronta', available: 'Pronta para conectar', connected: 'Conectada' },
     names: {
       spotify: 'Spotify', trakt: 'Trakt', tmdb: 'TMDB (catálogo de filmes e séries)', google_calendar: 'Google Agenda',
-      google_photos: 'Google Fotos', instagram: 'Instagram', gymrats: 'GymRats', strava: 'Strava', health: 'Saúde (Apple/Google)',
-      maps: 'Mapas', meet: 'Google Meet',
+      google_photos: 'Fica para depois do piloto. Compartilhe fotos pelos momentos.', instagram: 'Instagram', gymrats: 'GymRats', strava: 'Strava', health: 'Saúde (Apple/Google)',
+      maps: 'Use a localização própria do app e o link “Ver no mapa”.', meet: 'Google Meet',
     },
     manual: {
       default: 'Ainda não conectada. Use os recursos do próprio app enquanto isso.',
@@ -386,12 +406,12 @@ const spacePt = {
       tmdb: 'Por enquanto: digite o título em Séries e filmes.',
       google_calendar: 'Por enquanto: os planos ficam no app, com os dois fusos.',
       google_photos: 'Por enquanto: compartilhe fotos pelos momentos.',
-      instagram: 'Por enquanto: cole o link em um desejo ou momento.',
-      gymrats: 'Por enquanto: crie um ritual de treino.',
-      strava: 'Por enquanto: crie um ritual de treino.',
-      health: 'Por enquanto: crie um ritual de cuidado.',
+      instagram: 'Indisponível: a Meta encerrou a API para apps pessoais. Cole o link em um desejo ou momento.',
+      gymrats: 'Indisponível: o GymRats não tem API pública. Crie um ritual de treino.',
+      strava: 'Fica para depois do piloto. Crie um ritual de treino.',
+      health: 'Disponível só no app nativo (próxima etapa). Por enquanto, crie um ritual de cuidado.',
       maps: 'Por enquanto: use a localização própria do app e o link “Ver no mapa”.',
-      meet: 'Por enquanto: cole o link da chamada no plano.',
+      meet: 'Cole o link da chamada no encontro remoto.',
     },
   },
 };
@@ -399,6 +419,9 @@ const spacePt = {
 export default spacePt;
 
 export const spaceStatusPt = {
+  trakt_not_found: 'Esse título não foi encontrado no Trakt.',
+  trakt_nothing: 'Nada marcado como visto no Trakt para esse título.',
+  duplicate_title: 'Esse título já está na lista de vocês.',
   bond_not_active: 'O vínculo não está ativo.',
   version_conflict: 'Isso mudou enquanto você editava. Veja a versão atual e tente de novo.',
   not_active: 'Ainda não está ativo: falta um aceite.',
@@ -418,6 +441,11 @@ export const spaceStatusPt = {
 };
 
 export const spaceErrorsPt = {
+  not_connected: 'Conecte sua conta em Integrações primeiro.',
+  reconnect_needed: 'A conexão venceu. Conecte de novo em Integrações.',
+  provider_unavailable: 'O serviço externo não respondeu. Tente de novo.',
+  rate_limited: 'Muitas buscas agora. Tente em um minuto.',
+  not_configured: 'Essa integração ainda não está configurada.',
   invalid_title: 'Escreva um título (até 100 caracteres).',
   invalid_url: 'Use um link que comece com https://',
   invalid_visibility: 'Escolha quem vê.',

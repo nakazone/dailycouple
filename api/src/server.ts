@@ -8,6 +8,7 @@ import { oauthRoutes } from './oauth.js';
 import { exportOnce, purgeOnce } from './exporter.js';
 import { dispatchOnce, webPushSender } from './push.js';
 import { migrate } from './migrate.js';
+import { integrationsFromEnv } from './integrations.js';
 import { s3Storage } from './storage.js';
 
 const cfg = loadConfig();
@@ -28,6 +29,12 @@ const app = createApp({
   db,
   storage,
   pushPublicKey: cfg.push?.publicKey ?? null,
+  integrations: {
+    secret: cfg.authSecret,
+    apiBase: cfg.authUrl.replace(/\/$/, ''),
+    appBase: cfg.webAppOrigins[0] ?? 'https://app.dailycouple.app',
+    ...integrationsFromEnv(),
+  },
   authHandler: (req) => auth.handler(req),
   oauth: oauthRoutes(auth, { google: !!cfg.google, allowExpoGo: cfg.oauthAllowExpoGo, webOrigins: cfg.webAppOrigins, secure: cfg.authUrl.startsWith('https://') }),
   async userIdFrom(req) {

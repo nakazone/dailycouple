@@ -149,6 +149,8 @@ const enUS: Strings = {
     photoAlt: 'Photo by {{name}}',
   },
   plans: {
+    saveGoogle: 'Save to Google Calendar',
+    google: { created: 'Saved to your Google Calendar.', updated: 'Updated in your Google Calendar.', not_confirmed: 'Only confirmed dates go to the calendar.' },
     addToCalendar: 'Add to calendar',
     addToCalendarHint: 'Creates a copy in your calendar. If the plan changes, add it again.',
     title: 'Dates',

@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Linking, Text, TextInput, View } from 'react-native';
 import { Card, Chips, ErrorNotice, Header, Row, SmallButton, Toggle, useLoader } from '../../components/space/kit';
 import { Button, Field, Screen, styles as ui } from '../../components/ui';
-import { epLabel, spaceApi, type WatchEntry } from '../../lib/space';
+import { epLabel, spaceApi, useIntegrationStates, type CatalogItem, type WatchEntry } from '../../lib/space';
 import { useActiveSpace } from '../../state/session';
 import { space, type } from '../../theme';
 
@@ -20,13 +20,47 @@ export default function Watch() {
   const [media, setMedia] = useState<WatchEntry['media_type']>('series');
   const [url, setUrl] = useState('');
   const [id, setId] = useState(() => Crypto.randomUUID());
+  const integ = useIntegrationStates();
+  const { i18n } = useTranslation();
+  const [q, setQ] = useState('');
+  const [results, setResults] = useState<CatalogItem[] | null>(null);
+  const [picked, setPicked] = useState<CatalogItem | null>(null);
   if (!active) return null;
+  const tmdb = integ.tmdb === 'ready';
+
+  async function search() {
+    try {
+      setResults(await spaceApi.tmdbSearch(q.trim(), i18n.language));
+    } catch {
+      setResults([]);
+    }
+  }
 
   return (
     <Screen>
       <Header title={t('space.watch.title')} subtitle={t('space.watch.subtitle')} />
       {!adding ? <Button label={t('space.watch.add')} onPress={() => setAdding(true)} /> : (
         <Card tone="blush">
+          {tmdb ? (
+            <>
+              <Field label={t('space.watch.searchCatalog')} value={q} onChangeText={setQ} onSubmitEditing={search} returnKeyType="search" />
+              <SmallButton label={t('space.watch.search')} disabled={!q.trim()} onPress={search} />
+              {results?.length === 0 ? <Text style={type.caption}>{t('space.watch.noResults')}</Text> : null}
+              {(results ?? []).map((r) => (
+                <SmallButton
+                  key={r.external_id}
+                  tone={picked?.external_id === r.external_id ? 'primary' : 'muted'}
+                  label={`${r.title}${r.year ? ` (${r.year})` : ''} · ${t(`space.watch.media.${r.media_type}`)}`}
+                  onPress={() => {
+                    setPicked(r);
+                    setTitle(r.title);
+                    setMedia(r.media_type);
+                  }}
+                />
+              ))}
+              <Text style={type.caption}>{t('space.integrations.tmdbCredit')}</Text>
+            </>
+          ) : null}
           <Chips value={media} onChange={setMedia} options={(['series', 'movie'] as const).map((m) => ({ value: m, label: t(`space.watch.media.${m}`) }))} />
           <Field label={t('space.watch.titleLabel')} value={title} onChangeText={setTitle} maxLength={100} />
           <Field label={t('space.common.link')} optionalLabel={t('plans.optional')} value={url} onChangeText={setUrl} autoCapitalize="none" keyboardType="url" placeholder="https://" />
@@ -35,12 +69,22 @@ export default function Watch() {
             disabled={!title.trim()}
             loading={list.busy}
             onPress={() =>
-              list.run(() => spaceApi.saveWatch(id, null, media, title.trim(), url.trim() || null, 'want'), () => {
-                setAdding(false);
-                setTitle('');
-                setUrl('');
-                setId(Crypto.randomUUID());
-              })
+              list.run(
+                async () => {
+                  const r = await spaceApi.saveWatch(id, null, media, title.trim(), url.trim() || null, 'want');
+                  if (r.status === 'ok' && picked && picked.media_type === media) return spaceApi.linkWatchExternal(id, picked.external_id);
+                  return r;
+                },
+                () => {
+                  setAdding(false);
+                  setTitle('');
+                  setUrl('');
+                  setQ('');
+                  setResults(null);
+                  setPicked(null);
+                  setId(Crypto.randomUUID());
+                },
+              )
             }
           />
           <Button label={t('common.cancel')} variant="text" onPress={() => setAdding(false)} />
@@ -49,14 +93,14 @@ export default function Watch() {
       <ErrorNotice msg={list.msg} />
       {(list.data ?? []).length === 0 ? <Text style={type.caption}>{t('space.watch.empty')}</Text> : null}
       {(list.data ?? []).map((e) => (
-        <Entry key={e.id} e={e} run={list.run} partner={active.partner.display_name} />
+        <Entry key={e.id} e={e} run={list.run} partner={active.partner.display_name} trakt={integ.trakt === 'connected'} />
       ))}
       <Text style={type.caption}>{t('space.watch.footer')}</Text>
     </Screen>
   );
 }
 
-function Entry({ e, run, partner }: { e: WatchEntry; partner: string; run: (fn: () => Promise<unknown>, ok?: () => void) => Promise<void> }) {
+function Entry({ e, run, partner, trakt }: { e: WatchEntry; partner: string; trakt: boolean; run: (fn: () => Promise<unknown>, ok?: () => void) => Promise<void> }) {
   const { t } = useTranslation();
   const next = e.my_last ? { season: e.my_last.season, episode: e.my_last.episode + 1 } : { season: 1, episode: 1 };
   const [season, setSeason] = useState(String(next.season));
@@ -136,6 +180,20 @@ function Entry({ e, run, partner }: { e: WatchEntry; partner: string; run: (fn: 
       <Toggle label={t('space.watch.share', { name: partner })} value={e.my_share} onChange={(v) => run(() => spaceApi.setWatchSharing(e.id, v, e.my_hide_spoilers))} />
       {e.media_type === 'series' ? (
         <Toggle label={t('space.watch.hideSpoilers')} hint={t('space.watch.hideSpoilersHint')} value={e.my_hide_spoilers} onChange={(v) => run(() => spaceApi.setWatchSharing(e.id, e.my_share, v))} />
+      ) : null}
+      {trakt && e.external_id ? (
+        <SmallButton
+          label={t('space.watch.importTrakt')}
+          tone="muted"
+          onPress={() =>
+            run(async () => {
+              const r = await spaceApi.traktProgress(e.external_id!);
+              if (r.status !== 'ok') return { status: 'trakt_not_found' };
+              if (e.media_type === 'movie') return r.movie_seen ? spaceApi.setWatchProgress(e.id, null, null, true) : { status: 'trakt_nothing' };
+              return r.last ? spaceApi.setWatchProgress(e.id, r.last.season, r.last.episode, true) : { status: 'trakt_nothing' };
+            })
+          }
+        />
       ) : null}
       {e.url ? <SmallButton label={t('space.common.openLink')} tone="muted" onPress={() => Linking.openURL(e.url!)} /> : null}
     </Card>

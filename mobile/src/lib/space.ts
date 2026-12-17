@@ -2,6 +2,7 @@
 // música, séries, localização própria, contexto, cuidados, cartas, preparo da visita e fase.
 // Toda regra mora no banco; aqui só há tipos e chamadas.
 import { DateTime } from 'luxon';
+import { useEffect, useState } from 'react';
 import { http } from './http';
 import { rpc, type PlanArgs, type PlanResult } from './api';
 
@@ -78,6 +79,7 @@ export type WatchEntry = {
   my_share: boolean; my_hide_spoilers: boolean; partner_shares: boolean; partner_last: Ep; partner_ahead: boolean;
   partner_movie_seen: boolean | null; next_common: Ep;
   sessions: { id: string; unit: string; state: 'proposed' | 'confirmed'; i_confirmed: boolean; partner_confirmed: boolean }[];
+  external_id?: string | null;
 };
 
 export type MyLocation =
@@ -101,7 +103,10 @@ export type Letter = {
 };
 export type Letters = { written: Letter[]; received: Omit<Letter, 'state' | 'deliver_at' | 'version'>[]; incoming: number };
 export type VisitNote = { id: string; kind: 'arrival' | 'pickup' | 'stay' | 'link' | 'note'; body: string; mine: boolean; created_at: string };
-export type Integration = { id: string; state: 'not_configured' | 'connected' };
+export type IntegrationState = 'not_configured' | 'unsupported' | 'ready' | 'available' | 'connected';
+export type Integration = { id: string; state: IntegrationState };
+export type CatalogItem = { external_id: string; media_type: 'movie' | 'series'; title: string; year: string | null; poster: string | null };
+export type TrackItem = { title: string; url: string; image: string | null };
 
 type Status<K extends string, T> = { status: string; duplicate?: boolean } & { [P in K]?: T };
 
@@ -233,6 +238,16 @@ export const spaceApi = {
 
   // Integrações: estado real, nunca simulado.
   integrations: async () => (await http<{ providers: Integration[] }>('/v1/integrations', { method: 'GET' })).data.providers,
+  integrationStart: async (p: string) => (await http<{ url: string }>(`/v1/integrations/${p}/start`, { body: {} })).data.url,
+  integrationDisconnect: async (p: string) => (await http<{ status: string }>(`/v1/integrations/${p}/disconnect`, { body: {} })).data,
+  tmdbSearch: async (q: string, lang: string) =>
+    (await http<{ results: CatalogItem[] }>(`/v1/tmdb/search?${new URLSearchParams({ q, lang })}`, { method: 'GET' })).data.results,
+  spotifySearch: async (q: string) => (await http<{ results: TrackItem[] }>(`/v1/spotify/search?${new URLSearchParams({ q })}`, { method: 'GET' })).data.results,
+  traktProgress: async (externalId: string) =>
+    (await http<{ status: string; last?: { season: number; episode: number } | null; movie_seen?: boolean }>('/v1/trakt/progress', { body: { external_id: externalId } })).data,
+  googleCalendarSave: async (planId: string) =>
+    (await http<{ status: string; url?: string | null }>('/v1/google-calendar/plan', { body: { plan_id: planId } })).data,
+  linkWatchExternal: (entryId: string, externalId: string) => rpc<{ status: string }>('link_watch_external', { p_entry_id: entryId, p_external_id: externalId }),
 };
 
 /** Distância em linha reta (haversine), em metros. Não é rota nem tempo de viagem. */
@@ -268,4 +283,13 @@ export function nextLocalTime(hour: number, minute: number, zone: string, now = 
   let t = n.set({ hour, minute, second: 0, millisecond: 0 });
   if (t <= n) t = t.plus({ days: 1 });
   return t.toJSDate();
+}
+
+/** Estados das integrações, carregados uma vez por tela. */
+export function useIntegrationStates() {
+  const [map, setMap] = useState<Record<string, IntegrationState>>({});
+  useEffect(() => {
+    spaceApi.integrations().then((l) => setMap(Object.fromEntries(l.map((i) => [i.id, i.state])))).catch(() => {});
+  }, []);
+  return map;
 }
