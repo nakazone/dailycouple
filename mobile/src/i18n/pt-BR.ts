@@ -353,6 +353,7 @@ const ptBR = {
   errors: {
     ...spaceErrorsPt,
     not_authenticated: 'Sua sessão terminou. Entre de novo.',
+    email_unavailable: 'Não conseguimos enviar o código agora. Tente de novo em alguns minutos ou entre com Google.',
     profile_required: 'Complete seu perfil primeiro.',
     already_bonded: 'Você já tem um vínculo ativo.',
     invalid_name: 'Nome inválido.',

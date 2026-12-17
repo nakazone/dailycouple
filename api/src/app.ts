@@ -1,5 +1,6 @@
 // API do DailyCouple. As regras de negócio estão no banco (db/migrations); aqui ficam
 // sessão, URLs assinadas do bucket e tradução de erros.
+import { sendFailure } from './email.js';
 import { integrationRoutes, type IntegrationsConfig } from './integrations.js';
 import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
@@ -171,6 +172,12 @@ export function createApp(deps: AppDeps) {
 
   if (deps.authHandler) {
     const handler = deps.authHandler;
+    app.post('/api/auth/email-otp/send-verification-otp', async (c) => {
+      const mark = { failed: false };
+      const res = await sendFailure.run(mark, () => handler(c.req.raw));
+      if (mark.failed) return c.json({ error: 'email_unavailable' }, 503);
+      return res;
+    });
     app.on(['GET', 'POST'], '/api/auth/*', (c) => handler(c.req.raw));
   }
   if (deps.oauth) app.route('/oauth', deps.oauth);

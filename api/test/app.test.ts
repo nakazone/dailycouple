@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import { createAuth } from '../src/auth.js';
+import { sendFailure } from '../src/email.js';
 import { createPool, type Db } from '../src/db.js';
 import { migrate } from '../src/migrate.js';
 import type { Storage } from '../src/storage.js';
@@ -55,7 +56,13 @@ beforeAll(async () => {
     db,
     secret: 'test-secret-test-secret-test-secret-123',
     baseURL: 'http://localhost:3000',
-    sendCode: async (to, code) => void codes.set(to, code),
+    sendCode: async (to, code) => {
+      if (to.startsWith('falha@')) {
+        sendFailure.getStore()!.failed = true;
+        throw new Error('sem envio');
+      }
+      codes.set(to, code);
+    },
     rateLimit: false, // todos os testes vêm do mesmo IP
   });
   await migrate(db, auth);
@@ -69,6 +76,14 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   await db.end();
+});
+
+describe('envio do código', () => {
+  it('avisa o app quando o e-mail não sai', async () => {
+    const r = await req('/api/auth/email-otp/send-verification-otp', { body: { email: 'falha@example.com', type: 'sign-in' } });
+    expect(r.status).toBe(503);
+    expect(r.json.error).toBe('email_unavailable');
+  });
 });
 
 describe('API', () => {

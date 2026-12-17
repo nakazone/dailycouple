@@ -354,6 +354,7 @@ const enUS: Strings = {
   errors: {
     ...spaceErrorsEn,
     not_authenticated: 'Your session ended. Please sign in again.',
+    email_unavailable: 'We could not send the code right now. Try again in a few minutes or sign in with Google.',
     profile_required: 'Finish your profile first.',
     already_bonded: 'You already have an active connection.',
     invalid_name: 'Invalid name.',

@@ -15,8 +15,9 @@ export function createAuth(opts: { db: Db; secret: string; baseURL: string; send
     trustedOrigins: ['dailycouple://', ...(opts.webOrigins ?? [])],
     advanced: {
       database: { generateId: 'uuid' },
-      // O Railway repassa o IP do cliente neste cabeçalho; usado no limite de tentativas.
-      ipAddress: { ipAddressHeaders: ['x-forwarded-for'] },
+      // IP do cliente para o limite de tentativas. Atrás do Cloudflare o x-forwarded-for tem
+      // dois saltos (que o Better Auth recusa), então vale primeiro o cf-connecting-ip.
+      ipAddress: { ipAddressHeaders: ['cf-connecting-ip', 'x-real-ip', 'x-forwarded-for'] },
     },
     // Google: a mesma pessoa que já entrou por e-mail continua na mesma conta.
     socialProviders: opts.google
