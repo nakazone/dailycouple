@@ -42,6 +42,11 @@ export default function NewPlan() {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // Abrindo a tela direto pelo link, o perfil chega depois: preenche o fuso quando ele vier.
+  useEffect(() => {
+    if (!zone && active?.me.time_zone) setZone(active.me.time_zone);
+  }, [zone, active?.me.time_zone]);
+
   // Propor outro horário: começa da versão mais recente do plano.
   useEffect(() => {
     if (!planId) return;

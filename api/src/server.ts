@@ -57,6 +57,7 @@ function every(ms: number, name: string, fn: () => Promise<unknown>) {
 // Nosso espaço: ocorrências dos rituais dos próximos dias e entrega das cartas agendadas.
 every(10 * 60_000, 'rituals', () => db.query('select public.dc_generate_all_occurrences()'));
 every(60_000, 'letters', () => db.query('select public.dc_deliver_letters()'));
+every(30_000, 'day-passage', () => db.query('select public.dc_deliver_scheduled_moments()'));
 if (cfg.push) {
   const send = webPushSender(cfg.push);
   every(15_000, 'push', () => dispatchOnce(db, send));

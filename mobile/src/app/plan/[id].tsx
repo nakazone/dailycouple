@@ -13,6 +13,7 @@ import { colors, radius, space, type } from '../../theme';
 import { errorText } from '../../lib/errorText';
 import { confirmAction } from '../../lib/confirm';
 import { VisitPrep } from '../../components/VisitPrep';
+import { addToCalendar } from '../../lib/saveCalendar';
 
 export default function PlanDetail() {
   const { t } = useTranslation();
@@ -83,6 +84,12 @@ export default function PlanDetail() {
       </Text>
 
       {plan.confirmed ? <Block title={t('plans.confirmedLabel')} rev={plan.confirmed} tone={colors.blush} /> : null}
+      {plan.confirmed && plan.state === 'confirmed' && !plan.is_past ? (
+        <>
+          <Button label={t('plans.addToCalendar')} variant="secondary" onPress={() => void addToCalendar(plan.id, plan.confirmed!)} />
+          <Text style={type.caption}>{t('plans.addToCalendarHint')}</Text>
+        </>
+      ) : null}
       {pending ? (
         <Block title={plan.confirmed ? t('plans.changePending') : t(`plans.state.proposed`)} rev={pending} tone={colors.beige} />
       ) : null}

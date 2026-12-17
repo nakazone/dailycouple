@@ -10,7 +10,7 @@ import { useActiveSpace } from '../../state/session';
 import { colors, space, touch, type } from '../../theme';
 
 const LINKS = [
-  'plans', 'wishes', 'gifts', 'actions', 'challenges', 'progress', 'letters', 'music', 'watch', 'location', 'care', 'integrations',
+  'plans', 'week', 'passage', 'wishes', 'gifts', 'actions', 'challenges', 'progress', 'letters', 'music', 'watch', 'location', 'care', 'integrations',
 ] as const;
 
 export default function SpaceHub() {

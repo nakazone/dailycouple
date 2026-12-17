@@ -149,6 +149,8 @@ const enUS: Strings = {
     photoAlt: 'Photo by {{name}}',
   },
   plans: {
+    addToCalendar: 'Add to calendar',
+    addToCalendarHint: 'Creates a copy in your calendar. If the plan changes, add it again.',
     title: 'Dates',
     new: 'New plan',
     empty: 'No plans yet. Propose a remote or in-person date.',
@@ -333,6 +335,18 @@ const enUS: Strings = {
   },
   space: spaceEn,
   spaceStatus: spaceStatusEn,
+  week: {
+    title: 'Your week',
+    subtitle: 'Next 7 days: dates, accepted tasks and rituals.',
+    forPartner: '{{time}} for {{name}}',
+    pending: 'awaiting reply',
+    allDay: 'all day',
+    task: 'Task',
+    ritual: 'Ritual',
+    done: 'done',
+    today: 'Today',
+    free: 'Free.',
+  },
   errors: {
     ...spaceErrorsEn,
     not_authenticated: 'Your session ended. Please sign in again.',

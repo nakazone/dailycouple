@@ -1,0 +1,65 @@
+caso,etapa,cenario,status,evidencia,observacao
+T01,D1,Retornar em outro aparelho com a mesma conta,passou (desenho),Better Auth: mesmo e-mail/Google = mesmo user ID; vínculo lido do banco,Sem teste automático dedicado
+T02,D1,Nome Unicode e idioma individual,passou,e1.test.js (normaliza nome com acentos); mobile i18n.test.ts (paridade PT/EN); locale por perfil,
+T03,D1,"Convite expirado, revogado ou consumido",passou,e1.test.js AC02,
+T04,D1,Terceiro reivindica link encaminhado,passou,e1.test.js AC01/AC03,
+T05,D1,Convites e confirmações cruzados,passou,e1.test.js AC04 (dois casos),
+T06,D1,Auto convite e conta já pareada,passou,e1.test.js (próprio convite; quem já tem vínculo),
+T07,D1,Preparar rascunho e depois ativar casal,passou (desenho),Rascunho fica só no aparelho (outbox por conta) até publicar,
+T08,D1,Foto ou texto; arquivo inválido/interrompido,passou,e1.test.js (foto só com objeto no caminho reservado); outbox preserva rascunho,
+T09,D1,Perder ACK de publicação e repetir,passou,e1.test.js AC07,
+T10,D1,Excluir e receber retry antigo,passou,e1.test.js AC08 + exclusão antes da criação,
+T11,D1,Reação com chegada invertida/retry,passou,e1.test.js AC09; mobile reactions.test.ts,
+T12,D1,Ler mídia por gateway e por Storage direto,passou,api app.test.ts (read-url com ACL); bucket privado com URL assinada curta,
+T13,D1,Encerrar vínculo com parceiro offline,passou,e1.test.js RF09; cliente limpa cache ao trocar espaço,
+T14,D1,Fila antiga após novo relacionamento,passou,e1.test.js AC10,
+T15,D1,Logout/mudança de conta no aparelho,passou (desenho),outbox chaveado por conta; signOut limpa cache compartilhado,Sem teste automático dedicado
+T16,D1,Anônimo e conta C tentam acessar espaço A/B,passou,e1/d3/d4 (Carol isolada); API exige sessão,
+T17,D2,Dois fusos e datas locais diferentes,passou,e2.test.js AC11; mobile time.test.ts,
+T18,D2,DST: horário inexistente e repetido,passou,e2.test.js AC13,
+T19,D2,Visita por data sem hora,passou,e2.test.js (data + fuso de referência); .ics usa dia inteiro,
+T20,D2,Aceitar revisão superada ou plano passado,passou,e2.test.js AC14 e AC16/AC17,
+T21,D2,Propor e recusar remarcação confirmada,passou,e2.test.js AC15; e3.test.js (lembretes trocados só no novo acordo),
+T22,D2,Cancelar antes de submissão do lembrete,passou,e3.test.js (lembrete revalidado na hora do envio),
+T23,D2,Passar a data do plano,passou,e2 is_past; passado não vira memória,
+T24,D2,Push recusado e música externa tocando,passou (desenho),Push é opcional; app web não toca áudio,
+T25,D2,"Silêncio, categoria e payload de push",passou,e3.test.js (preferência e silêncio); textos genéricos em push.ts para todas as categorias,
+T26,D2,Exportação depois de encerrar vínculo,passou,e3.test.js exportação; download autenticado e expira em 24 h,
+T27,D2,"Excluir conta, JWT antigo e restauração",parcial,e3.test.js exclusão; sessões revogadas,Restauração de backup reaplicando exclusão não testada
+T28,D2,Cota/tamanho de foto atingidos,passou,e1.test.js limite de foto; nota e exportação independem de foto,
+T29,D2,Alterar campos protegidos de perfil/conta,passou,save_profile só aceita campos públicos; hardening.test.js nega DML direto,
+T30,D2,Recuperação e sessões em dois aparelhos,passou (desenho),Better Auth com várias sessões por conta,Sem teste automático dedicado
+T31,D3,Ler desejo/preparo privado por outros caminhos,passou,d3.test.js T31,
+T32,D3,Revelar um presente selecionando campos,passou,d3.test.js T32,
+T33,D3,Interesse em wishlist e criação repetida de plano,passou,d3.test.js T33; e2e web,
+T34,D3,Arquivar/excluir desejo com plano ou memória,passou,d3.test.js T34,
+T35,D3,Atribuir tarefa e receber recusa,passou,d3.test.js T35; e2e web (aceite),
+T36,D3,Concluir atividade conjunta simultaneamente,passou,d3.test.js T36,
+T37,D3,Revisão material depois de participação/check-in,passou,d3.test.js T37,
+T38,D3,Scheduler repetido e edição de regra,passou,d3.test.js T38,
+T39,D3,Recorrência em DST ou mudança de fuso,passou (desenho),Ocorrências por data local no fuso do ritual; snapshot por revisão,Sem teste automático dedicado
+T40,D3,Pular/pausar ritual,passou,d3.test.js T40,
+T41,D3,"Concluir, desfazer e recompletar",passou,d3.test.js T41,
+T42,D3,Teto diário de XP com undo/refazer,passou,d3.test.js T42,
+T43,D3,Ação privada e surpresa concluídas,passou,d3.test.js T43,
+T44,D3,Resgatar recompensa repetidamente/corrigir elegibilidade,passou,d3.test.js T44,
+T45,D4,Link musical e dedicatória com provedor indisponível,passou,d4.test.js música; e2e web,
+T46,D4,Spotify com duas contas e colaboração real,pendente (externo),,Precisa de app Spotify aprovado e credenciais
+T47,D4,Timeout após possível adição Spotify,pendente (externo),,Depende da integração Spotify
+T48,D4,Marcar/corrigir episódio e consultar anti-spoiler,passou,d4.test.js T48/T49; e2e web,
+T49,D4,Calcular próximo episódio sem grant de uma pessoa,passou,d4.test.js (next_common só com os dois compartilhando),
+T50,D4,Catálogo/licença/país e Trakt autorizado,pendente (externo),,Precisa de chave TMDB e app Trakt
+T51,D5,"Conceder, negar e revogar localização",passou,d4.test.js T52/T53 (dono ativa; para e apaga); e2e web,
+T52,D5,Ponto com epoch/seq/lease/geração antigos,passou,d4.test.js T55 (sequência velha e epoch antiga recusadas),
+T53,D5,Expirar ponto e usar precisão aproximada,passou,d4.test.js T56; tela mostra idade e precisão,
+T54,D5,"Background, repouso, force quit/stop, reboot e bateria",pendente (app nativo),,Só primeiro plano no app web
+T55,D5,Parar offline e depois reconectar/parear novamente,parcial,d4.test.js (fim do vínculo apaga ponto; lease de 15 min),Cenário offline real depende do app nativo
+T56,D5,Listener antigo após revogar grant/vínculo,passou,partner_location revalida grant e vínculo em toda leitura,
+T57,D4,Callback/refresh chega depois de desconectar,pendente (externo),,Sem OAuth de terceiros ainda
+T58,D4,Chave ou acesso de produção ausentes,passou,GET /v1/integrations mostra não configurada; nada simulado,
+T59,D6,"Abrir link/push para objeto privado, excluído ou outro espaço",passou,Tela de momento e plano mostram excluído/indisponível; avisos revalidam o objeto,
+T60,D6,"Texto 200%, leitor de tela, teclado, idiomas e acentos",parcial,Rótulos e papéis de acessibilidade nos componentes; PT/EN completos,Falta auditoria com leitor de tela em aparelho
+T61,D6,Arquivo de objetos com contribuições mistas e surpresas,passou,d4.test.js exportação; dc_export_data filtra por autoria,
+T62,D6,Crash de worker/lease/timeout após submissão externa,passou (desenho),Jobs idempotentes com skip locked; avisos com estado sending,Sem integração externa ainda
+T63,D6,Chamar RPC interna e tentar DML protegido diretamente,passou,hardening.test.js (20 casos) + lista fechada de RPC na API,
+T64,D6,Conta -> vínculo -> desejo -> plano -> ação -> memória -> saída,passou,e2e web com duas contas (16 telas) + d3 fim do vínculo,

@@ -148,6 +148,8 @@ const ptBR = {
     photoAlt: 'Foto de {{name}}',
   },
   plans: {
+    addToCalendar: 'Adicionar ao calendário',
+    addToCalendarHint: 'Cria uma cópia no seu calendário. Se o plano mudar, adicione de novo.',
     title: 'Encontros',
     new: 'Novo plano',
     empty: 'Nenhum plano ainda. Proponha um encontro remoto ou presencial.',
@@ -332,6 +334,18 @@ const ptBR = {
   },
   space: spacePt,
   spaceStatus: spaceStatusPt,
+  week: {
+    title: 'A semana de vocês',
+    subtitle: 'Próximos 7 dias: encontros, tarefas e rituais aceitos.',
+    forPartner: '{{time}} para {{name}}',
+    pending: 'aguardando resposta',
+    allDay: 'dia todo',
+    task: 'Tarefa',
+    ritual: 'Ritual',
+    done: 'feito',
+    today: 'Hoje',
+    free: 'Livre.',
+  },
   errors: {
     ...spaceErrorsPt,
     not_authenticated: 'Sua sessão terminou. Entre de novo.',

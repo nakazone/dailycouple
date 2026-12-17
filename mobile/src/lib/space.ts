@@ -1,6 +1,7 @@
 // Nosso espaço (especificação V2): desejos, surpresas, tarefas, rituais, desafios, recompensas,
 // música, séries, localização própria, contexto, cuidados, cartas, preparo da visita e fase.
 // Toda regra mora no banco; aqui só há tipos e chamadas.
+import { DateTime } from 'luxon';
 import { http } from './http';
 import { rpc, type PlanArgs, type PlanResult } from './api';
 
@@ -225,6 +226,11 @@ export const spaceApi = {
     rpc<VisitNote[]>('add_visit_note', { p_id: id, p_plan_id: planId, p_kind: kind, p_body: body }),
   deleteVisitNote: (id: string) => rpc<{ status: string }>('delete_visit_note', { p_id: id }),
 
+  // Passagem do dia
+  scheduleMoment: (id: string, body: string, at: string) => rpc<{ status: string; duplicate?: boolean }>('schedule_moment', { p_id: id, p_body: body, p_deliver_at: at }),
+  cancelScheduledMoment: (id: string) => rpc<{ status: string }>('cancel_scheduled_moment', { p_id: id }),
+  listScheduledMoments: () => rpc<{ id: string; body: string; deliver_at: string }[]>('list_scheduled_moments'),
+
   // Integrações: estado real, nunca simulado.
   integrations: async () => (await http<{ providers: Integration[] }>('/v1/integrations', { method: 'GET' })).data.providers,
 };
@@ -254,4 +260,12 @@ export function fmtDay(ymd: string | null, locale: string, weekday = false) {
   if (!ymd) return '';
   const [y, m, d] = ymd.split('-').map(Number);
   return new Date(y, m - 1, d).toLocaleDateString(locale, { day: 'numeric', month: 'short', ...(weekday ? { weekday: 'short' } : {}) });
+}
+
+/** Próxima ocorrência de HH:MM no fuso dado (hoje se ainda não passou, senão amanhã). */
+export function nextLocalTime(hour: number, minute: number, zone: string, now = new Date()): Date {
+  const n = DateTime.fromJSDate(now).setZone(zone);
+  let t = n.set({ hour, minute, second: 0, millisecond: 0 });
+  if (t <= n) t = t.plus({ days: 1 });
+  return t.toJSDate();
 }
