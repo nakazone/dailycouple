@@ -159,7 +159,7 @@ export default function Today() {
         {/* Próximo plano confirmado (com horário primeiro; senão visita por data). Propostas não entram aqui. */}
         <Pressable
           accessibilityRole="button"
-          onPress={() => (next ? router.push({ pathname: '/plan/[id]', params: { id: next.id } }) : router.push('/(tabs)/plans'))}
+          onPress={() => (next ? router.push({ pathname: '/plan/[id]', params: { id: next.id } }) : router.push('/space/plans'))}
           style={{ backgroundColor: colors.beige, borderRadius: radius.md, padding: space.md, gap: space.xs }}
         >
           <Text style={type.label}>{next?.confirmed ? next.confirmed.activity : t('today.nextPlan')}</Text>

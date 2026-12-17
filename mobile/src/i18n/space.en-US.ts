@@ -21,10 +21,8 @@ const spaceEn: Widen<typeof spacePt> = {
     you: 'You',
   },
   hub: {
-    entry: 'Our space',
-    entryHint: 'Wishes, surprises, tasks, rituals, challenges, letters, shows, music and more.',
     title: 'Our space',
-    subtitle: 'What you organize together, beyond plans.',
+    subtitle: 'Dates and everything you organize together.',
     contextTitle: 'How we are right now',
     partnerContext: '{{name}}: {{body}}',
     noPartnerContext: '{{name}} has not left a context note.',
@@ -38,6 +36,7 @@ const spaceEn: Widen<typeof spacePt> = {
     phase: 'Your phase',
     phases: { apart: 'Apart', visiting: 'Visit coming', together: 'Together now' },
     links: {
+      plans: 'Dates',
       wishes: 'Wishes',
       gifts: 'Surprises',
       actions: 'Tasks and rituals',
@@ -51,6 +50,7 @@ const spaceEn: Widen<typeof spacePt> = {
       integrations: 'Integrations',
     },
     linkHints: {
+      plans: 'Propose, agree and see dates in both time zones.',
       wishes: 'Ideas, places, trips, gifts and goals.',
       gifts: 'Prepare in secret and reveal when you want.',
       actions: 'To-dos with a date and habits that repeat.',

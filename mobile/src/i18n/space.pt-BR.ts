@@ -16,10 +16,8 @@ const spacePt = {
     you: 'Você',
   },
   hub: {
-    entry: 'Nosso espaço',
-    entryHint: 'Desejos, surpresas, tarefas, rituais, desafios, cartas, séries, músicas e mais.',
     title: 'Nosso espaço',
-    subtitle: 'O que vocês organizam juntos, além dos planos.',
+    subtitle: 'Encontros e tudo que vocês organizam juntos.',
     contextTitle: 'Como estamos agora',
     partnerContext: '{{name}}: {{body}}',
     noPartnerContext: '{{name}} não deixou um recado de contexto.',
@@ -33,6 +31,7 @@ const spacePt = {
     phase: 'Fase de vocês',
     phases: { apart: 'Longe', visiting: 'Visita chegando', together: 'Juntos agora' },
     links: {
+      plans: 'Encontros',
       wishes: 'Desejos',
       gifts: 'Surpresas',
       actions: 'Tarefas e rituais',
@@ -46,6 +45,7 @@ const spacePt = {
       integrations: 'Integrações',
     },
     linkHints: {
+      plans: 'Propor, combinar e ver os encontros nos dois fusos.',
       wishes: 'Ideias, lugares, viagens, presentes e metas.',
       gifts: 'Prepare em segredo e revele quando quiser.',
       actions: 'Combinados com prazo e hábitos que se repetem.',

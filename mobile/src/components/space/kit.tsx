@@ -7,13 +7,15 @@ import { errorText } from '../../lib/errorText';
 import { colors, radius, space, touch, type } from '../../theme';
 import { Button, Notice } from '../ui';
 
-export function Header({ title, subtitle }: { title: string; subtitle?: string }) {
+export function Header({ title, subtitle, noBack }: { title: string; subtitle?: string; noBack?: boolean }) {
   const { t } = useTranslation();
   return (
     <View style={{ gap: space.xs }}>
-      <View style={{ alignSelf: 'flex-start' }}>
-        <Button label={t('common.back')} variant="text" onPress={() => (router.canGoBack() ? router.back() : router.replace('/space'))} />
-      </View>
+      {noBack ? null : (
+        <View style={{ alignSelf: 'flex-start' }}>
+          <Button label={t('common.back')} variant="text" onPress={() => (router.canGoBack() ? router.back() : router.replace('/space'))} />
+        </View>
+      )}
       <Text accessibilityRole="header" style={type.title}>{title}</Text>
       {subtitle ? <Text style={type.caption}>{subtitle}</Text> : null}
     </View>

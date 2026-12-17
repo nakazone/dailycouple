@@ -85,7 +85,7 @@ const ptBR = {
       rate_limited: 'Muitas tentativas. Espere um pouco e tente de novo.',
     },
   },
-  tabs: { today: 'Hoje', plans: 'Planos', memories: 'Memórias' },
+  tabs: { today: 'Hoje', space: 'Nosso espaço', memories: 'Memórias' },
   today: {
     you: 'Você',
     tomorrow: 'amanhã',
@@ -148,7 +148,7 @@ const ptBR = {
     photoAlt: 'Foto de {{name}}',
   },
   plans: {
-    title: 'Planos',
+    title: 'Encontros',
     new: 'Novo plano',
     empty: 'Nenhum plano ainda. Proponha um encontro remoto ou presencial.',
     sectionPending: 'Aguardando resposta',

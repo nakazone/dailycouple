@@ -10,7 +10,7 @@ import { useActiveSpace } from '../../state/session';
 import { colors, space, touch, type } from '../../theme';
 
 const LINKS = [
-  'wishes', 'gifts', 'actions', 'challenges', 'progress', 'letters', 'music', 'watch', 'location', 'care', 'integrations',
+  'plans', 'wishes', 'gifts', 'actions', 'challenges', 'progress', 'letters', 'music', 'watch', 'location', 'care', 'integrations',
 ] as const;
 
 export default function SpaceHub() {
@@ -24,7 +24,7 @@ export default function SpaceHub() {
 
   return (
     <Screen>
-      <Header title={t('space.hub.title')} subtitle={t('space.hub.subtitle')} />
+      <Header title={t('space.hub.title')} subtitle={t('space.hub.subtitle')} noBack />
 
       <Card tone="blush">
         <Text style={type.label}>{t('space.hub.contextTitle')}</Text>

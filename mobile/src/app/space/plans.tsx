@@ -1,10 +1,11 @@
-// S10 - Planos: pendentes, combinados e passados. Sem contador para o que não foi aceito.
+// S10 - Encontros (dentro de Nosso espaço): pendentes, combinados e passados. Sem contador para o que não foi aceito.
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PlanTimes } from '../../components/PlanSummary';
+import { Header } from '../../components/space/kit';
 import { Button, Notice } from '../../components/ui';
 import { api } from '../../lib/api';
 import { sectionOf, type Plan, type PlanSection } from '../../lib/plans';
@@ -44,16 +45,8 @@ export default function Plans() {
         contentContainerStyle={{ padding: space.lg, gap: space.lg }}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.primary} />}
       >
-        <Text accessibilityRole="header" style={type.title}>{t('plans.title')}</Text>
+        <Header title={t('plans.title')} />
         <Button label={t('plans.new')} onPress={() => router.push('/plan/new')} />
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/space')}
-          style={({ pressed }) => ({ backgroundColor: pressed ? colors.beige : colors.blush, borderRadius: 16, padding: space.md, gap: space.xs })}
-        >
-          <Text style={type.label}>{t('space.hub.entry')}</Text>
-          <Text style={type.caption}>{t('space.hub.entryHint')}</Text>
-        </Pressable>
         {error ? <Notice>{t('common.offline')}</Notice> : null}
         {plans && plans.length === 0 ? <Text style={type.caption}>{t('plans.empty')}</Text> : null}
         {sections.map(({ key, title }) => {

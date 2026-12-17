@@ -86,7 +86,7 @@ const enUS: Strings = {
       rate_limited: 'Too many attempts. Wait a bit and try again.',
     },
   },
-  tabs: { today: 'Today', plans: 'Plans', memories: 'Memories' },
+  tabs: { today: 'Today', space: 'Our space', memories: 'Memories' },
   today: {
     you: 'You',
     tomorrow: 'tomorrow',
@@ -149,7 +149,7 @@ const enUS: Strings = {
     photoAlt: 'Photo by {{name}}',
   },
   plans: {
-    title: 'Plans',
+    title: 'Dates',
     new: 'New plan',
     empty: 'No plans yet. Propose a remote or in-person date.',
     sectionPending: 'Waiting for an answer',
