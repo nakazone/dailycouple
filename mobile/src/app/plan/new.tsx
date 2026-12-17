@@ -1,4 +1,4 @@
-// S11 - Novo plano (e "propor outro horário" num plano existente, com ?planId=).
+// S11 - Novo plano (e "propor outro horário" num plano existente, com ?planId=; a partir de um desejo, com ?wishId=).
 // A pessoa informa um horário de origem; o app mostra a conversão para a outra pessoa.
 import * as Crypto from 'expo-crypto';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -14,6 +14,7 @@ import { formatTime, isValidIanaZone, resolveWallTime } from '../../lib/time';
 import { useActiveSpace } from '../../state/session';
 import { colors, radius, space, touch, type } from '../../theme';
 import { errorText } from '../../lib/errorText';
+import { spaceApi } from '../../lib/space';
 
 function tomorrowAt(h: number) {
   const d = new Date();
@@ -24,12 +25,12 @@ function tomorrowAt(h: number) {
 
 export default function NewPlan() {
   const { t } = useTranslation();
-  const { planId } = useLocalSearchParams<{ planId?: string }>();
+  const { planId, wishId, activity: wishActivity } = useLocalSearchParams<{ planId?: string; wishId?: string; activity?: string }>();
   const active = useActiveSpace();
   const [planIdForCreate] = useState(() => Crypto.randomUUID()); // retry não duplica
   const [base, setBase] = useState<Plan | null>(null);
   const [kind, setKind] = useState<PlanKind>('remote');
-  const [activity, setActivity] = useState('');
+  const [activity, setActivity] = useState(wishActivity ?? '');
   const [date, setDate] = useState(() => tomorrowAt(0));
   const [time, setTime] = useState(() => tomorrowAt(19));
   const [dateOnly, setDateOnly] = useState(false);
@@ -102,7 +103,9 @@ export default function NewPlan() {
     try {
       const r = base
         ? await api.proposeChange({ ...args, p_plan_id: base.id, p_base_version: base.version })
-        : await api.proposePlan({ ...args, p_id: planIdForCreate, p_space_id: active!.spaceId });
+        : wishId
+          ? await spaceApi.proposePlanFromWish(wishId, planIdForCreate, args)
+          : await api.proposePlan({ ...args, p_id: planIdForCreate, p_space_id: active!.spaceId });
       if (r.status === 'ok' && r.plan) {
         router.replace({ pathname: '/plan/[id]', params: { id: r.plan.id } });
       } else if (r.status === 'nonexistent') setMsg(t('plans.nonexistent'));

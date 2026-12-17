@@ -46,6 +46,14 @@ export default function Plans() {
       >
         <Text accessibilityRole="header" style={type.title}>{t('plans.title')}</Text>
         <Button label={t('plans.new')} onPress={() => router.push('/plan/new')} />
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/space')}
+          style={({ pressed }) => ({ backgroundColor: pressed ? colors.beige : colors.blush, borderRadius: 16, padding: space.md, gap: space.xs })}
+        >
+          <Text style={type.label}>{t('space.hub.entry')}</Text>
+          <Text style={type.caption}>{t('space.hub.entryHint')}</Text>
+        </Pressable>
         {error ? <Notice>{t('common.offline')}</Notice> : null}
         {plans && plans.length === 0 ? <Text style={type.caption}>{t('plans.empty')}</Text> : null}
         {sections.map(({ key, title }) => {

@@ -1,4 +1,5 @@
 // Strings PT-BR. Frases inteiras com interpolação: nada de concatenar pedaços (seção 10).
+import spacePt, { spaceErrorsPt, spaceStatusPt } from './space.pt-BR';
 const ptBR = {
   common: {
     continue: 'Continuar',
@@ -329,7 +330,10 @@ const ptBR = {
     confirm: 'Encerrar vínculo',
     done: 'Vínculo encerrado.',
   },
+  space: spacePt,
+  spaceStatus: spaceStatusPt,
   errors: {
+    ...spaceErrorsPt,
     not_authenticated: 'Sua sessão terminou. Entre de novo.',
     profile_required: 'Complete seu perfil primeiro.',
     already_bonded: 'Você já tem um vínculo ativo.',

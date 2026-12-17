@@ -54,6 +54,9 @@ function every(ms: number, name: string, fn: () => Promise<unknown>) {
     }
   }, ms).unref();
 }
+// Nosso espaço: ocorrências dos rituais dos próximos dias e entrega das cartas agendadas.
+every(10 * 60_000, 'rituals', () => db.query('select public.dc_generate_all_occurrences()'));
+every(60_000, 'letters', () => db.query('select public.dc_deliver_letters()'));
 if (cfg.push) {
   const send = webPushSender(cfg.push);
   every(15_000, 'push', () => dispatchOnce(db, send));

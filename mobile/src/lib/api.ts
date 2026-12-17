@@ -7,7 +7,7 @@ import { ApiError, http } from './http';
 
 export { ApiError };
 
-async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+export async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   return (await http<T>(`/v1/rpc/${fn}`, { body: args })).data;
 }
 

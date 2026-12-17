@@ -3,7 +3,7 @@ import * as webpush from 'web-push';
 import type { Db } from './db.js';
 
 export type PushConfig = { publicKey: string; privateKey: string; subject: string };
-export type Category = 'moment' | 'plan_proposed' | 'plan_confirmed' | 'plan_cancelled' | 'plan_reminder' | 'status' | 'question';
+export type Category = 'moment' | 'plan_proposed' | 'plan_confirmed' | 'plan_cancelled' | 'plan_reminder' | 'status' | 'question' | 'action' | 'gift' | 'letter';
 
 const TEXT: Record<'pt-BR' | 'en-US', Record<Category, string>> = {
   'pt-BR': {
@@ -14,6 +14,9 @@ const TEXT: Record<'pt-BR' | 'en-US', Record<Category, string>> = {
     plan_reminder: 'Seu encontro começa em 30 minutos.',
     status: 'Seu par atualizou o status.',
     question: 'Seu par respondeu a pergunta do dia.',
+    action: 'Há algo novo em Nosso espaço.',
+    gift: 'Seu par tem uma surpresa para você.',
+    letter: 'Chegou uma carta para você.',
   },
   'en-US': {
     moment: 'Your partner shared a new moment.',
@@ -23,13 +26,22 @@ const TEXT: Record<'pt-BR' | 'en-US', Record<Category, string>> = {
     plan_reminder: 'Your date starts in 30 minutes.',
     status: 'Your partner updated their status.',
     question: "Your partner answered today's question.",
+    action: 'Something new in Our space.',
+    gift: 'Your partner has a surprise for you.',
+    letter: 'A letter just arrived for you.',
   },
 };
 
 export function notificationPayload(category: Category, locale: string, objectId: string) {
   const lang = locale === 'en-US' ? 'en-US' : 'pt-BR';
   const url =
-    category === 'moment' ? `/moment/${objectId}` : category === 'status' ? '/' : category === 'question' ? '/question' : `/plan/${objectId}`;
+    category === 'moment' ? `/moment/${objectId}`
+    : category === 'status' ? '/'
+    : category === 'question' ? '/question'
+    : category === 'action' ? '/space/actions'
+    : category === 'gift' ? '/space/gifts'
+    : category === 'letter' ? '/space/letters'
+    : `/plan/${objectId}`;
   // Status usa uma etiqueta só: o aviso novo substitui o anterior na tela.
   return { title: 'DailyCouple', body: TEXT[lang][category], url, tag: category === 'status' ? 'status' : `${category}:${objectId}` };
 }

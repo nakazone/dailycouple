@@ -43,6 +43,14 @@
           "microphonePermission": false
         }
       ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O DailyCouple usa sua localização só quando você escolhe compartilhar com seu par, pelo tempo que você definir.",
+          "isAndroidBackgroundLocationEnabled": false,
+          "isIosBackgroundLocationEnabled": false
+        }
+      ],
       "@react-native-community/datetimepicker",
       [
         "expo-splash-screen",

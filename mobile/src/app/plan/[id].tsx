@@ -12,6 +12,7 @@ import { useActiveSpace } from '../../state/session';
 import { colors, radius, space, type } from '../../theme';
 import { errorText } from '../../lib/errorText';
 import { confirmAction } from '../../lib/confirm';
+import { VisitPrep } from '../../components/VisitPrep';
 
 export default function PlanDetail() {
   const { t } = useTranslation();
@@ -86,6 +87,10 @@ export default function PlanDetail() {
         <Block title={plan.confirmed ? t('plans.changePending') : t(`plans.state.proposed`)} rev={pending} tone={colors.beige} />
       ) : null}
       {!plan.confirmed && !pending ? <Block title={t(`plans.state.${plan.state}`)} rev={plan.latest} tone={colors.beige} /> : null}
+
+      {(plan.confirmed ?? pending ?? plan.latest).kind === 'in_person' && plan.state !== 'cancelled' ? (
+        <VisitPrep planId={plan.id} partnerName={active.partner.display_name} />
+      ) : null}
 
       {msg ? <Notice tone="danger">{msg}</Notice> : null}
 

@@ -1,4 +1,5 @@
 import type { Strings } from './pt-BR';
+import spaceEn, { spaceErrorsEn, spaceStatusEn } from './space.en-US';
 
 const enUS: Strings = {
   common: {
@@ -330,7 +331,10 @@ const enUS: Strings = {
     confirm: 'End connection',
     done: 'Connection ended.',
   },
+  space: spaceEn,
+  spaceStatus: spaceStatusEn,
   errors: {
+    ...spaceErrorsEn,
     not_authenticated: 'Your session ended. Please sign in again.',
     profile_required: 'Finish your profile first.',
     already_bonded: 'You already have an active connection.',

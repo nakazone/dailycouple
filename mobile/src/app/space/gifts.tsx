@@ -1,0 +1,121 @@
+// Surpresas (seção 8.4): a preparação é só de quem prepara. O par não vê nada, nem contagem,
+// até a revelação; revelar cria uma projeção nova, sem a nota privada.
+import * as Crypto from 'expo-crypto';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Text } from 'react-native';
+import { Card, ErrorNotice, Header, Row, Section, SmallButton, useLoader } from '../../components/space/kit';
+import { Button, Field, Notice, Screen } from '../../components/ui';
+import { confirmAction } from '../../lib/confirm';
+import { spaceApi, type Gift } from '../../lib/space';
+import { useActiveSpace } from '../../state/session';
+import { type } from '../../theme';
+
+export default function Gifts() {
+  const { t } = useTranslation();
+  const active = useActiveSpace();
+  const data = useLoader(async () => ({ gifts: await spaceApi.listGifts(), reveals: await spaceApi.listReveals() }));
+  const [title, setTitle] = useState('');
+  const [note, setNote] = useState('');
+  const [newId, setNewId] = useState(() => Crypto.randomUUID());
+  const [revealing, setRevealing] = useState<Gift | null>(null);
+  const [revealId, setRevealId] = useState(() => Crypto.randomUUID());
+  const [revTitle, setRevTitle] = useState('');
+  const [message, setMessage] = useState('');
+  if (!active) return null;
+  const gifts = (data.data?.gifts ?? []).filter((g) => g.state !== 'cancelled' && g.state !== 'revealed');
+  const reveals = data.data?.reveals ?? [];
+
+  return (
+    <Screen>
+      <Header title={t('space.gifts.title')} />
+      <Notice tone="blush">{t('space.gifts.privacy', { name: active.partner.display_name })}</Notice>
+
+      <Card tone="beige">
+        <Field label={t('space.gifts.idea')} value={title} onChangeText={setTitle} maxLength={100} />
+        <Field label={t('space.gifts.privateNote')} optionalLabel={t('plans.optional')} value={note} onChangeText={setNote} multiline maxLength={2000} />
+        <SmallButton
+          label={t('common.save')}
+          disabled={!title.trim() || data.busy}
+          onPress={() =>
+            data.run(() => spaceApi.saveGift(newId, null, title.trim(), note.trim() || null, null, 'preparing'), () => {
+              setTitle('');
+              setNote('');
+              setNewId(Crypto.randomUUID());
+            })
+          }
+        />
+      </Card>
+      <ErrorNotice msg={data.msg} />
+
+      {revealing ? (
+        <Card tone="blush">
+          <Text style={type.label}>{t('space.gifts.revealTitle')}</Text>
+          <Text style={type.caption}>{t('space.gifts.revealHint', { name: active.partner.display_name })}</Text>
+          <Field label={t('space.gifts.revealWhat')} value={revTitle} onChangeText={setRevTitle} maxLength={100} />
+          <Field label={t('space.gifts.revealMessage')} optionalLabel={t('plans.optional')} value={message} onChangeText={setMessage} multiline maxLength={1000} />
+          <Button
+            label={t('space.gifts.revealNow')}
+            loading={data.busy}
+            disabled={!revTitle.trim()}
+            onPress={() =>
+              data.run(() => spaceApi.revealGift(revealing.id, revealId, revTitle.trim(), message.trim() || null), () => {
+                setRevealing(null);
+                setRevealId(Crypto.randomUUID());
+              })
+            }
+          />
+          <Button label={t('common.cancel')} variant="text" onPress={() => setRevealing(null)} />
+        </Card>
+      ) : null}
+
+      <Section title={t('space.gifts.preparing')}>
+        {gifts.length === 0 ? <Text style={type.caption}>{t('space.gifts.empty')}</Text> : null}
+        {gifts.map((g) => (
+          <Card key={g.id}>
+            <Text style={type.label}>{g.title}</Text>
+            <Text style={type.caption}>
+              {t(`space.gifts.states.${g.state}`)}
+              {g.source_wish_title ? ` · ${t('space.gifts.fromWish', { title: g.source_wish_title })}` : ''}
+            </Text>
+            {g.note ? <Text style={type.body}>{g.note}</Text> : null}
+            <Row>
+              {g.state === 'preparing' ? (
+                <SmallButton label={t('space.gifts.markReady')} tone="muted" onPress={() => data.run(() => spaceApi.saveGift(g.id, g.version, g.title, g.note, g.source_wish_id, 'ready'))} />
+              ) : null}
+              <SmallButton
+                label={t('space.gifts.reveal')}
+                onPress={() => {
+                  setRevealing(g);
+                  setRevTitle(g.title);
+                  setMessage('');
+                }}
+              />
+              <SmallButton
+                label={t('space.gifts.cancel')}
+                tone="muted"
+                onPress={() =>
+                  confirmAction({
+                    title: t('space.gifts.cancel'), message: t('space.gifts.cancelConfirm'), cancel: t('common.cancel'), confirm: t('space.gifts.cancel'),
+                    onConfirm: () => void data.run(() => spaceApi.saveGift(g.id, g.version, g.title, g.note, g.source_wish_id, 'cancelled')),
+                  })
+                }
+              />
+            </Row>
+          </Card>
+        ))}
+      </Section>
+
+      <Section title={t('space.gifts.revealed')}>
+        {reveals.length === 0 ? <Text style={type.caption}>{t('space.gifts.noReveals')}</Text> : null}
+        {reveals.map((r) => (
+          <Card key={r.id} tone="blush">
+            <Text style={type.label}>{r.title}</Text>
+            <Text style={type.caption}>{r.from_me ? t('space.gifts.fromYou') : t('space.gifts.fromPartner', { name: active.partner.display_name })}</Text>
+            {r.message ? <Text style={type.body}>{r.message}</Text> : null}
+          </Card>
+        ))}
+      </Section>
+    </Screen>
+  );
+}

@@ -47,7 +47,73 @@ const RPC: Record<string, { params: string[]; returnsRows?: boolean }> = {
   answer_question: { params: ['p_day', 'p_body'] },
   question_history: { params: ['p_before', 'p_limit'] },
   month_recap: { params: ['p_year', 'p_month'] },
+  // Nosso espaço (especificação V2): desejos, surpresas, tarefas, rituais, desafios, recompensas,
+  // música, séries, localização própria, contexto, cuidados, cartas, preparo da visita e fase.
+  accept_reward: { params: ['p_id', 'p_revision'] },
+  add_action_item: { params: ['p_id', 'p_action_id', 'p_body'] },
+  add_action_note: { params: ['p_id', 'p_action_id', 'p_kind', 'p_body'] },
+  add_visit_note: { params: ['p_id', 'p_plan_id', 'p_kind', 'p_body'] },
+  cancel_action: { params: ['p_id'] },
+  cancel_challenge: { params: ['p_id'] },
+  cancel_letter: { params: ['p_id'] },
+  cancel_reward: { params: ['p_id'] },
+  claim_reward: { params: ['p_id', 'p_claim_id'] },
+  confirm_watch_session: { params: ['p_id', 'p_confirm'] },
+  couple_context: { params: [] },
+  delete_care: { params: ['p_id'] },
+  delete_letter: { params: ['p_id'] },
+  delete_music_share: { params: ['p_id'] },
+  delete_visit_note: { params: ['p_id'] },
+  delete_wish: { params: ['p_id'] },
+  list_actions: { params: ['p_kind', 'p_context_type', 'p_context_id'] },
+  list_care: { params: [] },
+  list_challenges: { params: [] },
+  list_gifts: { params: [] },
+  list_letters: { params: [] },
+  list_music: { params: [] },
+  list_reveals: { params: [] },
+  list_rewards: { params: [] },
+  list_visit_notes: { params: ['p_plan_id'] },
+  list_watch: { params: [] },
+  list_wishes: { params: ['p_include_archived'] },
+  location_checkin: { params: ['p_lat', 'p_lon', 'p_accuracy', 'p_captured_at', 'p_minutes'] },
+  my_location_state: { params: [] },
+  my_progress: { params: [] },
+  partner_location: { params: [] },
+  pause_ritual: { params: ['p_id', 'p_paused'] },
+  propose_plan_from_wish: { params: ['p_wish_id', 'p_plan_id', 'p_kind', 'p_activity', 'p_local_date', 'p_local_time', 'p_zone', 'p_duration_minutes', 'p_link', 'p_note', 'p_occurrence'] },
+  propose_reward: { params: ['p_id', 'p_title', 'p_note', 'p_condition_kind', 'p_condition_value', 'p_challenge_id'] },
+  propose_watch_session: { params: ['p_id', 'p_entry_id', 'p_season', 'p_episode', 'p_plan_id'] },
+  publish_location_point: { params: ['p_session_id', 'p_epoch', 'p_seq', 'p_captured_at', 'p_lat', 'p_lon', 'p_accuracy'] },
+  quick_ideas: { params: ['p_minutes', 'p_format', 'p_max_cost'] },
+  renew_location_session: { params: ['p_session_id', 'p_epoch'] },
+  respond_challenge: { params: ['p_id', 'p_revision', 'p_accept'] },
+  respond_participation: { params: ['p_action_id', 'p_revision', 'p_accept'] },
+  reveal_gift: { params: ['p_id', 'p_reveal_id', 'p_title', 'p_message'] },
+  save_action: { params: ['p_id', 'p_base_version', 'p_visibility', 'p_kind', 'p_title', 'p_note', 'p_rule', 'p_who', 'p_due_date', 'p_freq', 'p_weekdays', 'p_starts_on', 'p_ends_on', 'p_context_type', 'p_context_id'] },
+  save_care: { params: ['p_id', 'p_visibility', 'p_category', 'p_body'] },
+  save_challenge: { params: ['p_id', 'p_base_version', 'p_title', 'p_goal_count', 'p_starts_on', 'p_ends_on', 'p_mode'] },
+  save_gift: { params: ['p_id', 'p_base_version', 'p_title', 'p_note', 'p_source_wish_id', 'p_state'] },
+  save_letter: { params: ['p_id', 'p_base_version', 'p_title', 'p_body', 'p_occasion'] },
+  save_watch_entry: { params: ['p_id', 'p_base_version', 'p_media_type', 'p_title', 'p_url', 'p_state'] },
+  save_wish: { params: ['p_id', 'p_base_version', 'p_visibility', 'p_kind', 'p_title', 'p_note', 'p_url', 'p_for_whom', 'p_price_amount', 'p_price_currency', 'p_duration_minutes', 'p_format', 'p_cost_level'] },
+  schedule_letter: { params: ['p_id', 'p_deliver_at'] },
+  set_action_item: { params: ['p_item_id', 'p_done', 'p_delete'] },
+  set_completion: { params: ['p_occurrence_id', 'p_revision', 'p_done'] },
+  set_context_card: { params: ['p_body', 'p_hours'] },
+  set_couple_phase: { params: ['p_phase'] },
+  set_show_game: { params: ['p_on'] },
+  set_watch_progress: { params: ['p_entry_id', 'p_season', 'p_episode', 'p_seen'] },
+  set_watch_sharing: { params: ['p_entry_id', 'p_share', 'p_hide_spoilers'] },
+  set_wish_interest: { params: ['p_id', 'p_interested'] },
+  set_wish_state: { params: ['p_id', 'p_state'] },
+  share_music: { params: ['p_id', 'p_url', 'p_title', 'p_dedication', 'p_plan_id'] },
+  skip_occurrence: { params: ['p_occurrence_id', 'p_skip'] },
+  start_location_session: { params: ['p_minutes', 'p_device_id'] },
+  stop_location_sharing: { params: [] },
 };
+
+const INTEGRATIONS = ['spotify', 'trakt', 'tmdb', 'google_calendar', 'google_photos', 'instagram', 'gymrats', 'strava', 'health', 'maps', 'meet'] as const;
 
 /** Limite por origem (IP) nas buscas de convite, além do limite por conta no banco (RF02). */
 const PAIRING_FNS = new Set(['preview_invite', 'claim_invite']);
@@ -144,6 +210,14 @@ export function createApp(deps: AppDeps) {
     const out = await asUser(deps.db, c.get('userId'), (cl) => call(cl, fn, args, spec.returnsRows));
     return c.json(out ?? null);
   });
+
+  // Estado real das integrações externas (seção 15). Nenhuma está conectada: o app mostra
+  // "não configurada" e oferece o caminho manual (link, entrada própria). Nunca simula conexão.
+  app.get('/v1/integrations', (c) =>
+    c.json({
+      providers: INTEGRATIONS.map((id) => ({ id, state: 'not_configured' as const })),
+    }),
+  );
 
   app.get('/v1/push/key', (c) => c.json({ key: deps.pushPublicKey ?? null }));
 
