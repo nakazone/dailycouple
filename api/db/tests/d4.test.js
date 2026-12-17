@@ -36,6 +36,15 @@ describe('música', () => {
     await naka.rpc('delete_music_share', id);
     expect(await le.rpc('list_music')).toEqual([]);
   });
+
+  it('guarda a capa do Spotify e recusa imagem de outro lugar', async () => {
+    const id = uuid();
+    await naka.rpc('share_music', id, 'https://open.spotify.com/track/abc', 'Capa', null, null, 'https://i.scdn.co/image/ab67616d0000485172cc8a2b');
+    expect((await le.rpc('list_music'))[0].image).toBe('https://i.scdn.co/image/ab67616d0000485172cc8a2b');
+    await expect(naka.rpc('share_music', uuid(), 'https://open.spotify.com/track/x', null, null, null, 'https://evil.example/x.png')).rejects.toThrow(/invalid_url/);
+    await naka.rpc('delete_music_share', id);
+    expect((await a.query('select image_url from public.music_shares where id = $1', [id])).rows[0].image_url).toBeNull();
+  });
 });
 
 describe('séries e filmes', () => {

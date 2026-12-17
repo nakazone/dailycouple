@@ -268,6 +268,7 @@ export function integrationRoutes(db: Db, cfg: IntegrationsConfig) {
         title: `${t.name} · ${t.artists.map((a) => a.name).join(', ')}`.slice(0, 100),
         url: t.external_urls.spotify,
         image: t.album?.images?.at(-1)?.url ?? null,
+        cover: t.album?.images?.[1]?.url ?? t.album?.images?.[0]?.url ?? null,
       })),
     });
   });
@@ -292,7 +293,7 @@ export function integrationRoutes(db: Db, cfg: IntegrationsConfig) {
   const sharing = async (userId: string) =>
     (await db.query<{ on: boolean }>('select share_now_playing as on from public.spotify_prefs where user_id = $1', [userId])).rows[0]?.on ?? false;
 
-  type NowPlaying = { title: string; artists: string; image: string | null; url: string | null; is_playing: boolean };
+  type NowPlaying = { title: string; artists: string; image: string | null; cover: string | null; url: string | null; is_playing: boolean };
   const nowCache = new Map<string, { at: number; v: NowPlaying | null }>();
   async function nowPlaying(userId: string): Promise<NowPlaying | null> {
     const hit = nowCache.get(userId);
@@ -306,6 +307,7 @@ export function integrationRoutes(db: Db, cfg: IntegrationsConfig) {
           title: j.item.name.slice(0, 100),
           artists: (j.item.artists ?? []).map((a) => a.name).join(', ').slice(0, 100),
           image: j.item.album?.images?.at(-1)?.url ?? null,
+          cover: j.item.album?.images?.[1]?.url ?? j.item.album?.images?.[0]?.url ?? null,
           url: j.item.external_urls?.spotify ?? null,
           is_playing: j.is_playing,
         };

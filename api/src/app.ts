@@ -115,7 +115,7 @@ const RPC: Record<string, { params: string[]; returnsRows?: boolean }> = {
   schedule_moment: { params: ['p_id', 'p_body', 'p_deliver_at'] },
   cancel_scheduled_moment: { params: ['p_id'] },
   list_scheduled_moments: { params: [] },
-  share_music: { params: ['p_id', 'p_url', 'p_title', 'p_dedication', 'p_plan_id'] },
+  share_music: { params: ['p_id', 'p_url', 'p_title', 'p_dedication', 'p_plan_id', 'p_image'] },
   skip_occurrence: { params: ['p_occurrence_id', 'p_skip'] },
   start_location_session: { params: ['p_minutes', 'p_device_id'] },
   stop_location_sharing: { params: [] },

@@ -218,7 +218,7 @@ describe('integrações', () => {
     expect((await req(app, '/v1/spotify/share', { token: naka, body: { on: true } })).status).toBe(409); // Naka não conectou
     expect((await req(app, '/v1/spotify/share', { token: le, body: { on: true } })).json.sharing).toBe(true);
     now = await req(app, '/v1/spotify/now', { token: naka });
-    expect(now.json.partner.now).toEqual({ title: 'Velha Infância', artists: 'Tribalistas', image: 'small', url: 'https://open.spotify.com/track/x', is_playing: true });
+    expect(now.json.partner.now).toEqual({ title: 'Velha Infância', artists: 'Tribalistas', image: 'small', cover: 'small', url: 'https://open.spotify.com/track/x', is_playing: true });
     expect(now.json.me).toEqual({ connected: false, sharing: false });
 
     await rpc(naka, 'share_music', { p_id: crypto.randomUUID(), p_url: 'https://open.spotify.com/intl-pt/track/4uLU6hMCjMI75M1A2tKUQC?si=1', p_title: null, p_dedication: 'pra você', p_plan_id: null });

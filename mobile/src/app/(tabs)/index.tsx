@@ -21,8 +21,7 @@ import { nextEncounter } from '../../lib/plans';
 import { Countdown } from '../../components/Countdown';
 import { NudgeButton, NudgeReceived } from '../../components/Nudge';
 import * as Crypto from 'expo-crypto';
-import { NowPlayingRow } from '../../components/NowPlaying';
-import { spaceApi, type NowPlaying } from '../../lib/space';
+import { MusicHomeCard } from '../../components/music/MusicHomeCard';
 import { useOutbox } from '../../state/outbox';
 import { useActiveSpace, useSession } from '../../state/session';
 import { colors, radius, shadow, space, touch, type } from '../../theme';
@@ -38,7 +37,6 @@ export default function Today() {
   const [statusBusy, setStatusBusy] = useState(false);
   const [statusError, setStatusError] = useState<string | null>(null);
   const [question, setQuestion] = useState<DailyQuestion | null>(null);
-  const [listening, setListening] = useState<NowPlaying | null>(null);
   const [nudges, setNudges] = useState<NudgeSummary | null>(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -52,11 +50,10 @@ export default function Today() {
       setPlans(list);
       setError(false);
       // Extras leves: se falharem, o resto da tela continua.
-      const [st, q, sp, nd] = await Promise.allSettled([api.coupleStatus(), api.todayQuestion(), spaceApi.spotifyNow(), api.nudgeSummary()]);
+      const [st, q, nd] = await Promise.allSettled([api.coupleStatus(), api.todayQuestion(), api.nudgeSummary()]);
       if (nd.status === 'fulfilled') setNudges(nd.value);
       if (st.status === 'fulfilled') setStatus(st.value);
       if (q.status === 'fulfilled') setQuestion(q.value);
-      setListening(sp.status === 'fulfilled' && sp.value.partner?.sharing ? sp.value.partner.now : null);
     } catch {
       setError(true); // sem cache antigo como prova de vínculo (RF09)
     } finally {
@@ -126,7 +123,6 @@ export default function Today() {
           partnerName={partner.display_name}
           onChoose={chooseStatus}
           busy={statusBusy}
-          extra={listening ? <NowPlayingRow now={listening} partnerName={partner.display_name} /> : null}
         />
         {statusError ? <Notice tone="danger">{statusError}</Notice> : null}
 
@@ -145,6 +141,8 @@ export default function Today() {
             {`${t(`moment.state.${p.state}`)}${p.failure ? ` · ${t(`moment.failure.${p.failure}`)}` : ''}`}
           </Notice>
         ))}
+
+        <MusicHomeCard partnerName={partner.display_name} />
 
         {question ? <QuestionCard q={question} partnerName={partner.display_name} /> : null}
 

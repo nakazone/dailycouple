@@ -70,7 +70,7 @@ export type Progress = {
 
 export type MusicShare = {
   id: string; mine: boolean; url: string; provider: string; title: string | null; dedication: string | null;
-  plan_id: string | null; created_at: string;
+  plan_id: string | null; created_at: string; image: string | null;
 };
 export type Ep = { season: number; episode: number } | null;
 export type WatchEntry = {
@@ -106,7 +106,7 @@ export type VisitNote = { id: string; kind: 'arrival' | 'pickup' | 'stay' | 'lin
 export type IntegrationState = 'not_configured' | 'unsupported' | 'ready' | 'available' | 'connected';
 export type Integration = { id: string; state: IntegrationState };
 export type CatalogItem = { external_id: string; media_type: 'movie' | 'series'; title: string; year: string | null; poster: string | null };
-export type TrackItem = { title: string; url: string; image: string | null };
+export type TrackItem = { title: string; url: string; image: string | null; cover: string | null };
 
 type Status<K extends string, T> = { status: string; duplicate?: boolean } & { [P in K]?: T };
 
@@ -179,8 +179,8 @@ export const spaceApi = {
 
   // Música
   listMusic: () => rpc<MusicShare[]>('list_music'),
-  shareMusic: (id: string, url: string, title: string | null, dedication: string | null, planId: string | null = null) =>
-    rpc<{ status: string }>('share_music', { p_id: id, p_url: url, p_title: title, p_dedication: dedication, p_plan_id: planId }),
+  shareMusic: (id: string, url: string, title: string | null, dedication: string | null, planId: string | null = null, image: string | null = null) =>
+    rpc<{ status: string }>('share_music', { p_id: id, p_url: url, p_title: title, p_dedication: dedication, p_plan_id: planId, p_image: image }),
   deleteMusic: (id: string) => rpc<{ status: string }>('delete_music_share', { p_id: id }),
 
   // Séries e filmes
@@ -290,7 +290,7 @@ export function nextLocalTime(hour: number, minute: number, zone: string, now = 
 }
 
 /** Estados das integrações, carregados uma vez por tela. */
-export type NowPlaying = { title: string; artists: string; image: string | null; url: string | null; is_playing: boolean };
+export type NowPlaying = { title: string; artists: string; image: string | null; cover: string | null; url: string | null; is_playing: boolean };
 export type SpotifyNow = {
   me: { connected: boolean; sharing: boolean };
   partner: { connected: boolean; sharing: boolean; now: NowPlaying | null } | null;
