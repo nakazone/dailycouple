@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { DateTimeField } from '../../components/DateTimeField';
+import { Icon } from '../../components/Icon';
 import { Card, Chips, ErrorNotice, Header, Row, Section, SmallButton, Toggle, useLoader, EmptyState } from '../../components/space/kit';
 import { Button, Field, Screen, Segmented } from '../../components/ui';
 import { confirmAction } from '../../lib/confirm';
@@ -26,6 +27,7 @@ export default function Actions() {
   const [due, setDue] = useState(() => new Date());
   const [newId, setNewId] = useState(() => Crypto.randomUUID());
   const [open, setOpen] = useState<string | null>(null);
+  const [filter, setFilter] = useState<'today' | 'next' | 'done'>('today');
   if (!active) return null;
   const partner = active.partner.display_name;
 
@@ -57,7 +59,16 @@ export default function Actions() {
     });
   }
 
-  const items = (list.data ?? []).filter((a) => a.kind === kind && a.state !== 'cancelled');
+  const today = localDay();
+  const items = (list.data ?? [])
+    .filter((a) => a.kind === kind && a.state !== 'cancelled')
+    .filter((a) =>
+      filter === 'done' ? a.state === 'done'
+        : a.state === 'done' ? false
+        : kind === 'ritual' ? (filter === 'today') === a.occurrences.some((o) => o.starts_on === today) || (filter === 'today' && a.paused)
+        : filter === 'next' ? !!a.due_date && a.due_date > today
+        : !a.due_date || a.due_date <= today,
+    );
   const weekdayNames = t('space.actions.weekdays').split(',');
 
   return (
@@ -77,7 +88,15 @@ export default function Actions() {
       />
       {params.challengeTitle ? <Text style={type.caption}>{t('space.actions.forChallenge', { title: params.challengeTitle })}</Text> : null}
 
-      {!form ? <Button label={kind === 'task' ? t('space.actions.newTask') : t('space.actions.newRitual')} onPress={startForm} /> : null}
+      {!form ? (
+        <Segmented
+          hideLabel
+          label={t('space.actions.filterLabel')}
+          value={filter}
+          onChange={setFilter}
+          options={(['today', 'next', 'done'] as const).map((f) => ({ value: f, label: t(`space.actions.filters.${f}`) }))}
+        />
+      ) : null}
       {form ? (
         <Card tone="blush">
           <Field label={t('space.actions.titleLabel')} value={form.title} onChangeText={(v) => set('title', v)} maxLength={100} />
@@ -152,10 +171,19 @@ export default function Actions() {
         <ErrorNotice msg={list.msg} />
       )}
 
-      {items.length === 0 ? <EmptyState icon="checks" tint="mint" text={t(kind === 'task' ? 'space.actions.emptyTasks' : 'space.actions.emptyRituals')} /> : null}
-      {items.map((a) => (
+      {!form && items.length === 0 ? (
+        <EmptyState icon="checks" tint="mint" text={filter === 'today' ? t(kind === 'task' ? 'space.actions.emptyTasks' : 'space.actions.emptyRituals') : t(`space.actions.emptyFilter.${filter}`)} />
+      ) : null}
+      {!form ? items.map((a) => (
         <ActionCard key={a.id} a={a} open={open === a.id} onToggle={() => setOpen(open === a.id ? null : a.id)} run={list.run} partner={partner} weekdayNames={weekdayNames} />
-      ))}
+      )) : null}
+      {!form ? (
+        <Button
+          label={kind === 'task' ? t('space.actions.newTask') : t('space.actions.newRitual')}
+          icon={<Icon name="plus" size={22} color={colors.onPrimary} />}
+          onPress={startForm}
+        />
+      ) : null}
     </Screen>
   );
 }
@@ -167,35 +195,65 @@ function ActionCard({
   run: (fn: () => Promise<unknown>, ok?: () => void) => Promise<void>;
 }) {
   const { t, i18n } = useTranslation();
+  const today = localDay();
   const [item, setItem] = useState('');
   const [note, setNote] = useState('');
   const [noteKind, setNoteKind] = useState<'note' | 'blocker' | 'help'>('note');
   const me = a.participants.find((p) => p.me);
   const other = a.participants.find((p) => !p.me);
   const invited = me?.response === 'invited';
-  const today = localDay();
   const occs = a.kind === 'task' ? a.occurrences.slice(-1) : a.occurrences.filter((o) => o.starts_on <= today).slice(-7);
 
   const who = !other ? (me ? t('space.actions.whoOpts.me') : t('space.actions.whoOpts.partner', { name: partner }))
     : me ? t('space.actions.whoOpts.both') : t('space.actions.whoOpts.partner', { name: partner });
 
+  const primary = a.kind === 'task' ? a.occurrences.at(-1) : a.occurrences.find((o) => o.starts_on === today);
+  const canCheck = !!me && !invited && a.state === 'active' && !a.paused && !!primary && primary.state !== 'skipped' && primary.state !== 'cancelled';
+  const checked = a.state === 'done' || !!primary?.my_done;
+  const sub = [
+    a.visibility === 'private' ? t('space.common.private') : who,
+    other && other.response !== 'accepted' ? t(`space.actions.partnerResponse.${other.response}`, { name: partner }) : null,
+    a.rule === 'joint' ? t('space.actions.rules.joint') : null,
+    a.kind === 'ritual' ? (a.freq === 'weekly' ? (a.weekdays ?? []).map((d) => weekdayNames[d]).join(' ') : t('space.actions.freqs.daily')) : null,
+    a.due_date ? t('space.actions.dueOn', { date: fmtDay(a.due_date, i18n.language) }) : null,
+    a.paused ? t('space.actions.paused') : null,
+    a.rule === 'joint' && primary?.partner_done ? t('space.actions.partnerDid', { name: partner }) : null,
+    a.rule === 'joint' && primary?.my_done && !primary.partner_done ? t('space.actions.waitingPartner', { name: partner }) : null,
+  ].filter(Boolean).join(' · ');
+
   return (
-    <Card tone={a.state === 'done' ? 'beige' : 'white'}>
-      <Pressable accessibilityRole="button" onPress={onToggle} style={{ gap: space.xs }}>
-        <Text style={type.label}>{a.title}</Text>
-        <Text style={type.caption}>
-          {[
-            a.visibility === 'private' ? t('space.common.private') : who,
-            a.rule === 'joint' ? t('space.actions.rules.joint') : null,
-            a.kind === 'ritual' ? (a.freq === 'weekly' ? (a.weekdays ?? []).map((d) => weekdayNames[d]).join(' ') : t('space.actions.freqs.daily')) : null,
-            a.due_date ? t('space.actions.dueOn', { date: fmtDay(a.due_date, i18n.language) }) : null,
-            a.paused ? t('space.actions.paused') : t(`space.actions.states.${a.state}`),
-          ].filter(Boolean).join(' · ')}
-        </Text>
-        {other && other.response !== 'accepted' ? (
-          <Text style={type.caption}>{t(`space.actions.partnerResponse.${other.response}`, { name: partner })}</Text>
+    <View style={{ borderRadius: radius.md, padding: space.md, gap: space.sm, backgroundColor: checked ? colors.blush : colors.surface, borderWidth: checked ? 0 : 1, borderColor: colors.divider }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        {canCheck ? (
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: primary!.my_done }}
+            accessibilityLabel={a.title}
+            hitSlop={8}
+            onPress={() => run(() => spaceApi.setCompletion(primary!.id, primary!.revision, !primary!.my_done))}
+          >
+            <Icon name={primary!.my_done ? 'boxChecked' : 'box'} size={32} color={primary!.my_done ? colors.primary : colors.text} strokeWidth={1.6} />
+          </Pressable>
+        ) : (
+          <Icon name={checked ? 'boxChecked' : a.kind === 'ritual' ? 'sunrise' : 'checks'} size={30} color={checked ? colors.primary : colors.textMuted} strokeWidth={1.6} />
+        )}
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={onToggle} style={{ flex: 1, gap: 2 }}>
+          <Text style={type.label}>{a.title}</Text>
+          <Text style={type.caption}>{sub}</Text>
+        </Pressable>
+        {me && !invited && a.visibility === 'shared' && a.state === 'active' && other ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setNoteKind('help');
+              if (!open) onToggle();
+            }}
+            style={{ borderWidth: 1, borderColor: colors.pink, borderRadius: radius.pill, paddingHorizontal: space.sm + 4, minHeight: 36, justifyContent: 'center' }}
+          >
+            <Text style={[type.caption, { color: colors.primary, fontSize: 13 }]}>{t('space.actions.askHelp')}</Text>
+          </Pressable>
         ) : null}
-      </Pressable>
+      </View>
 
       {invited ? (
         <Row>
@@ -204,7 +262,7 @@ function ActionCard({
         </Row>
       ) : null}
 
-      {me && !invited && a.state === 'active' && !a.paused ? (
+      {open && a.kind === 'ritual' && me && !invited && a.state === 'active' && !a.paused ? (
         <View style={{ gap: space.xs }}>
           {occs.map((o) => (
             <View key={o.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
@@ -281,9 +339,7 @@ function ActionCard({
             </Row>
           ) : null}
         </View>
-      ) : (
-        <SmallButton label={t('space.actions.details')} tone="muted" onPress={onToggle} />
-      )}
-    </Card>
+      ) : null}
+    </View>
   );
 }

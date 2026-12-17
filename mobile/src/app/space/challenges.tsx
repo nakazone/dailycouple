@@ -199,8 +199,8 @@ export default function Challenges() {
 function Bar({ value, max }: { value: number; max: number }) {
   const pct = Math.max(0, Math.min(1, max ? value / max : 0));
   return (
-    <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max, now: value }} style={{ height: 8, borderRadius: radius.pill, backgroundColor: colors.beige }}>
-      <View style={{ width: `${pct * 100}%`, height: 8, borderRadius: radius.pill, backgroundColor: colors.primary }} />
+    <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max, now: value }} style={{ height: 10, borderRadius: radius.pill, backgroundColor: colors.blushStrong }}>
+      <View style={{ width: `${pct * 100}%`, height: 10, borderRadius: radius.pill, backgroundColor: colors.primary }} />
     </View>
   );
 }

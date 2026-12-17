@@ -9,7 +9,9 @@ import { Card, Chips, ErrorNotice, Header, Row, SmallButton, Toggle, useLoader, 
 import { Button, Field, Screen, styles as ui } from '../../components/ui';
 import { epLabel, spaceApi, useIntegrationStates, type CatalogItem, type WatchEntry } from '../../lib/space';
 import { useActiveSpace } from '../../state/session';
-import { space, type } from '../../theme';
+import { colors, radius, space, type } from '../../theme';
+import { Avatar } from '../../components/Avatar';
+import { Icon } from '../../components/Icon';
 
 export default function Watch() {
   const { t } = useTranslation();
@@ -109,13 +111,42 @@ function Entry({ e, run, partner, trakt }: { e: WatchEntry; partner: string; tra
   const ep = Number(episode);
   const valid = e.media_type === 'movie' || (s >= 0 && ep >= 1);
   const pending = e.sessions.filter((x) => x.state === 'proposed');
+  const active = useActiveSpace();
+  const [editing, setEditing] = useState(false);
+  const mineText = e.media_type === 'movie'
+    ? e.my_movie_seen ? t('space.watch.seenMovie') : t('space.watch.notStarted')
+    : e.my_last ? epLabel(e.my_last) : t('space.watch.notStarted');
+  const partnerText = !e.partner_shares
+    ? t('space.watch.partnerPrivateShort')
+    : e.media_type === 'movie'
+      ? e.partner_movie_seen ? t('space.watch.seenMovie') : t('space.watch.notStarted')
+      : e.partner_ahead ? t('space.watch.aheadShort') : e.partner_last ? epLabel(e.partner_last) : t('space.watch.notStarted');
 
   return (
-    <Card>
-      <Text style={type.label}>{e.title}</Text>
-      <Text style={type.caption}>
-        {t(`space.watch.media.${e.media_type}`)} · {t(`space.watch.states.${e.state}`)}
-      </Text>
+    <View style={{ borderRadius: radius.md, borderWidth: 1, borderColor: colors.divider, backgroundColor: colors.surface, padding: space.md, gap: space.sm + 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <View style={{ width: 48, height: 48, borderRadius: radius.sm, backgroundColor: colors.tint.sky.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="film" size={24} color={colors.tint.sky.fg} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={type.heading}>{e.title}</Text>
+          <Text style={type.caption}>{t(`space.watch.media.${e.media_type}`)} · {t(`space.watch.states.${e.state}`)}</Text>
+        </View>
+      </View>
+      {active ? (
+        <>
+          <PersonRow name={active.me.display_name} path={active.me.avatar_path} text={mineText} />
+          <PersonRow name={active.partner.display_name} path={active.partner.avatar_path} text={partnerText} />
+        </>
+      ) : null}
+      {e.next_common ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm + 4, backgroundColor: colors.blush, borderRadius: radius.md, padding: space.md }}>
+          <Icon name="calendarHeart" size={22} color={colors.primary} />
+          <Text style={[type.label, { flex: 1 }]}>{t('space.watch.nextCommon', { ep: epLabel(e.next_common) })}</Text>
+        </View>
+      ) : null}
+      {!editing ? <Button label={t('space.watch.markMine')} variant="secondary" onPress={() => setEditing(true)} /> : null}
+      {editing ? (<>
       <Chips
         value={e.state}
         onChange={(st) => run(() => spaceApi.saveWatch(e.id, e.version, e.media_type, e.title, e.url, st))}
@@ -146,6 +177,7 @@ function Entry({ e, run, partner, trakt }: { e: WatchEntry; partner: string; tra
         </Row>
       )}
 
+      </>) : null}
       {pending.map((x) => (
         <Card key={x.id} tone="beige">
           <Text style={type.body}>
@@ -161,7 +193,7 @@ function Entry({ e, run, partner, trakt }: { e: WatchEntry; partner: string; tra
           )}
         </Card>
       ))}
-
+      {editing ? (<>
       {e.partner_shares ? (
         <Text style={type.caption}>
           {e.media_type === 'movie'
@@ -172,10 +204,7 @@ function Entry({ e, run, partner, trakt }: { e: WatchEntry; partner: string; tra
                 ? t('space.watch.partnerAt', { name: partner, ep: epLabel(e.partner_last) })
                 : t('space.watch.partnerNotStarted', { name: partner })}
         </Text>
-      ) : (
-        <Text style={type.caption}>{t('space.watch.partnerPrivate', { name: partner })}</Text>
-      )}
-      {e.next_common ? <Text style={type.label}>{t('space.watch.nextCommon', { ep: epLabel(e.next_common) })}</Text> : null}
+      ) : null}
 
       <Toggle label={t('space.watch.share', { name: partner })} value={e.my_share} onChange={(v) => run(() => spaceApi.setWatchSharing(e.id, v, e.my_hide_spoilers))} />
       {e.media_type === 'series' ? (
@@ -196,6 +225,19 @@ function Entry({ e, run, partner, trakt }: { e: WatchEntry; partner: string; tra
         />
       ) : null}
       {e.url ? <SmallButton label={t('space.common.openLink')} tone="muted" onPress={() => Linking.openURL(e.url!)} /> : null}
-    </Card>
+      <Button label={t('space.watch.doneEditing')} variant="text" onPress={() => setEditing(false)} />
+      </>) : null}
+    </View>
+  );
+}
+
+function PersonRow({ name, path, text }: { name: string; path?: string | null; text: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+      <Avatar name={name} path={path} size={44} />
+      <Text style={[type.body, { flex: 1 }]}>
+        <Text style={type.label}>{name}</Text> · {text}
+      </Text>
+    </View>
   );
 }

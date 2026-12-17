@@ -4,15 +4,18 @@ import * as Crypto from 'expo-crypto';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Text } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
+import { Icon, type IconName } from '../../components/Icon';
 import { Card, Chips, ErrorNotice, Header, Row, Section, SmallButton, useLoader, EmptyState } from '../../components/space/kit';
 import { Button, Field, Screen, Segmented } from '../../components/ui';
 import { confirmAction } from '../../lib/confirm';
 import { spaceApi, type Visibility, type Wish, type WishInput, type WishKind } from '../../lib/space';
 import { useActiveSpace } from '../../state/session';
-import { space, type } from '../../theme';
+import { colors, radius, space, type } from '../../theme';
 
 const KINDS: WishKind[] = ['experience', 'place', 'trip', 'gift', 'goal', 'personal'];
+const KIND_ICON: Record<WishKind, IconName> = { experience: 'sparkles', place: 'pin', trip: 'plane', gift: 'gift', goal: 'trophy', personal: 'heart' };
+const KIND_TINT: Record<WishKind, keyof typeof colors.tint> = { experience: 'lilac', place: 'mint', trip: 'sky', gift: 'rose', goal: 'sand', personal: 'peach' };
 
 function emptyForm(): WishInput {
   return { visibility: 'shared', kind: 'experience', title: '', note: '', url: '', for_whom: 'us', duration_minutes: null, format: 'any', cost_level: null };
@@ -21,7 +24,8 @@ function emptyForm(): WishInput {
 export default function Wishes() {
   const { t } = useTranslation();
   const active = useActiveSpace();
-  const [view, setView] = useState<'all' | 'quick'>('all');
+  const [view, setView] = useState<'all' | 'mine' | 'quick'>('all');
+  const [openId, setOpenId] = useState<string | null>(null);
   const [minutes, setMinutes] = useState<number>(60);
   const [fmt, setFmt] = useState<'remote' | 'in_person'>('remote');
   const list = useLoader(() => spaceApi.listWishes(false));
@@ -54,20 +58,22 @@ export default function Wishes() {
     );
   }
 
-  const items = view === 'quick' ? ideas ?? [] : list.data ?? [];
+  const items = view === 'quick' ? ideas ?? [] : (list.data ?? []).filter((w) => (view === 'mine' ? w.visibility === 'private' : w.visibility === 'shared'));
 
   return (
     <Screen>
       <Header title={t('space.wishes.title')} subtitle={t('space.wishes.subtitle')} />
       <Segmented
-        label=""
+        label={t('space.wishes.title')}
         value={view}
         onChange={(v) => {
           setView(v);
           if (v === 'quick') void findIdeas();
         }}
+        hideLabel
         options={[
-          { value: 'all', label: t('space.wishes.all') },
+          { value: 'all', label: t('space.wishes.sharedTab') },
+          { value: 'mine', label: t('space.wishes.mineTab') },
           { value: 'quick', label: t('space.wishes.quick') },
         ]}
       />
@@ -99,7 +105,7 @@ export default function Wishes() {
         </Card>
       ) : null}
 
-      {view === 'all' && !form ? <Button label={t('space.wishes.new')} onPress={() => setForm(emptyForm())} /> : null}
+      
 
       {form ? (
         <Card tone="blush">
@@ -157,18 +163,32 @@ export default function Wishes() {
 
       <Section title={view === 'quick' ? t('space.wishes.ideasFound', { count: items.length }) : ''}>
         {items.map((w) => (
-          <Card key={w.id} tone={w.state === 'done' ? 'beige' : 'white'}>
-            <Text style={type.label}>{w.title}</Text>
-            <Text style={type.caption}>
-              {[
-                t(`space.wishes.kinds.${w.kind}`),
-                w.visibility === 'private' ? t('space.common.private') : w.mine ? t('space.common.byYou') : t('space.common.byName', { name: active.partner.display_name }),
-                t(`space.wishes.states.${w.state}`),
-                w.duration_minutes ? t('plans.minutes', { count: w.duration_minutes }) : null,
-              ].filter(Boolean).join(' · ')}
-            </Text>
+          <View key={w.id} style={{ borderRadius: radius.md, borderWidth: 1, borderColor: colors.divider, backgroundColor: w.state === 'done' ? colors.cream : colors.surface, padding: space.sm + 4, gap: space.sm }}>
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: openId === w.id }} onPress={() => setOpenId(openId === w.id ? null : w.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+              <View style={{ width: 76, height: 76, borderRadius: radius.sm, backgroundColor: colors.tint[KIND_TINT[w.kind]].bg, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={KIND_ICON[w.kind]} size={32} color={colors.tint[KIND_TINT[w.kind]].fg} />
+              </View>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={type.label} numberOfLines={2}>{w.title}</Text>
+                <Text style={type.caption}>
+                  {[
+                    t(`space.wishes.kinds.${w.kind}`),
+                    w.visibility === 'private' ? null : w.mine ? null : t('space.common.byName', { name: active.partner.display_name }),
+                    w.state !== 'idea' ? t(`space.wishes.states.${w.state}`) : null,
+                    w.duration_minutes ? t('plans.minutes', { count: w.duration_minutes }) : null,
+                  ].filter(Boolean).join(' · ')}
+                </Text>
+                {w.partner_interest ? (
+                  <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.blush, borderRadius: radius.pill, paddingHorizontal: space.sm + 2, paddingVertical: 4 }}>
+                    <Icon name="heart" size={14} color={colors.primary} />
+                    <Text style={[type.caption, { fontSize: 13, lineHeight: 16, color: colors.primary }]}>{t('space.wishes.partnerAlso', { name: active.partner.display_name })}</Text>
+                  </View>
+                ) : null}
+              </View>
+              <Icon name="chevron" size={20} color={colors.text} />
+            </Pressable>
+            {openId !== w.id ? null : (<>
             {w.note ? <Text style={type.body}>{w.note}</Text> : null}
-            {w.partner_interest ? <Text style={type.caption}>{t('space.wishes.partnerInterested', { name: active.partner.display_name })}</Text> : null}
             {w.plans.length ? <Text style={type.caption}>{t('space.wishes.plannedCount', { count: w.plans.length })}</Text> : null}
             <Row>
               {w.url ? <SmallButton label={t('space.common.openLink')} tone="muted" onPress={() => Linking.openURL(w.url!)} /> : null}
@@ -214,9 +234,13 @@ export default function Wishes() {
                 </>
               ) : null}
             </Row>
-          </Card>
+            </>)}
+          </View>
         ))}
       </Section>
+      {view !== 'quick' && !form ? (
+        <Button label={t('space.wishes.new')} icon={<Icon name="plus" size={22} color={colors.onPrimary} />} onPress={() => setForm({ ...emptyForm(), visibility: view === 'mine' ? 'private' : 'shared' })} />
+      ) : null}
       <Text style={[type.caption, { marginTop: space.sm }]}>{t('space.wishes.footer')}</Text>
     </Screen>
   );

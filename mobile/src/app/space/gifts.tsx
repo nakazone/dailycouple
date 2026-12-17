@@ -3,13 +3,14 @@
 import * as Crypto from 'expo-crypto';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
+import { Icon } from '../../components/Icon';
 import { Card, ErrorNotice, Header, Row, Section, SmallButton, useLoader, EmptyState } from '../../components/space/kit';
 import { Button, Field, Notice, Screen } from '../../components/ui';
 import { confirmAction } from '../../lib/confirm';
 import { spaceApi, type Gift } from '../../lib/space';
 import { useActiveSpace } from '../../state/session';
-import { type } from '../../theme';
+import { colors, radius, space, type } from '../../theme';
 
 export default function Gifts() {
   const { t } = useTranslation();
@@ -28,8 +29,14 @@ export default function Gifts() {
 
   return (
     <Screen>
-      <Header title={t('space.gifts.title')} />
-      <Notice tone="blush">{t('space.gifts.privacy', { name: active.partner.display_name })}</Notice>
+      <Header title={t('space.gifts.titleFor', { name: active.partner.display_name })} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.blush, borderRadius: radius.md, padding: space.md }}>
+        <Icon name="lock" size={24} color={colors.primary} />
+        <View style={{ flex: 1 }}>
+          <Text style={type.label}>{t('space.gifts.onlyYou')}</Text>
+          <Text style={type.caption}>{t('space.gifts.privacy', { name: active.partner.display_name })}</Text>
+        </View>
+      </View>
 
       <Card tone="beige">
         <Field label={t('space.gifts.idea')} value={title} onChangeText={setTitle} maxLength={100} />
@@ -72,12 +79,20 @@ export default function Gifts() {
       <Section title={t('space.gifts.preparing')}>
         {gifts.length === 0 ? <EmptyState icon="gift" text={t('space.gifts.empty')} /> : null}
         {gifts.map((g) => (
-          <Card key={g.id}>
-            <Text style={type.label}>{g.title}</Text>
-            <Text style={type.caption}>
-              {t(`space.gifts.states.${g.state}`)}
-              {g.source_wish_title ? ` · ${t('space.gifts.fromWish', { title: g.source_wish_title })}` : ''}
-            </Text>
+          <View key={g.id} style={{ borderRadius: radius.md, borderWidth: 1, borderColor: colors.divider, backgroundColor: colors.surface, padding: space.md, gap: space.sm }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+              <View style={{ width: 56, height: 56, borderRadius: radius.sm, backgroundColor: colors.tint.rose.bg, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="gift" size={28} color={colors.primary} />
+              </View>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={type.label}>{g.title}</Text>
+                <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: g.state === 'ready' ? colors.tint.mint.bg : colors.cream, borderRadius: radius.pill, paddingHorizontal: space.sm + 2, paddingVertical: 4 }}>
+                  <Icon name="check" size={14} color={g.state === 'ready' ? colors.tint.mint.fg : colors.text} />
+                  <Text style={[type.caption, { fontSize: 13, lineHeight: 16, color: g.state === 'ready' ? colors.tint.mint.fg : colors.text }]}>{t(`space.gifts.states.${g.state}`)}</Text>
+                </View>
+                {g.source_wish_title ? <Text style={type.caption}>{t('space.gifts.fromWish', { title: g.source_wish_title })}</Text> : null}
+              </View>
+            </View>
             {g.note ? <Text style={type.body}>{g.note}</Text> : null}
             <Row>
               {g.state === 'preparing' ? (
@@ -102,7 +117,7 @@ export default function Gifts() {
                 }
               />
             </Row>
-          </Card>
+          </View>
         ))}
       </Section>
 

@@ -3,14 +3,14 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { AppHeader } from '../../components/AppHeader';
 import { Card, Chips, ErrorNotice, LinkRow, Row, SmallButton, Tile, useLoader } from '../../components/space/kit';
 import { Field, Screen, Segmented } from '../../components/ui';
 import type { IconName } from '../../components/Icon';
 import { spaceApi, type Phase } from '../../lib/space';
 import { useActiveSpace } from '../../state/session';
-import { colors, space, type } from '../../theme';
+import { colors, radius, space, type } from '../../theme';
 
 type Link = { k: string; icon: IconName; tint: keyof typeof colors.tint };
 const GROUPS: { g: string; items: Link[] }[] = [
@@ -64,6 +64,24 @@ export default function SpaceHub() {
         ) : null}
         {editing ? (
           <View style={{ gap: space.md, marginTop: space.xs }}>
+            <Text style={type.label}>{t('space.hub.supportTitle')}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+              {(['company', 'rest', 'talk'] as const).map((k) => {
+                const label = t(`space.hub.support.${k}`);
+                const on = body === label;
+                return (
+                  <Pressable
+                    key={k}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                    onPress={() => setBody(label)}
+                    style={{ borderRadius: radius.sm, paddingHorizontal: space.md, minHeight: 48, justifyContent: 'center', backgroundColor: on ? colors.blushStrong : colors.surface, borderWidth: 1, borderColor: on ? colors.pink : colors.divider }}
+                  >
+                    <Text style={[type.label, { fontSize: 14, color: on ? colors.primary : colors.text }]}>{on ? '✓ ' : ''}{label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
             <Field label={t('space.hub.contextLabel')} placeholder={t('space.hub.contextPlaceholder')} value={body} onChangeText={setBody} maxLength={140} autoFocus />
             <Chips
               label={t('space.hub.contextFor')}
