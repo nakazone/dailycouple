@@ -6,7 +6,7 @@ import { Hono } from 'hono';
 import type { Db } from './db.js';
 import { asUser } from './db.js';
 
-export const PROVIDERS = ['spotify', 'trakt', 'tmdb', 'google_calendar', 'google_photos', 'instagram', 'gymrats', 'strava', 'health', 'maps', 'meet'] as const;
+export const PROVIDERS = ['spotify', 'trakt', 'tmdb', 'google_calendar', 'instagram', 'gymrats', 'strava', 'health'] as const;
 type Provider = (typeof PROVIDERS)[number];
 type OAuthProvider = 'trakt' | 'google_calendar' | 'spotify';
 export type IntegrationState = 'not_configured' | 'unsupported' | 'ready' | 'available' | 'connected';
@@ -23,8 +23,9 @@ export type IntegrationsConfig = {
   fetch?: typeof fetch;
 };
 
+// Google Fotos e Meet saíram da lista (decisão do Naka, 18/12/2026); o mapa é embutido (OpenFreeMap).
 // Sem API pública utilizável, ou só com app nativo: o estado diz isso, sem botão falso.
-const UNSUPPORTED: Provider[] = ['instagram', 'gymrats', 'health', 'google_photos', 'strava', 'maps', 'meet'];
+const UNSUPPORTED: Provider[] = ['instagram', 'gymrats', 'health', 'strava'];
 
 export function integrationsFromEnv(env = process.env): Omit<IntegrationsConfig, 'secret' | 'apiBase' | 'appBase'> {
   const pair = (a: string, b: string) => (env[a] && env[b] ? { clientId: env[a]!, clientSecret: env[b]! } : null);
