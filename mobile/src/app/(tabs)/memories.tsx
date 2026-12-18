@@ -12,7 +12,7 @@ import { Icon } from '../../components/Icon';
 import { LettersPane } from '../../components/LettersPane';
 import { api, type MomentRow } from '../../lib/api';
 import { RecapCard } from '../../components/RecapCard';
-import { EmptyState } from '../../components/space/kit';
+import { EmptyState, LinkRow } from '../../components/space/kit';
 import { useActiveSpace, useSession } from '../../state/session';
 import { colors, space, type } from '../../theme';
 
@@ -85,6 +85,7 @@ export default function Memories() {
           <View style={{ gap: space.md, marginBottom: space.sm }}>
             {head}
             <Button label={t('memories.new')} icon={<Icon name="camera" size={22} color={colors.onPrimary} />} onPress={() => router.push('/moment/new')} />
+            <LinkRow icon="image" title={t('paper.link')} hint={t('paper.linkHint')} onPress={() => router.push('/memories-print')} />
             <RecapCard
               zone={active.me.time_zone}
               since={bond?.status === 'active' ? bond.activated_at : null}

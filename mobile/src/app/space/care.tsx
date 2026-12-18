@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 import { Card, Chips, ErrorNotice, Header, Section, SmallButton, useLoader } from '../../components/space/kit';
 import { Field, Screen, Segmented } from '../../components/ui';
+import { CycleCard } from '../../components/CycleCard';
 import { spaceApi, type CareCategory, type Visibility } from '../../lib/space';
 import { useActiveSpace } from '../../state/session';
 import { type } from '../../theme';
@@ -15,6 +16,7 @@ export default function CareScreen() {
   const { t } = useTranslation();
   const active = useActiveSpace();
   const list = useLoader(() => spaceApi.listCare());
+  const cycle = useLoader(() => spaceApi.myCycle());
   const [cat, setCat] = useState<CareCategory>('food');
   const [vis, setVis] = useState<Visibility>('shared');
   const [body, setBody] = useState('');
@@ -26,6 +28,8 @@ export default function CareScreen() {
   return (
     <Screen>
       <Header title={t('space.care.title')} subtitle={t('space.care.subtitle')} />
+      <CycleCard data={cycle.data ?? null} run={cycle.run} partnerName={active.partner.display_name} />
+      <ErrorNotice msg={cycle.msg} />
       <Card tone="blush">
         <Chips label={t('space.care.category')} value={cat} onChange={setCat} options={CATS.map((c) => ({ value: c, label: t(`space.care.cats.${c}`) }))} />
         <Field label={t('space.care.body')} placeholder={t(`space.care.placeholders.${cat}`)} value={body} onChangeText={setBody} maxLength={300} />

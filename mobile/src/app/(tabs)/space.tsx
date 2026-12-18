@@ -18,6 +18,8 @@ const GROUPS: { g: string; items: Link[] }[] = [
     { k: 'wishes', icon: 'sparkles', tint: 'lilac' },
     { k: 'gifts', icon: 'gift', tint: 'rose' },
     { k: 'letters', icon: 'mail', tint: 'peach' },
+    { k: 'partners', icon: 'luggage', tint: 'sky' },
+    { k: 'purchases', icon: 'checks', tint: 'sand' },
   ] },
   { g: 'routine', items: [
     { k: 'actions', icon: 'checks', tint: 'mint' },

@@ -53,6 +53,13 @@ const RPC: Record<string, { params: string[]; returnsRows?: boolean }> = {
   send_nudge: { params: ['p_id'] },
   nudge_summary: { params: [] },
   set_avatar: { params: ['p_media_id'] },
+  save_cycle_entry: { params: ['p_id', 'p_starts_on', 'p_ends_on'] },
+  delete_cycle_entry: { params: ['p_id'] },
+  set_care_sharing: { params: ['p_share_cycle', 'p_until'] },
+  my_cycle: { params: [] },
+  save_purchase: { params: ['p_id', 'p_visibility', 'p_title', 'p_merchant', 'p_url', 'p_status'] },
+  delete_purchase: { params: ['p_id'] },
+  list_purchases: { params: [] },
   // Nosso espaço (especificação V2): desejos, surpresas, tarefas, rituais, desafios, recompensas,
   // música, séries, localização própria, contexto, cuidados, cartas, preparo da visita e fase.
   accept_reward: { params: ['p_id', 'p_revision'] },

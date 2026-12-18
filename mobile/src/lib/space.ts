@@ -96,6 +96,17 @@ export type CoupleContext = {
   phase: Phase | null;
 };
 export type CareCategory = 'food' | 'comfort' | 'gifts' | 'avoid' | 'other';
+export type CycleEntry = { id: string; starts_on: string; ends_on: string | null };
+export type MyCycle = {
+  entries: CycleEntry[];
+  sharing: { share_cycle: boolean; share_until: string | null } | null;
+  partner: { starts_on: string; ends_on: string | null; share_until: string | null } | null;
+};
+export type PurchaseStatus = 'planned' | 'ordered' | 'delivered' | 'cancelled';
+export type Purchase = {
+  id: string; mine: boolean; visibility: Visibility; title: string; merchant: string | null; url: string | null;
+  status: PurchaseStatus; created_at: string;
+};
 export type Care = { id: string; mine: boolean; visibility: Visibility; category: CareCategory; body: string };
 export type Letter = {
   id: string; title: string; body: string; occasion: string | null; state: 'draft' | 'scheduled' | 'delivered';
@@ -217,6 +228,16 @@ export const spaceApi = {
   setContextCard: (body: string, hours: number) => rpc<{ status: string }>('set_context_card', { p_body: body, p_hours: hours }),
   setPhase: (phase: Phase) => rpc<{ status: string }>('set_couple_phase', { p_phase: phase }),
   listCare: () => rpc<Care[]>('list_care'),
+  myCycle: () => rpc<MyCycle>('my_cycle'),
+  saveCycleEntry: (id: string, startsOn: string, endsOn: string | null) =>
+    rpc<{ status: string }>('save_cycle_entry', { p_id: id, p_starts_on: startsOn, p_ends_on: endsOn }),
+  deleteCycleEntry: (id: string) => rpc<{ status: string }>('delete_cycle_entry', { p_id: id }),
+  setCareSharing: (shareCycle: boolean, until: string | null) =>
+    rpc<{ status: string }>('set_care_sharing', { p_share_cycle: shareCycle, p_until: until }),
+  listPurchases: () => rpc<Purchase[]>('list_purchases'),
+  savePurchase: (id: string, visibility: Visibility, title: string, merchant: string | null, url: string | null, status: PurchaseStatus) =>
+    rpc<{ status: string }>('save_purchase', { p_id: id, p_visibility: visibility, p_title: title, p_merchant: merchant, p_url: url, p_status: status }),
+  deletePurchase: (id: string) => rpc<{ status: string }>('delete_purchase', { p_id: id }),
   saveCare: (id: string, visibility: Visibility, category: CareCategory, body: string) =>
     rpc<{ status: string }>('save_care', { p_id: id, p_visibility: visibility, p_category: category, p_body: body }),
   deleteCare: (id: string) => rpc<{ status: string }>('delete_care', { p_id: id }),
