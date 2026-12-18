@@ -365,6 +365,8 @@ const spacePt = {
     footer: 'Marcar sozinho avança só você. “Vimos juntos” conta para os dois depois que cada um confirma.',
   },
   location: {
+    mapLabel: 'Mapa com a área aproximada de {{name}}',
+    mapCredit: 'Mapa: OpenFreeMap © OpenMapTiles, dados © colaboradores do OpenStreetMap. A área mostrada é aproximada.',
     title: 'Localização',
     subtitle: 'Você decide quando e por quanto tempo {{name}} vê onde você está. Só o último ponto, sem trilha.',
     denied: 'Sem permissão de localização. Libere nas configurações do navegador ou do celular para compartilhar.',

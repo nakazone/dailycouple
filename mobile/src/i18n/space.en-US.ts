@@ -370,6 +370,8 @@ const spaceEn: Widen<typeof spacePt> = {
     footer: 'Marking alone only moves you. “Watched together” counts for both once each of you confirms.',
   },
   location: {
+    mapLabel: 'Map with the approximate area of {{name}}',
+    mapCredit: 'Map: OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors. The area shown is approximate.',
     title: 'Location',
     subtitle: 'You decide when and for how long {{name}} sees where you are. Only the latest point, no trail.',
     denied: 'No location permission. Allow it in your browser or phone settings to share.',

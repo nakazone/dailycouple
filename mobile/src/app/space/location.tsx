@@ -5,6 +5,7 @@ import * as Location from 'expo-location';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text } from 'react-native';
+import { PartnerMap } from '../../components/PartnerMap';
 import { Card, Chips, ErrorNotice, Header, Row, SmallButton, useLoader } from '../../components/space/kit';
 import { Button, Notice, Screen } from '../../components/ui';
 import { spaceApi, straightLineMeters, type PartnerLocation } from '../../lib/space';
@@ -133,6 +134,7 @@ export default function LocationScreen() {
         <Text style={type.label}>{t('space.location.partnerTitle', { name: partner })}</Text>
         {partnerLoc?.status === 'ok' ? (
           <>
+            <PartnerMap lat={partnerLoc.lat} lon={partnerLoc.lon} accuracy={partnerLoc.accuracy_m} label={t('space.location.mapLabel', { name: partner })} />
             <Text style={type.body}>
               {t('space.location.age', { minutes: Math.max(0, Math.round(partnerLoc.age_seconds / 60)) })} · {t('space.location.accuracy', { meters: Math.round(partnerLoc.accuracy_m) })}
             </Text>
@@ -147,6 +149,7 @@ export default function LocationScreen() {
               tone="muted"
               onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${partnerLoc.lat.toFixed(5)},${partnerLoc.lon.toFixed(5)}`)}
             />
+            <Text style={[type.caption, { fontSize: 12 }]}>{t('space.location.mapCredit')}</Text>
           </>
         ) : (
           <Text style={type.caption}>{t('space.location.partnerNone', { name: partner })}</Text>

@@ -26,6 +26,7 @@
     "i18next": "^27.2.12",
     "lucide-react-native": "^1.94.0",
     "luxon": "^3.7.2",
+    "maplibre-gl": "^5.24.2",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-i18next": "^18.0.3",
