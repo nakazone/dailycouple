@@ -10,6 +10,7 @@ import type { Doodle, DoodleStroke } from '../lib/api';
 import { relativeFrom } from '../lib/time';
 import { colors, font, radius, shadow, space, type } from '../theme';
 import { Icon } from './Icon';
+import { isSticker, Sticker } from './Sticker';
 
 /** Tinta da marca. O papel é sempre claro, então as cores funcionam também no modo escuro. */
 export const INKS = ['#352A30', '#CC4055', '#DF718F', '#ECA1B7', '#C79A6B'] as const;
@@ -141,9 +142,22 @@ export function DoodleCard({ doodle, partnerName }: { doodle: Doodle | null; par
         <Text style={type.overline}>{t('doodle.fromPartner', { name: partnerName })}</Text>
         <Text style={type.caption}>{when}</Text>
       </View>
-      <View style={{ alignSelf: 'center', backgroundColor: PAPER, borderRadius: radius.md, padding: space.xs, transform: [{ rotate: '-1.5deg' }], ...shadow }}>
-        <DoodleView strokes={doodle.strokes} size={220} />
-      </View>
+      {doodle.strokes.length ? (
+        <View style={{ alignSelf: 'center', paddingBottom: isSticker(doodle.sticker) ? space.lg : 0, paddingRight: isSticker(doodle.sticker) ? space.lg : 0 }}>
+          <View style={{ backgroundColor: PAPER, borderRadius: radius.md, padding: space.xs, transform: [{ rotate: '-1.5deg' }], ...shadow }}>
+            <DoodleView strokes={doodle.strokes} size={220} />
+          </View>
+          {isSticker(doodle.sticker) ? (
+            <View style={{ position: 'absolute', right: -8, bottom: -4 }}>
+              <Sticker k={doodle.sticker} size={96} />
+            </View>
+          ) : null}
+        </View>
+      ) : isSticker(doodle.sticker) ? (
+        <View style={{ alignSelf: 'center', paddingVertical: space.md }}>
+          <Sticker k={doodle.sticker} size={160} />
+        </View>
+      ) : null}
       {doodle.caption ? (
         <Text style={{ fontFamily: font.display, fontSize: 20, color: colors.text, textAlign: 'center' }}>{doodle.caption}</Text>
       ) : null}

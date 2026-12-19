@@ -56,7 +56,7 @@ export type MemberStatus = { key: StatusKey; set_at: string; expires_at: string 
 export type CoupleStatus = { mine: MemberStatus; partner: MemberStatus };
 
 export type DoodleStroke = { c: number; w: 1 | 2 | 3; p: number[] };
-export type Doodle = { id: string; mine: boolean; strokes: DoodleStroke[]; caption: string | null; created_at: string };
+export type Doodle = { id: string; mine: boolean; strokes: DoodleStroke[]; caption: string | null; sticker?: string | null; created_at: string };
 export type NudgeSummary = { partner_last: string | null; partner_today: number; mine_last: string | null };
 export type Answer = { body: string; at: string } | null;
 export type DailyQuestion = {
@@ -204,8 +204,8 @@ export const api = {
   sendNudge: (id: string) => rpc<{ status: string }>('send_nudge', { p_id: id }),
   nudgeSummary: () => rpc<NudgeSummary>('nudge_summary'),
   // Traços vão como texto JSON: o driver do Postgres trataria um array como array SQL.
-  sendDoodle: (id: string, strokes: DoodleStroke[], caption: string | null) =>
-    rpc<{ status: string }>('send_doodle', { p_id: id, p_strokes: JSON.stringify(strokes), p_caption: caption }),
+  sendDoodle: (id: string, strokes: DoodleStroke[], caption: string | null, sticker: string | null = null) =>
+    rpc<{ status: string }>('send_doodle', { p_id: id, p_strokes: JSON.stringify(strokes), p_caption: caption, p_sticker: sticker }),
   doodleSummary: () => rpc<{ partner: Doodle | null; mine: Doodle | null }>('doodle_summary'),
   answerQuestion: (day: string, body: string) =>
     rpc<{ status: 'ok' | 'day_closed'; question?: DailyQuestion }>('answer_question', { p_day: day, p_body: body }),

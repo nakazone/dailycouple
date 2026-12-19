@@ -57,3 +57,17 @@ describe('bilhete desenhado', () => {
     expect((await le.rpc('doodle_summary')).partner).toBeNull();
   });
 });
+
+describe('figurinhas no bilhete', () => {
+  it('manda só a figurinha, ou com desenho; recusa figurinha fora da lista', async () => {
+    await a.query(`update public.doodles set created_at = now() - interval '3 days'`);
+    const id = uuid();
+    expect(await le.rpc('send_doodle', id, '[]', null, 'saudade')).toEqual({ status: 'ok' });
+    expect((await naka.rpc('doodle_summary')).partner).toMatchObject({ id, sticker: 'saudade', strokes: [] });
+    await a.query(`update public.doodles set created_at = now() - interval '3 minutes'`);
+    await expect(le.rpc('send_doodle', uuid(), '[]', null, 'beijo_pago')).rejects.toThrow(/dc:invalid_doodle/);
+    await expect(le.rpc('send_doodle', uuid(), '[]', null, null)).rejects.toThrow(/dc:invalid_doodle/);
+    expect(await le.rpc('send_doodle', uuid(), JSON.stringify(heart), 'oi', 'te_amo')).toEqual({ status: 'ok' });
+    expect((await naka.rpc('doodle_summary')).partner.sticker).toBe('te_amo');
+  });
+});

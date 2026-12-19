@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { DoodlePad, INKS, WIDTHS } from '../components/Doodle';
 import { Icon } from '../components/Icon';
+import { STICKERS, Sticker, type StickerKey } from '../components/Sticker';
 import { Button, Field, Notice, Screen } from '../components/ui';
 import { api, type DoodleStroke } from '../lib/api';
 import { errorText } from '../lib/errorText';
@@ -23,6 +24,7 @@ export default function DoodleScreen() {
   const [color, setColor] = useState(1);
   const [w, setW] = useState<1 | 2 | 3>(2);
   const [caption, setCaption] = useState('');
+  const [sticker, setSticker] = useState<StickerKey | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -37,7 +39,7 @@ export default function DoodleScreen() {
     setBusy(true);
     setError(null);
     try {
-      const r = await api.sendDoodle(id.current, strokes, caption.trim() || null);
+      const r = await api.sendDoodle(id.current, strokes, caption.trim() || null, sticker);
       if (r.status === 'ok') {
         setSent(true);
         setTimeout(() => (router.canGoBack() ? router.back() : router.replace('/')), 1200);
@@ -56,6 +58,25 @@ export default function DoodleScreen() {
       <Button label={t('common.back')} variant="text" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       <Text accessibilityRole="header" style={type.title}>{t('doodle.title', { name: partnerName })}</Text>
       <Text style={type.caption}>{t('doodle.hint')}</Text>
+
+      <View style={{ gap: space.sm }}>
+        <Text style={type.label}>{t('doodle.stickerLabel')}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.sm }}>
+          {STICKERS.map((k) => (
+            <Pressable
+              key={k}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: sticker === k }}
+              accessibilityLabel={t(`doodle.stickers.${k}`)}
+              onPress={() => setSticker(sticker === k ? null : k)}
+              style={{ padding: 6, borderRadius: 26, borderWidth: 2, borderColor: sticker === k ? colors.primary : 'transparent' }}
+            >
+              <Sticker k={k} size={64} />
+            </Pressable>
+          ))}
+        </View>
+        <Text style={type.caption}>{t('doodle.stickerHint')}</Text>
+      </View>
 
       <View style={{ alignItems: 'center', gap: space.md }}>
         <DoodlePad strokes={strokes} onChange={setStrokes} color={color} width={w} size={size} label={t('doodle.padLabel')} />
@@ -105,7 +126,7 @@ export default function DoodleScreen() {
       />
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {sent ? <Notice tone="blush">{t('doodle.sent', { name: partnerName })}</Notice> : null}
-      <Button label={t('doodle.send', { name: partnerName })} onPress={send} loading={busy} disabled={!strokes.length || tooLong || sent} />
+      <Button label={t('doodle.send', { name: partnerName })} onPress={send} loading={busy} disabled={(!strokes.length && !sticker) || tooLong || sent} />
       <Text style={[type.caption, { textAlign: 'center' }]}>{t('doodle.privacy')}</Text>
     </Screen>
   );

@@ -52,7 +52,7 @@ const RPC: Record<string, { params: string[]; returnsRows?: boolean }> = {
   link_watch_external: { params: ['p_entry_id', 'p_external_id'] },
   send_nudge: { params: ['p_id'] },
   nudge_summary: { params: [] },
-  send_doodle: { params: ['p_id', 'p_strokes', 'p_caption'] },
+  send_doodle: { params: ['p_id', 'p_strokes', 'p_caption', 'p_sticker'] },
   doodle_summary: { params: [] },
   set_avatar: { params: ['p_media_id'] },
   set_cover: { params: ['p_media_id'] },
