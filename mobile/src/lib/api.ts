@@ -67,7 +67,10 @@ export type DailyQuestion = {
   partner: Answer;
   /** Conversa depois que os dois responderam (onda 1 dos benchmarks). */
   replies?: QuestionReply[];
+  category?: QuestionCategory;
+  can_skip?: boolean;
 };
+export type QuestionCategory = 'distance' | 'reunion' | 'routine' | 'future' | 'fun' | 'deep' | 'memories';
 export type QuestionReply = { id: string; mine: boolean; body: string; at: string };
 
 export type MonthRecap = {
@@ -189,6 +192,8 @@ export const api = {
   setStatus: (key: StatusKey | null) => rpc<{ status: 'ok'; mine: MemberStatus }>('set_status', { p_key: key }),
   coupleStatus: () => rpc<CoupleStatus>('couple_status'),
   todayQuestion: () => rpc<DailyQuestion | null>('today_question'),
+  skipQuestion: (day: string) =>
+    rpc<{ status: 'ok' | 'not_allowed' | 'day_closed' | 'bond_not_active'; question?: DailyQuestion }>('skip_question', { p_day: day }),
   questionOfDay: (day: string) => rpc<DailyQuestion | null>('question_of_day', { p_day: day }),
   replyQuestion: (id: string, day: string, body: string) =>
     rpc<{ status: 'ok' | 'not_revealed' | 'limit' | 'bond_not_active'; question?: DailyQuestion }>('reply_question', { p_id: id, p_day: day, p_body: body }),

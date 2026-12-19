@@ -83,6 +83,12 @@ const spacePt = {
     mineTab: 'Só meus',
     partnerAlso: '{{name}} também quer',
     quick: 'Ideias rápidas',
+    ready: {
+      title: 'Ideias prontas',
+      hint: 'Sugestões do DailyCouple para esse tempo e formato. Guarde nos desejos ou proponha como encontro.',
+      save: 'Guardar nos desejos',
+      saved: 'Guardada',
+    },
     timeWeHave: 'Quanto tempo temos?',
     formatLabel: 'Formato',
     formatAny: 'Tanto faz',

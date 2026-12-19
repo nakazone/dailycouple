@@ -9,6 +9,8 @@ import { Icon, type IconName } from '../../components/Icon';
 import { Card, Chips, ErrorNotice, Header, Row, Section, SmallButton, useLoader, EmptyState } from '../../components/space/kit';
 import { Button, Field, Screen, Segmented } from '../../components/ui';
 import { confirmAction } from '../../lib/confirm';
+import { matchIdeas } from '../../lib/dateIdeas';
+import { currentLocale } from '../../i18n';
 import { spaceApi, type Visibility, type Wish, type WishInput, type WishKind } from '../../lib/space';
 import { useActiveSpace } from '../../state/session';
 import { colors, radius, space, type } from '../../theme';
@@ -238,6 +240,43 @@ export default function Wishes() {
           </View>
         ))}
       </Section>
+      {view === 'quick' ? (
+        <Section title={t('space.wishes.ready.title')}>
+          <Text style={type.caption}>{t('space.wishes.ready.hint')}</Text>
+          {matchIdeas(fmt, minutes).map((idea) => {
+            const title = currentLocale() === 'pt-BR' ? idea.pt : idea.en;
+            const saved = (list.data ?? []).some((w) => w.title === title && w.state !== 'deleted' && w.state !== 'archived');
+            return (
+              <View key={idea.id} style={{ borderRadius: radius.md, backgroundColor: colors.blush, padding: space.sm + 4, gap: space.sm }}>
+                <Text style={type.label}>{title}</Text>
+                <Text style={type.caption}>
+                  {[t('plans.minutes', { count: idea.minutes }), t(`space.wishes.costs.${idea.cost}`)].join(' · ')}
+                </Text>
+                <Row>
+                  <SmallButton
+                    label={saved ? t('space.wishes.ready.saved') : t('space.wishes.ready.save')}
+                    tone={saved ? 'muted' : 'primary'}
+                    disabled={saved || list.busy}
+                    onPress={() =>
+                      list.run(() =>
+                        spaceApi.saveWish(Crypto.randomUUID(), null, {
+                          visibility: 'shared', kind: 'experience', title, for_whom: 'us',
+                          duration_minutes: idea.minutes, format: idea.format, cost_level: idea.cost,
+                        }),
+                      )
+                    }
+                  />
+                  <SmallButton
+                    label={t('space.wishes.proposePlan')}
+                    tone="muted"
+                    onPress={() => router.push({ pathname: '/plan/new', params: { activity: title } })}
+                  />
+                </Row>
+              </View>
+            );
+          })}
+        </Section>
+      ) : null}
       {view !== 'quick' && !form ? (
         <Button label={t('space.wishes.new')} icon={<Icon name="plus" size={22} color={colors.onPrimary} />} onPress={() => setForm({ ...emptyForm(), visibility: view === 'mine' ? 'private' : 'shared' })} />
       ) : null}

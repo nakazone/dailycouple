@@ -342,6 +342,18 @@ const ptBR = {
     dayClosed: 'Essa pergunta já fechou. Veja a de hoje.',
     none: 'A pergunta aparece quando vocês estiverem conectados.',
     history: 'Respostas anteriores',
+    skip: 'Trocar pergunta',
+    skipHint: 'Vale para você e {{name}}, uma vez por dia, antes de alguém responder.',
+    skipNotAllowed: 'Essa pergunta não pode mais ser trocada hoje.',
+    categories: {
+      distance: 'Distância',
+      reunion: 'Reencontro',
+      routine: 'Dia a dia',
+      future: 'Futuro',
+      fun: 'Divertida',
+      deep: 'Profunda',
+      memories: 'Lembranças',
+    },
     talk: {
       title: 'Conversa',
       empty: 'Comente a resposta de {{name}}. Só vocês dois veem.',

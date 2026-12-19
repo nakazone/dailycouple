@@ -343,6 +343,18 @@ const enUS: Strings = {
     dayClosed: "That question has closed. Here is today's.",
     none: 'The question shows up once you are connected.',
     history: 'Earlier answers',
+    skip: 'Swap question',
+    skipHint: 'Applies to you and {{name}}, once a day, before anyone answers.',
+    skipNotAllowed: 'This question can no longer be swapped today.',
+    categories: {
+      distance: 'Distance',
+      reunion: 'Reunion',
+      routine: 'Everyday',
+      future: 'Future',
+      fun: 'Fun',
+      deep: 'Deep',
+      memories: 'Memories',
+    },
     talk: {
       title: 'Conversation',
       empty: "Comment on {{name}}'s answer. Only you two can see it.",

@@ -5,7 +5,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
-import { questionText } from '../components/QuestionCard';
+import { CategoryChip, questionText } from '../components/QuestionCard';
 import { Button, Field, Notice, Screen } from '../components/ui';
 import { currentLocale } from '../i18n';
 import { api, type DailyQuestion, type QuestionReply } from '../lib/api';
@@ -67,6 +67,21 @@ export default function QuestionScreen() {
     }
   }
 
+  async function skip() {
+    if (!q) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await api.skipQuestion(q.day);
+      if (r.question) setQ(r.question);
+      if (r.status !== 'ok') setError(t('question.skipNotAllowed'));
+    } catch (e) {
+      setError(errorText(t, e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (!active) return null;
   const partnerName = active.partner.display_name;
   const tooLong = body.trim().length > MAX;
@@ -78,6 +93,7 @@ export default function QuestionScreen() {
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {q ? (
         <View style={{ gap: space.md }}>
+          {q.category ? <View style={{ alignSelf: 'flex-start' }}><CategoryChip category={q.category} /></View> : null}
           <Text style={[type.title, { color: colors.primary }]}>{questionText(q)}</Text>
           {q.mine ? (
             <>
@@ -106,6 +122,7 @@ export default function QuestionScreen() {
                 hint={t('moment.counter', { count: body.trim().length, max: MAX })}
               />
               <Button label={t('question.send')} onPress={send} loading={busy} disabled={!body.trim() || tooLong} />
+              {q.can_skip ? <Button label={t('question.skip')} variant="text" onPress={skip} disabled={busy} accessibilityHint={t('question.skipHint', { name: partnerName })} /> : null}
             </>
           )}
         </View>

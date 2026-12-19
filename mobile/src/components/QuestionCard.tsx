@@ -11,6 +11,15 @@ export function questionText(q: DailyQuestion) {
   return currentLocale() === 'pt-BR' ? q.text_pt : q.text_en;
 }
 
+export function CategoryChip({ category }: { category: string }) {
+  const { t } = useTranslation();
+  return (
+    <View style={{ backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: space.sm + 2, paddingVertical: 2 }}>
+      <Text style={[type.caption, { fontSize: 12, lineHeight: 18, color: colors.primary }]}>{t(`question.categories.${category}`)}</Text>
+    </View>
+  );
+}
+
 export function QuestionCard({ q, partnerName }: { q: DailyQuestion; partnerName: string }) {
   const { t } = useTranslation();
   const state = !q.mine ? (q.partner_answered ? 'partnerWaiting' : 'answer') : q.partner ? 'both' : 'waiting';
@@ -24,7 +33,8 @@ export function QuestionCard({ q, partnerName }: { q: DailyQuestion; partnerName
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <Icon name="question" size={18} color={colors.primary} />
-        <Text style={[type.overline, { color: colors.primary }]}>{t('question.title')}</Text>
+        <Text style={[type.overline, { color: colors.primary, flex: 1 }]}>{t('question.title')}</Text>
+        {q.category ? <CategoryChip category={q.category} /> : null}
       </View>
       <Text style={[type.heading, { fontSize: 20, lineHeight: 28 }]}>{questionText(q)}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>

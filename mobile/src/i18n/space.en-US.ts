@@ -88,6 +88,12 @@ const spaceEn: Widen<typeof spacePt> = {
     partnerAlso: '{{name}} wants it too',
     all: 'All',
     quick: 'Quick ideas',
+    ready: {
+      title: 'Ready-made ideas',
+      hint: 'DailyCouple suggestions for this time and format. Save them to wishes or propose one as a date.',
+      save: 'Save to wishes',
+      saved: 'Saved',
+    },
     timeWeHave: 'How much time do we have?',
     formatLabel: 'Format',
     formatAny: 'Either',
