@@ -132,5 +132,5 @@ const styles = StyleSheet.create({
   link: { width: 76, flexDirection: 'row', alignItems: 'center', height: AVATAR, marginTop: 0 },
   thread: { flex: 1, height: 2, backgroundColor: colors.pink, borderRadius: 1 },
   knot: { paddingHorizontal: 2 },
-  time: { fontFamily: font.semibold, fontSize: 36, lineHeight: 44, color: colors.text, fontVariant: ['tabular-nums'], marginTop: space.xs },
+  time: { fontFamily: font.display, fontSize: 36, lineHeight: 44, color: colors.text, fontVariant: ['tabular-nums'], marginTop: space.xs },
 });

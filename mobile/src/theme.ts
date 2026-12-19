@@ -97,6 +97,8 @@ export const colors = dark ? darkColors : light;
 export const font = {
   regular: 'Manrope_400Regular',
   semibold: 'Manrope_600SemiBold',
+  /** Prévia: serifa só em títulos e números grandes (Fraunces). */
+  display: 'Fraunces_600SemiBold',
 };
 
 export const type = {
@@ -105,8 +107,8 @@ export const type = {
   caption: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   overline: { fontFamily: font.semibold, fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: colors.textMuted, textTransform: 'uppercase' as const },
   heading: { fontFamily: font.semibold, fontSize: 18, lineHeight: 24, color: colors.text },
-  title: { fontFamily: font.semibold, fontSize: 28, lineHeight: 34, color: colors.text, letterSpacing: -0.3 },
-  clock: { fontFamily: font.semibold, fontSize: 40, lineHeight: 46, color: colors.text },
+  title: { fontFamily: font.display, fontSize: 30, lineHeight: 36, color: colors.text, letterSpacing: -0.2 },
+  clock: { fontFamily: font.display, fontSize: 40, lineHeight: 46, color: colors.text },
 };
 
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };

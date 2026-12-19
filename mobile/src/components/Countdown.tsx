@@ -84,7 +84,7 @@ export function Countdown({ encounter, onEnded }: { encounter: Encounter | null;
           <Text style={[type.overline, { color: colors.primary }]}>{t('today.countdown.reunion')}</Text>
         </View>
         <View style={{ alignItems: 'center' }} importantForAccessibility="no-hide-descendants">
-          <Text style={{ fontFamily: font.semibold, fontSize: 72, lineHeight: 80, color: colors.primary, fontVariant: ['tabular-nums'] }}>{c.d > 0 ? c.d : c.h}</Text>
+          <Text style={{ fontFamily: font.display, fontSize: 72, lineHeight: 80, color: colors.primary, fontVariant: ['tabular-nums'] }}>{c.d > 0 ? c.d : c.h}</Text>
           <Text style={[type.label, { marginTop: -space.xs }]}>
             {c.d > 0 ? t('today.countdown.daysLeft', { count: c.d }) : t('today.countdown.hoursLeft', { count: c.h })}
           </Text>
@@ -114,7 +114,7 @@ export function Countdown({ encounter, onEnded }: { encounter: Encounter | null;
       <View style={{ flexDirection: 'row', gap: space.sm }} importantForAccessibility="no-hide-descendants">
         {units.map(([n, label]) => (
           <View key={label} style={{ flex: 1, alignItems: 'center', backgroundColor: colors.blush, borderRadius: radius.sm, paddingVertical: space.sm }}>
-            <Text style={{ fontFamily: font.semibold, fontSize: 26, lineHeight: 32, color: colors.primary, fontVariant: ['tabular-nums'] }}>
+            <Text style={{ fontFamily: font.display, fontSize: 26, lineHeight: 32, color: colors.primary, fontVariant: ['tabular-nums'] }}>
               {String(n).padStart(2, '0')}
             </Text>
             <Text style={[type.caption, { fontSize: 12, lineHeight: 16 }]}>{label}</Text>
