@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, Text, View } from 'react-native';
-import { countdownParts, type Encounter } from '../lib/plans';
+import { countdownParts, daysUntilVisit, type Encounter } from '../lib/plans';
 import { colors, font, radius, space, type } from '../theme';
 import { Icon } from './Icon';
 
@@ -64,6 +64,8 @@ export function Countdown({ encounter, onEnded }: { encounter: Encounter | null;
   }
 
   const c = countdownParts(encounter.target, now);
+  // Visita por data: o número grande conta dias de calendário, igual à Agenda e ao plano.
+  const bigDays = rev.local_date ? daysUntilVisit(rev.local_date, rev.ref_zone ?? 'UTC', now) : c.d;
   const units: [number, string][] = [
     [c.d, t('today.countdown.units.d')],
     [c.h, t('today.countdown.units.h')],
@@ -84,9 +86,9 @@ export function Countdown({ encounter, onEnded }: { encounter: Encounter | null;
           <Text style={[type.overline, { color: colors.primary }]}>{t('today.countdown.reunion')}</Text>
         </View>
         <View style={{ alignItems: 'center' }} importantForAccessibility="no-hide-descendants">
-          <Text style={{ fontFamily: font.display, fontSize: 72, lineHeight: 80, color: colors.primary, fontVariant: ['tabular-nums'] }}>{c.d > 0 ? c.d : c.h}</Text>
+          <Text style={{ fontFamily: font.display, fontSize: 72, lineHeight: 80, color: colors.primary, fontVariant: ['tabular-nums'] }}>{bigDays > 0 ? bigDays : c.h}</Text>
           <Text style={[type.label, { marginTop: -space.xs }]}>
-            {c.d > 0 ? t('today.countdown.daysLeft', { count: c.d }) : t('today.countdown.hoursLeft', { count: c.h })}
+            {bigDays > 0 ? t('today.countdown.daysLeft', { count: bigDays }) : t('today.countdown.hoursLeft', { count: c.h })}
           </Text>
         </View>
         <Text style={[type.caption, { fontVariant: ['tabular-nums'] }]} importantForAccessibility="no-hide-descendants">
