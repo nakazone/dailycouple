@@ -1,5 +1,6 @@
-// S07 - Hoje (referência 02): logo e data, dois relógios, o que o par compartilhou,
-// "Compartilhar momento" como ação principal, momento recente, plano de hoje e o countdown.
+// S07 - Hoje (referência 02 + onda 1 dos benchmarks): logo e data, capa do casal com os dois
+// ligados pela fita e a hora de cada um, o passo de hoje, a contagem do reencontro,
+// "Compartilhar momento" como ação principal, momento recente e plano de hoje.
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +10,8 @@ import { HeartSymbol } from '../../components/HeartSymbol';
 import { Icon, type IconName } from '../../components/Icon';
 import { AppHeader } from '../../components/AppHeader';
 import { Avatar } from '../../components/Avatar';
-import { DualClock } from '../../components/DualClock';
+import { CoupleHero } from '../../components/CoupleHero';
+import { pickStep, TodayStep } from '../../components/TodayStep';
 import { useBestTime } from '../../components/BestTimeCard';
 import { PlanRow } from '../../components/PlanRow';
 import { spaceApi, type CoupleContext } from '../../lib/space';
@@ -102,12 +104,18 @@ export default function Today() {
       >
         <AppHeader me={me.display_name} date={capitalize(formatDay(new Date(), me.time_zone, currentLocale()))} />
 
-        <DualClock
-          me={{ name: me.display_name, zone: me.time_zone, city: me.city_label }}
-          partner={{ name: partner.display_name, zone: partner.time_zone, city: partner.city_label }}
+        <CoupleHero
+          me={{ name: me.display_name, zone: me.time_zone, city: me.city_label, avatar: me.avatar_path }}
+          partner={{ name: partner.display_name, zone: partner.time_zone, city: partner.city_label, avatar: partner.avatar_path }}
           hourCycle={me.hour_cycle}
         />
         <BestTimeLine me={me} partner={partner} hourCycle={me.hour_cycle} />
+
+        {recent && plans ? (
+          <TodayStep step={pickStep(t, { myId: me.id, partnerName: partner.display_name, question, plans, recent })} />
+        ) : null}
+
+        {plans ? <Countdown encounter={encounter} onEnded={load} /> : null}
 
         {ctx?.partner ? (
           <Pressable
@@ -194,8 +202,6 @@ export default function Today() {
         {todayPlans.map((p) => (
           <PlanRow key={p.id} plan={p} {...who} hourCycle={me.hour_cycle} tone="cream" title={t('today.planToday', { activity: p.confirmed!.activity })} />
         ))}
-        {plans ? <Countdown encounter={encounter} onEnded={load} /> : null}
-
         <View style={{ flexDirection: 'row', gap: space.sm }}>
           <Quick icon="sunrise" label={t('today.quick.note')} onPress={() => router.push('/space/passage')} />
           <Quick icon="calendarPlus" label={t('today.quick.plan')} onPress={() => router.push('/plan/new')} />

@@ -70,6 +70,32 @@ export function Countdown({ encounter, onEnded }: { encounter: Encounter | null;
     [c.m, t('today.countdown.units.m')],
     [c.s, t('today.countdown.units.s')],
   ];
+  // Visita: o número de dias é o destaque do Hoje (onda 1: "Together for" do Couple Joy).
+  if (visit) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${t('today.countdown.visit')}: ${rev.activity}. ${t('today.countdown.a11y', { d: c.d, h: c.h, m: c.m })}`}
+        onPress={open}
+        style={{ backgroundColor: colors.blush, borderRadius: radius.lg, padding: space.lg, gap: space.xs, alignItems: 'center', borderWidth: 1, borderColor: colors.blushStrong }}
+      >
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }} importantForAccessibility="no-hide-descendants">
+          <Icon name="plane" size={16} color={colors.primary} />
+          <Text style={[type.overline, { color: colors.primary }]}>{t('today.countdown.reunion')}</Text>
+        </View>
+        <View style={{ alignItems: 'center' }} importantForAccessibility="no-hide-descendants">
+          <Text style={{ fontFamily: font.semibold, fontSize: 72, lineHeight: 80, color: colors.primary, fontVariant: ['tabular-nums'] }}>{c.d > 0 ? c.d : c.h}</Text>
+          <Text style={[type.label, { marginTop: -space.xs }]}>
+            {c.d > 0 ? t('today.countdown.daysLeft', { count: c.d }) : t('today.countdown.hoursLeft', { count: c.h })}
+          </Text>
+        </View>
+        <Text style={[type.caption, { fontVariant: ['tabular-nums'] }]} importantForAccessibility="no-hide-descendants">
+          {`${c.d > 0 ? `${String(c.h).padStart(2, '0')}h ` : ''}${String(c.m).padStart(2, '0')}min ${String(c.s).padStart(2, '0')}s · ${rev.activity}`}
+        </Text>
+      </Pressable>
+    );
+  }
+
   return (
     <Pressable
       accessibilityRole="button"

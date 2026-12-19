@@ -1,4 +1,6 @@
-// Pergunta do dia: responder, ver as duas respostas (a do par só depois da sua) e o histórico.
+// Pergunta do dia: responder, ver as duas respostas (a do par só depois da sua), conversar sobre
+// elas (onda 1 dos benchmarks: Paired, Agapé e Couple Joy abrem um papo depois da revelação) e o histórico.
+import * as Crypto from 'expo-crypto';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +8,7 @@ import { Text, View } from 'react-native';
 import { questionText } from '../components/QuestionCard';
 import { Button, Field, Notice, Screen } from '../components/ui';
 import { currentLocale } from '../i18n';
-import { api, type DailyQuestion } from '../lib/api';
+import { api, type DailyQuestion, type QuestionReply } from '../lib/api';
 import { errorText } from '../lib/errorText';
 import { useActiveSpace } from '../state/session';
 import { colors, radius, space, type } from '../theme';
@@ -81,7 +83,10 @@ export default function QuestionScreen() {
             <>
               <AnswerBlock who={t('today.you')} text={q.mine.body} />
               {q.partner ? (
-                <AnswerBlock who={partnerName} text={q.partner.body} />
+                <>
+                  <AnswerBlock who={partnerName} text={q.partner.body} />
+                  <Conversation q={q} partnerName={partnerName} onChange={setQ} />
+                </>
               ) : (
                 <Notice tone="blush">{t('question.waiting', { name: partnerName })}</Notice>
               )}
@@ -130,6 +135,70 @@ function AnswerBlock({ who, text }: { who: string; text: string }) {
     <View style={{ backgroundColor: colors.blush, borderRadius: radius.md, padding: space.md, gap: space.xs }}>
       <Text style={type.label}>{who}</Text>
       <Text style={type.body}>{text}</Text>
+    </View>
+  );
+}
+
+const REPLY_MAX = 300;
+
+/** Conversa curta depois que os dois responderam. Mensagens do dia, em balões. */
+function Conversation({ q, partnerName, onChange }: { q: DailyQuestion; partnerName: string; onChange: (q: DailyQuestion) => void }) {
+  const { t } = useTranslation();
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const replies = q.replies ?? [];
+  const tooLong = text.trim().length > REPLY_MAX;
+
+  async function send() {
+    setBusy(true);
+    setErr(null);
+    try {
+      const r = await api.replyQuestion(Crypto.randomUUID(), q.day, text);
+      if (r.status === 'ok' && r.question) {
+        onChange(r.question);
+        setText('');
+      } else {
+        setErr(t(`question.talk.${r.status}`));
+      }
+    } catch (e) {
+      setErr(errorText(t, e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <View style={{ gap: space.sm }}>
+      <Text accessibilityRole="header" style={[type.overline, { color: colors.primary, marginTop: space.sm }]}>{t('question.talk.title')}</Text>
+      {replies.length === 0 ? <Text style={type.caption}>{t('question.talk.empty', { name: partnerName })}</Text> : null}
+      {replies.map((r) => <Bubble key={r.id} r={r} who={r.mine ? t('today.you') : partnerName} />)}
+      {err ? <Notice tone="danger">{err}</Notice> : null}
+      <Field
+        label={t('question.talk.label')}
+        value={text}
+        onChangeText={setText}
+        multiline
+        maxLength={REPLY_MAX + 50}
+        error={tooLong ? t('moment.tooLong', { max: REPLY_MAX }) : null}
+      />
+      <Button label={t('question.talk.send')} variant="secondary" onPress={send} loading={busy} disabled={!text.trim() || tooLong} />
+    </View>
+  );
+}
+
+function Bubble({ r, who }: { r: QuestionReply; who: string }) {
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${who}: ${r.body}`}
+      style={{
+        alignSelf: r.mine ? 'flex-end' : 'flex-start', maxWidth: '85%', paddingHorizontal: space.md, paddingVertical: space.sm,
+        borderRadius: radius.md, backgroundColor: r.mine ? colors.blushStrong : colors.cream,
+        borderBottomRightRadius: r.mine ? 4 : radius.md, borderBottomLeftRadius: r.mine ? radius.md : 4,
+      }}
+    >
+      <Text style={type.body}>{r.body}</Text>
     </View>
   );
 }
