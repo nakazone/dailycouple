@@ -19,7 +19,7 @@ import { DateTime } from 'luxon';
 import { MomentCard } from '../../components/MomentCard';
 import { Button, Notice } from '../../components/ui';
 import { currentLocale } from '../../i18n';
-import { api, type CoupleStatus, type DailyQuestion, type MomentRow, type NudgeSummary, type StatusKey } from '../../lib/api';
+import { api, type CoupleStatus, type DailyQuestion, type Doodle, type MomentRow, type NudgeSummary, type StatusKey } from '../../lib/api';
 import { errorText } from '../../lib/errorText';
 import { QuestionCard } from '../../components/QuestionCard';
 import { StatusSection } from '../../components/StatusSection';
@@ -29,6 +29,7 @@ import { PushPrompt } from '../../components/PushPrompt';
 import { nextEncounter, planDay, sectionOf } from '../../lib/plans';
 import { Countdown } from '../../components/Countdown';
 import { NudgeButton, NudgeReceived } from '../../components/Nudge';
+import { DoodleCard } from '../../components/Doodle';
 import * as Crypto from 'expo-crypto';
 import { MusicHomeCard } from '../../components/music/MusicHomeCard';
 import { useOutbox } from '../../state/outbox';
@@ -47,6 +48,7 @@ export default function Today() {
   const [statusError, setStatusError] = useState<string | null>(null);
   const [question, setQuestion] = useState<DailyQuestion | null>(null);
   const [nudges, setNudges] = useState<NudgeSummary | null>(null);
+  const [doodle, setDoodle] = useState<Doodle | null | undefined>(undefined);
   const [ctx, setCtx] = useState<CoupleContext | null>(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -60,7 +62,8 @@ export default function Today() {
       setPlans(list);
       setError(false);
       // Extras leves: se falharem, o resto da tela continua.
-      const [st, q, nd, cx] = await Promise.allSettled([api.coupleStatus(), api.todayQuestion(), api.nudgeSummary(), spaceApi.coupleContext()]);
+      const [st, q, nd, cx, dd] = await Promise.allSettled([api.coupleStatus(), api.todayQuestion(), api.nudgeSummary(), spaceApi.coupleContext(), api.doodleSummary()]);
+      if (dd.status === 'fulfilled') setDoodle(dd.value.partner);
       if (cx.status === 'fulfilled') setCtx(cx.value);
       if (nd.status === 'fulfilled') setNudges(nd.value);
       if (st.status === 'fulfilled') setStatus(st.value);
@@ -138,6 +141,8 @@ export default function Today() {
           icon={<Icon name="camera" size={24} color={colors.onPrimary} />}
           onPress={() => router.push('/moment/new')}
         />
+
+        {doodle !== undefined ? <DoodleCard doodle={doodle} partnerName={partner.display_name} /> : null}
 
         <View style={{ alignItems: 'center' }}>
           <NudgeButton partnerName={partner.display_name} />

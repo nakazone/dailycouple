@@ -3,7 +3,7 @@ import * as webpush from 'web-push';
 import type { Db } from './db.js';
 
 export type PushConfig = { publicKey: string; privateKey: string; subject: string };
-export type Category = 'moment' | 'plan_proposed' | 'plan_confirmed' | 'plan_cancelled' | 'plan_reminder' | 'status' | 'question' | 'action' | 'gift' | 'letter' | 'nudge';
+export type Category = 'moment' | 'plan_proposed' | 'plan_confirmed' | 'plan_cancelled' | 'plan_reminder' | 'status' | 'question' | 'action' | 'gift' | 'letter' | 'nudge' | 'doodle';
 
 const TEXT: Record<'pt-BR' | 'en-US', Record<Category, string>> = {
   'pt-BR': {
@@ -18,6 +18,7 @@ const TEXT: Record<'pt-BR' | 'en-US', Record<Category, string>> = {
     gift: 'Seu par tem uma surpresa para você.',
     letter: 'Chegou uma carta para você.',
     nudge: 'Seu par está pensando em você.',
+    doodle: 'Seu par te mandou um bilhete.',
   },
   'en-US': {
     moment: 'Your partner shared a new moment.',
@@ -31,6 +32,7 @@ const TEXT: Record<'pt-BR' | 'en-US', Record<Category, string>> = {
     gift: 'Your partner has a surprise for you.',
     letter: 'A letter just arrived for you.',
     nudge: 'Your partner is thinking of you.',
+    doodle: 'Your partner sent you a note.',
   },
 };
 
@@ -38,7 +40,7 @@ export function notificationPayload(category: Category, locale: string, objectId
   const lang = locale === 'en-US' ? 'en-US' : 'pt-BR';
   const url =
     category === 'moment' ? `/moment/${objectId}`
-    : category === 'status' || category === 'nudge' ? '/'
+    : category === 'status' || category === 'nudge' || category === 'doodle' ? '/'
     : category === 'question' ? '/question'
     : category === 'action' ? '/space/actions'
     : category === 'gift' ? '/space/gifts'
