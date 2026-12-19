@@ -9,7 +9,7 @@ import { api, ApiError } from '../lib/api';
 import { cleanName, graphemeCount, NAME_MAX } from '../lib/text';
 import { deviceTimeZone, isValidIanaZone, type AppLocale, type HourCycle } from '../lib/time';
 import { useSession } from '../state/session';
-import { type } from '../theme';
+import { colors, type } from '../theme';
 import { errorText } from '../lib/errorText';
 
 export default function ProfileSetup() {
@@ -79,7 +79,7 @@ export default function ProfileSetup() {
           { value: 'h12', label: t('profile.h12') },
         ]}
       />
-      {errors.form ? <Text style={[type.caption, { color: '#B3261E' }]}>{errors.form}</Text> : null}
+      {errors.form ? <Text style={[type.caption, { color: colors.danger }]}>{errors.form}</Text> : null}
       <Button label={t('common.continue')} onPress={save} loading={busy} />
     </Screen>
   );

@@ -86,8 +86,8 @@ export function DarkButton({ label, icon, onPress, primary, disabled }: { label:
         opacity: disabled ? 0.5 : 1,
       })}
     >
-      {icon ? <Icon name={icon} size={18} color={primary ? colors.primary : onDark} strokeWidth={2.2} /> : null}
-      <Text style={{ fontFamily: font.semibold, fontSize: 14, color: primary ? colors.primary : onDark }}>{label}</Text>
+      {icon ? <Icon name={icon} size={18} color={primary ? '#CC4055' : onDark} strokeWidth={2.2} /> : null}
+      <Text style={{ fontFamily: font.semibold, fontSize: 14, color: primary ? '#CC4055' : onDark }}>{label}</Text>
     </Pressable>
   );
 }

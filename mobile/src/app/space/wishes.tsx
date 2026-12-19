@@ -161,9 +161,9 @@ export default function Wishes() {
         <ErrorNotice msg={list.msg} />
       )}
 
-      {items.length === 0 ? <EmptyState icon="sparkles" tint="lilac" text={view === 'quick' ? t('space.wishes.noIdeas') : t('space.wishes.empty')} /> : null}
+      {items.length === 0 && view !== 'quick' ? <EmptyState icon="sparkles" tint="lilac" text={t('space.wishes.empty')} /> : null}
 
-      <Section title={view === 'quick' ? t('space.wishes.ideasFound', { count: items.length }) : ''}>
+      <Section title={view === 'quick' && items.length ? t('space.wishes.ideasFound', { count: items.length }) : ''}>
         {items.map((w) => (
           <View key={w.id} style={{ borderRadius: radius.md, borderWidth: 1, borderColor: colors.divider, backgroundColor: w.state === 'done' ? colors.cream : colors.surface, padding: space.sm + 4, gap: space.sm }}>
             <Pressable accessibilityRole="button" accessibilityState={{ expanded: openId === w.id }} onPress={() => setOpenId(openId === w.id ? null : w.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>

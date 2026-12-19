@@ -3,9 +3,33 @@
 // escala de títulos maior e ícones de traço (lucide).
 // Rodada 4 (referências de Naka, 17/12/2026): tela quase branca e quente, cartões blush e creme,
 // botões pílula vermelhos de largura total, logo no topo das abas.
-import { Platform, type ViewStyle } from 'react-native';
+import { Appearance, Platform, type ViewStyle } from 'react-native';
 
-export const colors = {
+// Modo escuro (onda 2 dos benchmarks, 19/12/2026): base tinta da marca (#352A30) e acento rosé,
+// para conversas à noite. A escolha é lida uma vez ao abrir o app (os estilos são montados com
+// estes valores); trocar a aparência recarrega o app. Na web fica no localStorage.
+export type AppearancePref = 'system' | 'light' | 'dark';
+export const APPEARANCE_KEY = 'dc.appearance';
+
+export function storedAppearance(): AppearancePref {
+  if (Platform.OS !== 'web' || typeof localStorage === 'undefined') return 'system';
+  const v = localStorage.getItem(APPEARANCE_KEY);
+  return v === 'light' || v === 'dark' ? v : 'system';
+}
+
+function resolveScheme(): 'light' | 'dark' {
+  const a = storedAppearance();
+  if (a !== 'system') return a;
+  if (Platform.OS === 'web') {
+    return typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  return Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
+}
+
+export const scheme: 'light' | 'dark' = resolveScheme();
+const dark = scheme === 'dark';
+
+const light = {
   /** Fundo das telas. */
   background: '#FFFCFB',
   /** Cartões, campos e botões claros sobre o fundo. */
@@ -25,6 +49,7 @@ export const colors = {
   divider: '#F1E4E8',
   border: '#E6D6DC',
   danger: '#B3261E',
+  dangerBg: '#FBE9E7',
   brandGradient: ['#CC4055', '#DF718F', '#ECA1B7'] as const,
   /** Tons suaves para os ícones das áreas de "Nosso espaço". */
   tint: {
@@ -36,6 +61,38 @@ export const colors = {
     sand: { bg: '#F3E8DC', fg: '#7A5A3A' },
   },
 };
+
+/** Escuro: superfícies em tinta, texto claro, rosé no lugar do vermelho para manter o contraste (AA). */
+const darkColors: typeof light = {
+  background: '#1C1519',
+  surface: '#271E23',
+  beige: '#352B26',
+  cream: '#302627',
+  blush: '#35232C',
+  blushStrong: '#4A2C39',
+  text: '#F6ECEF',
+  textMuted: '#C4B3BA',
+  primary: '#F07A8E',
+  rose: '#F29AB0',
+  pink: '#9E5468',
+  primaryPressed: '#E0677C',
+  onPrimary: '#2A1018',
+  divider: '#3A2E33',
+  border: '#4A3B42',
+  danger: '#FF8A80',
+  dangerBg: '#4A2421',
+  brandGradient: ['#CC4055', '#DF718F', '#ECA1B7'] as const,
+  tint: {
+    rose: { bg: '#48252F', fg: '#F5A3B5' },
+    peach: { bg: '#47301F', fg: '#F2B48E' },
+    lilac: { bg: '#332B47', fg: '#C9B6F2' },
+    mint: { bg: '#1F3A30', fg: '#93D6B7' },
+    sky: { bg: '#203248', fg: '#A2C6EE' },
+    sand: { bg: '#3B3024', fg: '#E2C6A2' },
+  },
+};
+
+export const colors = dark ? darkColors : light;
 
 export const font = {
   regular: 'Manrope_400Regular',
@@ -58,6 +115,6 @@ export const touch = 48;
 
 /** Sombra suave dos cartões (web usa boxShadow). */
 export const shadow: ViewStyle = Platform.select({
-  web: { boxShadow: '0 2px 12px rgba(53, 42, 48, 0.06), 0 1px 2px rgba(53, 42, 48, 0.04)' } as ViewStyle,
+  web: { boxShadow: dark ? '0 2px 12px rgba(0, 0, 0, 0.35)' : '0 2px 12px rgba(53, 42, 48, 0.06), 0 1px 2px rgba(53, 42, 48, 0.04)' } as ViewStyle,
   default: { shadowColor: '#352A30', shadowOpacity: 0.07, shadowRadius: 12, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
 })!;

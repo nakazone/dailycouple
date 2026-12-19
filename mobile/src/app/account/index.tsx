@@ -6,6 +6,7 @@ import { DayWindowSection } from '../../components/DayWindowSection';
 import { ExportSection } from '../../components/ExportSection';
 import { NotificationsSection } from '../../components/NotificationsSection';
 import { ProfilePhotoSection } from '../../components/ProfilePhotoSection';
+import { AppearanceSection } from '../../components/AppearanceSection';
 import { Button, Screen } from '../../components/ui';
 import { useSession } from '../../state/session';
 import { space, type } from '../../theme';
@@ -30,6 +31,7 @@ export default function Account() {
       <Button label={t('profile.title')} variant="secondary" onPress={() => router.push('/profile-setup')} />
 
       <NotificationsSection profile={profile} onChange={refresh} />
+      <AppearanceSection />
       <DayWindowSection profile={profile} onSaved={setProfile} />
 
       <Text style={type.label}>{t('account.data')}</Text>

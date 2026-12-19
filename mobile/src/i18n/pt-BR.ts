@@ -419,6 +419,13 @@ const ptBR = {
     pageError: 'Não foi possível carregar mais. Tente de novo.',
   },
   account: {
+    appearance: {
+      title: 'Aparência',
+      system: 'Automático',
+      light: 'Claro',
+      dark: 'Escuro',
+      hint: 'Automático segue o modo do seu aparelho. A escolha vale neste navegador.',
+    },
     title: 'Conta',
     photo: { title: 'Foto de perfil', choose: 'Escolher foto', change: 'Trocar foto', remove: 'Remover', sending: 'Enviando…', needsBond: 'Disponível depois que vocês se conectarem.' },
     language: 'Idioma',

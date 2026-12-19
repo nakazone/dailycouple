@@ -420,6 +420,13 @@ const enUS: Strings = {
     pageError: "Couldn't load more. Try again.",
   },
   account: {
+    appearance: {
+      title: 'Appearance',
+      system: 'Automatic',
+      light: 'Light',
+      dark: 'Dark',
+      hint: 'Automatic follows your device setting. The choice applies to this browser.',
+    },
     title: 'Account',
     photo: { title: 'Profile photo', choose: 'Choose photo', change: 'Change photo', remove: 'Remove', sending: 'Uploading…', needsBond: 'Available once you are connected.' },
     language: 'Language',

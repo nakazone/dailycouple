@@ -91,7 +91,7 @@ export function Notice({ children, tone = 'beige' }: { children: ReactNode; tone
   return (
     <View
       accessibilityLiveRegion="polite"
-      style={[styles.notice, { backgroundColor: tone === 'blush' ? colors.blush : tone === 'danger' ? '#FBE9E7' : colors.beige }]}
+      style={[styles.notice, { backgroundColor: tone === 'blush' ? colors.blush : tone === 'danger' ? colors.dangerBg : colors.beige }]}
     >
       {typeof children === 'string' ? <Text style={type.body}>{children}</Text> : children}
     </View>

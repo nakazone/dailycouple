@@ -6,7 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { OutboxProvider } from '../state/outbox';
 import { ReactionsProvider } from '../state/reactions';
 import { SessionProvider } from '../state/session';
-import { colors } from '../theme';
+import { colors, scheme } from '../theme';
 import { registerServiceWorker } from '../lib/push';
 import { useEffect } from 'react';
 
@@ -19,7 +19,7 @@ export default function RootLayout() {
       <SessionProvider>
         <OutboxProvider>
           <ReactionsProvider>
-            <StatusBar style="dark" />
+            <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
               <Stack.Screen name="moment/new" options={{ presentation: 'modal' }} />
             </Stack>
