@@ -77,7 +77,7 @@ export function RecapCard({ zone, since, partnerName }: { zone: string; since: s
 function Stat({ n, label, sub }: { n: number; label: string; sub?: string }) {
   return (
     <View style={{ flexBasis: '30%', flexGrow: 1, backgroundColor: colors.surface, borderRadius: radius.sm, padding: space.sm }}>
-      <Text style={[type.title, { color: colors.primary }]}>{n}</Text>
+      <Text style={[type.title, { color: colors.primaryText }]}>{n}</Text>
       <Text style={type.caption}>{label}</Text>
       {sub ? <Text style={[type.caption, { fontSize: 12 }]}>{sub}</Text> : null}
     </View>
@@ -108,7 +108,7 @@ function Arrow({ label, glyph, disabled, onPress }: { label: string; glyph: stri
       onPress={onPress}
       style={{ width: touch, height: touch, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.3 : 1 }}
     >
-      <Text style={[type.title, { color: colors.primary }]}>{glyph}</Text>
+      <Text style={[type.title, { color: colors.primaryText }]}>{glyph}</Text>
     </Pressable>
   );
 }

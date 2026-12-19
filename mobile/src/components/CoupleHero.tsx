@@ -84,7 +84,7 @@ export function CoupleHero({ me, partner, hourCycle }: { me: Person; partner: Pe
           style={({ pressed }) => [styles.noCover, pressed && { backgroundColor: colors.blushStrong }]}
         >
           {busy ? <ActivityIndicator color={colors.primary} size="small" /> : <Icon name="camera" size={18} color={colors.primary} />}
-          <Text style={[type.label, { color: colors.primary, fontSize: 14 }]}>{t('today.hero.addCover')}</Text>
+          <Text style={[type.label, { color: colors.primaryText, fontSize: 14 }]}>{t('today.hero.addCover')}</Text>
         </Pressable>
       )}
 
@@ -111,7 +111,7 @@ function Side({ person, time, note }: { person: Person; time: string; note?: str
       <Avatar name={person.name} path={person.avatar} size={AVATAR} />
       <Text style={[type.caption, { textAlign: 'center' }]} numberOfLines={1}>{label}</Text>
       <Text style={styles.time} adjustsFontSizeToFit numberOfLines={1}>{time}</Text>
-      {note ? <Text style={[type.caption, { color: colors.primary, fontSize: 12 }]} numberOfLines={1}>{note}</Text> : null}
+      {note ? <Text style={[type.caption, { color: colors.primaryText, fontSize: 12 }]} numberOfLines={1}>{note}</Text> : null}
     </View>
   );
 }

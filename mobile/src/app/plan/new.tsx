@@ -213,11 +213,11 @@ export default function NewPlan() {
               <Pressable
                 key={d}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: d === duration }}
+                accessibilityState={{ selected: d === duration, checked: d === duration }} aria-checked={d === duration}
                 onPress={() => setDuration(d)}
                 style={{ minHeight: touch, minWidth: 64, paddingHorizontal: space.md, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: d === duration ? colors.blush : colors.beige }}
               >
-                <Text style={[type.label, d === duration && { color: colors.primary }]}>{t('plans.minutes', { count: d })}</Text>
+                <Text style={[type.label, d === duration && { color: colors.primaryText }]}>{t('plans.minutes', { count: d })}</Text>
               </Pressable>
             ))}
           </View>

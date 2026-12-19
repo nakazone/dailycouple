@@ -227,7 +227,7 @@ function ActionCard({
         {canCheck ? (
           <Pressable
             accessibilityRole="checkbox"
-            accessibilityState={{ checked: primary!.my_done }}
+            accessibilityState={{ checked: primary!.my_done }} aria-checked={primary!.my_done}
             accessibilityLabel={a.title}
             hitSlop={8}
             onPress={() => run(() => spaceApi.setCompletion(primary!.id, primary!.revision, !primary!.my_done))}
@@ -250,7 +250,7 @@ function ActionCard({
             }}
             style={{ borderWidth: 1, borderColor: colors.pink, borderRadius: radius.pill, paddingHorizontal: space.sm + 4, minHeight: 36, justifyContent: 'center' }}
           >
-            <Text style={[type.caption, { color: colors.primary, fontSize: 13 }]}>{t('space.actions.askHelp')}</Text>
+            <Text style={[type.caption, { color: colors.primaryText, fontSize: 13 }]}>{t('space.actions.askHelp')}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -268,7 +268,7 @@ function ActionCard({
             <View key={o.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
               <Pressable
                 accessibilityRole="checkbox"
-                accessibilityState={{ checked: o.my_done, disabled: o.state === 'skipped' }}
+                accessibilityState={{ checked: o.my_done, disabled: o.state === 'skipped' }} aria-checked={o.my_done}
                 accessibilityLabel={a.kind === 'ritual' ? fmtDay(o.starts_on, i18n.language, true) : a.title}
                 disabled={o.state === 'skipped' || o.state === 'cancelled'}
                 onPress={() => run(() => spaceApi.setCompletion(o.id, o.revision, !o.my_done))}

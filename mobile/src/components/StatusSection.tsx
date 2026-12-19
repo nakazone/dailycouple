@@ -63,7 +63,7 @@ export function StatusSection({
             t('status.setMine')
           )}
         </Text>
-        <Text style={[type.label, { color: colors.primary }]}>{open ? t('status.close') : mine ? t('status.change') : '＋'}</Text>
+        <Text style={[type.label, { color: colors.primaryText }]}>{open ? t('status.close') : mine ? t('status.change') : '＋'}</Text>
       </Pressable>
 
       {open ? (
@@ -75,7 +75,7 @@ export function StatusSection({
                 <Pressable
                   key={k}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected, disabled: busy }}
+                  accessibilityState={{ selected, checked: selected, disabled: busy }} aria-checked={selected}
                   accessibilityHint={selected ? t('status.clearHint') : undefined}
                   disabled={busy}
                   onPress={() => {

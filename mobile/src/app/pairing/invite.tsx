@@ -129,7 +129,7 @@ export default function InviteScreen() {
           {(['one', 'two', 'three'] as const).map((k, i) => (
             <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
               <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: colors.blush, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={[type.label, { color: colors.primary }]}>{i + 1}</Text>
+                <Text style={[type.label, { color: colors.primaryText }]}>{i + 1}</Text>
               </View>
               <Text style={[type.body, { flex: 1, fontSize: 15 }]}>{t(`invite.steps.${k}`)}</Text>
             </View>

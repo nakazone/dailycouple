@@ -70,7 +70,7 @@ export default function NewMoment() {
           onPress={choosePhoto}
           style={{ height: 160, borderRadius: radius.md, backgroundColor: colors.beige, alignItems: 'center', justifyContent: 'center' }}
         >
-          <Text style={[type.label, { color: colors.primary }]}>{t('moment.addPhoto')}</Text>
+          <Text style={[type.label, { color: colors.primaryText }]}>{t('moment.addPhoto')}</Text>
         </Pressable>
       )}
 

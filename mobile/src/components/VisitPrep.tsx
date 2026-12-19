@@ -57,7 +57,7 @@ export function VisitPrep({ planId, partnerName }: { planId: string; partnerName
             <Pressable
               key={k}
               accessibilityRole="checkbox"
-              accessibilityState={{ checked: done }}
+              accessibilityState={{ checked: done }} aria-checked={done}
               onPress={() => start(k)}
               style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, borderTopWidth: i ? 1 : 0, borderColor: colors.divider }}
             >

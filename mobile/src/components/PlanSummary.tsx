@@ -41,7 +41,7 @@ export function PlanTimes({ rev, me, partner, compact }: Props) {
       <Text style={compact ? type.body : type.label}>
         {s.me.date} · {t('today.you')} {s.me.time} · {partner.name} {s.partner.time}
       </Text>
-      {dayNote ? <Text style={[type.caption, { color: colors.primary }]}>{`${s.partner.date} · ${dayNote}`}</Text> : null}
+      {dayNote ? <Text style={[type.caption, { color: colors.primaryText }]}>{`${s.partner.date} · ${dayNote}`}</Text> : null}
       {!compact && rev.duration_minutes ? (
         <Text style={type.caption}>{t('plans.minutes', { count: rev.duration_minutes })}</Text>
       ) : null}

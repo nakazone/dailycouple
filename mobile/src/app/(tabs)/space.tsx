@@ -75,7 +75,7 @@ export default function SpaceHub() {
                   <Pressable
                     key={k}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected: on }}
+                    accessibilityState={{ selected: on, checked: on }} aria-checked={on}
                     onPress={() => setBody(label)}
                     style={{ borderRadius: radius.sm, paddingHorizontal: space.md, minHeight: 48, justifyContent: 'center', backgroundColor: on ? colors.blushStrong : colors.surface, borderWidth: 1, borderColor: on ? colors.pink : colors.divider }}
                   >

@@ -76,11 +76,11 @@ export function NudgeButton({ partnerName, onSent }: { partnerName: string; onSe
             })}
           >
             <Icon name="heart" size={18} color={colors.primary} strokeWidth={2.4} />
-            <Text style={{ fontFamily: font.semibold, fontSize: 15, color: colors.primary }}>{t('today.nudge.send', { name: partnerName })}</Text>
+            <Text style={{ fontFamily: font.semibold, fontSize: 15, color: colors.primaryText }}>{t('today.nudge.send', { name: partnerName })}</Text>
           </Pressable>
         </Animated.View>
       </View>
-      {msg ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: font.semibold, fontSize: 13, color: colors.primary }}>{msg}</Text> : null}
+      {msg ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: font.semibold, fontSize: 13, color: colors.primaryText }}>{msg}</Text> : null}
     </View>
   );
 }
@@ -101,7 +101,7 @@ export function NudgeReceived({ summary, partnerName, onBack }: { summary: Nudge
         <Text style={type.caption}>{when}</Text>
       </View>
       <Pressable accessibilityRole="button" onPress={onBack} hitSlop={8} style={{ paddingHorizontal: space.sm, minHeight: 40, justifyContent: 'center' }}>
-        <Text style={[type.label, { color: colors.primary }]}>{t('today.nudge.back')}</Text>
+        <Text style={[type.label, { color: colors.primaryText }]}>{t('today.nudge.back')}</Text>
       </Pressable>
     </View>
   );

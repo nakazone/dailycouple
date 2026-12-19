@@ -387,6 +387,7 @@ const spacePt = {
     sharingSession: 'Você está compartilhando (sessão)',
     sharingCheckin: 'Você fez um check-in',
     until: '{{name}} vê até {{time}}.',
+    offline: 'Sem conexão agora. O envio volta sozinho quando a internet voltar.',
     keepOpen: 'Enviando enquanto esta tela estiver aberta.',
     paused: 'Envio parado. Abra esta tela para voltar a enviar.',
     stop: 'Parar de compartilhar',

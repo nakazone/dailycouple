@@ -37,7 +37,7 @@ function Side({ label, time, note }: { label: string; time: string; note?: strin
     <View accessible accessibilityLabel={[label, time, note].filter(Boolean).join(', ')} style={styles.side}>
       <Text style={type.caption} numberOfLines={2}>{label}</Text>
       <Text style={type.clock} adjustsFontSizeToFit numberOfLines={1}>{time}</Text>
-      {note ? <Text style={[type.caption, { color: colors.primary }]}>{note}</Text> : null}
+      {note ? <Text style={[type.caption, { color: colors.primaryText }]}>{note}</Text> : null}
     </View>
   );
 }

@@ -31,7 +31,7 @@ export function Countdown({ encounter, onEnded }: { encounter: Encounter | null;
         <Icon name="calendarPlus" size={22} color={colors.primary} />
         <View style={{ flex: 1 }}>
           <Text style={type.caption}>{t('today.countdown.none')}</Text>
-          <Text style={[type.label, { color: colors.primary }]}>{t('today.countdown.propose')}</Text>
+          <Text style={[type.label, { color: colors.primaryText }]}>{t('today.countdown.propose')}</Text>
         </View>
         <Icon name="chevron" size={20} color={colors.primary} />
       </Pressable>
@@ -47,7 +47,7 @@ export function Countdown({ encounter, onEnded }: { encounter: Encounter | null;
       <Pressable accessibilityRole="button" onPress={open} style={{ backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.divider, borderRadius: radius.md, padding: space.md, gap: space.sm }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
           <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary }} />
-          <Text style={[type.overline, { color: colors.primary }]}>{t('today.countdown.live')}</Text>
+          <Text style={[type.overline, { color: colors.primaryText }]}>{t('today.countdown.live')}</Text>
         </View>
         <Text style={type.heading}>{rev.activity}</Text>
         {rev.link ? (
@@ -83,10 +83,10 @@ export function Countdown({ encounter, onEnded }: { encounter: Encounter | null;
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }} importantForAccessibility="no-hide-descendants">
           <Icon name="plane" size={16} color={colors.primary} />
-          <Text style={[type.overline, { color: colors.primary }]}>{t('today.countdown.reunion')}</Text>
+          <Text style={[type.overline, { color: colors.primaryText }]}>{t('today.countdown.reunion')}</Text>
         </View>
         <View style={{ alignItems: 'center' }} importantForAccessibility="no-hide-descendants">
-          <Text style={{ fontFamily: font.display, fontSize: 72, lineHeight: 80, color: colors.primary, fontVariant: ['tabular-nums'] }}>{bigDays > 0 ? bigDays : c.h}</Text>
+          <Text style={{ fontFamily: font.display, fontSize: 72, lineHeight: 80, color: colors.primaryText, fontVariant: ['tabular-nums'] }}>{bigDays > 0 ? bigDays : c.h}</Text>
           <Text style={[type.label, { marginTop: -space.xs }]}>
             {bigDays > 0 ? t('today.countdown.daysLeft', { count: bigDays }) : t('today.countdown.hoursLeft', { count: c.h })}
           </Text>
@@ -107,7 +107,7 @@ export function Countdown({ encounter, onEnded }: { encounter: Encounter | null;
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <Icon name={visit ? 'heart' : 'calendarHeart'} size={16} color={colors.primary} />
-        <Text style={[type.overline, { color: colors.primary, flex: 1 }]} numberOfLines={1}>
+        <Text style={[type.overline, { color: colors.primaryText, flex: 1 }]} numberOfLines={1}>
           {visit ? t('today.countdown.visit') : t('today.countdown.title')}
         </Text>
         <Icon name="chevron" size={18} color={colors.textMuted} />
@@ -116,7 +116,7 @@ export function Countdown({ encounter, onEnded }: { encounter: Encounter | null;
       <View style={{ flexDirection: 'row', gap: space.sm }} importantForAccessibility="no-hide-descendants">
         {units.map(([n, label]) => (
           <View key={label} style={{ flex: 1, alignItems: 'center', backgroundColor: colors.blush, borderRadius: radius.sm, paddingVertical: space.sm }}>
-            <Text style={{ fontFamily: font.display, fontSize: 26, lineHeight: 32, color: colors.primary, fontVariant: ['tabular-nums'] }}>
+            <Text style={{ fontFamily: font.display, fontSize: 26, lineHeight: 32, color: colors.primaryText, fontVariant: ['tabular-nums'] }}>
               {String(n).padStart(2, '0')}
             </Text>
             <Text style={[type.caption, { fontSize: 12, lineHeight: 16 }]}>{label}</Text>

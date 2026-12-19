@@ -66,7 +66,7 @@ export default function DoodleScreen() {
             <Pressable
               key={k}
               accessibilityRole="radio"
-              accessibilityState={{ selected: sticker === k }}
+              accessibilityState={{ selected: sticker === k, checked: sticker === k }} aria-checked={sticker === k}
               accessibilityLabel={t(`doodle.stickers.${k}`)}
               onPress={() => setSticker(sticker === k ? null : k)}
               style={{ padding: 6, borderRadius: 26, borderWidth: 2, borderColor: sticker === k ? colors.primary : 'transparent' }}
@@ -86,7 +86,7 @@ export default function DoodleScreen() {
             <Pressable
               key={ink}
               accessibilityRole="radio"
-              accessibilityState={{ selected: color === i }}
+              accessibilityState={{ selected: color === i, checked: color === i }} aria-checked={color === i}
               accessibilityLabel={t(`doodle.inks.${i}`)}
               onPress={() => setColor(i)}
               style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, borderWidth: 2, borderColor: color === i ? colors.primary : 'transparent' }}
@@ -100,7 +100,7 @@ export default function DoodleScreen() {
             <Pressable
               key={k}
               accessibilityRole="radio"
-              accessibilityState={{ selected: w === k }}
+              accessibilityState={{ selected: w === k, checked: w === k }} aria-checked={w === k}
               accessibilityLabel={t(`doodle.widths.${k}`)}
               onPress={() => setW(k)}
               style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: w === k ? colors.blush : 'transparent' }}
@@ -142,7 +142,7 @@ function ToolButton({ icon, label, onPress, disabled }: { icon: 'undo' | 'eraser
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 44, paddingHorizontal: space.md, borderRadius: radius.pill, backgroundColor: pressed ? colors.blush : 'transparent', opacity: disabled ? 0.4 : 1 })}
     >
       <Icon name={icon} size={18} color={colors.primary} />
-      <Text style={{ fontFamily: font.semibold, fontSize: 15, color: colors.primary }}>{label}</Text>
+      <Text style={{ fontFamily: font.semibold, fontSize: 15, color: colors.primaryText }}>{label}</Text>
     </Pressable>
   );
 }

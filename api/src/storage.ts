@@ -1,5 +1,5 @@
 // Bucket privado compatível com S3 (Railway Buckets). Só URLs assinadas e curtas.
-import { DeleteObjectCommand, HeadObjectCommand, PutObjectCommand, GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, ListObjectsV2Command, HeadObjectCommand, PutObjectCommand, GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import type { Config } from './config.js';
 
@@ -11,6 +11,8 @@ export interface Storage {
   put?(path: string, body: Uint8Array, contentType: string): Promise<void>;
   get?(path: string): Promise<Uint8Array | null>;
   remove?(path: string): Promise<void>;
+  /** Chaves com o prefixo (para os marcadores de exclusão). */
+  list?(prefix: string): Promise<string[]>;
   /** Sobe um objeto pequeno por URL assinada (como o app), confere e apaga. */
   selfTest?(): Promise<{ ok: boolean; step: string; host?: string; pathStyle?: boolean }>;
 }
@@ -55,6 +57,16 @@ export function s3Storage(cfg: NonNullable<Config['s3']>): Storage {
     },
     async remove(path) {
       await client.send(new DeleteObjectCommand({ Bucket: cfg.bucket, Key: path }));
+    },
+    async list(prefix) {
+      const keys: string[] = [];
+      let token: string | undefined;
+      do {
+        const r = await client.send(new ListObjectsV2Command({ Bucket: cfg.bucket, Prefix: prefix, ContinuationToken: token }));
+        for (const o of r.Contents ?? []) if (o.Key) keys.push(o.Key);
+        token = r.IsTruncated ? r.NextContinuationToken : undefined;
+      } while (token);
+      return keys;
     },
     async selfTest() {
       const key = '_health/check.jpg';

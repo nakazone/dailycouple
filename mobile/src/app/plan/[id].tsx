@@ -6,7 +6,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Linking, Text, View } from 'react-native';
+import { Linking, Text, useWindowDimensions, View } from 'react-native';
 import { DateTime } from 'luxon';
 import { Avatar } from '../../components/Avatar';
 import { Icon, type IconName } from '../../components/Icon';
@@ -28,6 +28,8 @@ import { spaceApi, useIntegrationStates } from '../../lib/space';
 
 export default function PlanDetail() {
   const { t } = useTranslation();
+  // Tela estreita (texto ampliado ou celular pequeno): o layout se reorganiza em vez de espremer.
+  const narrow = useWindowDimensions().width < 340;
   const { id } = useLocalSearchParams<{ id: string }>();
   const active = useActiveSpace();
   const [plan, setPlan] = useState<(Plan & { is_past?: boolean }) | null | undefined>(undefined);
@@ -102,22 +104,22 @@ export default function PlanDetail() {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <BackButton fallback="/agenda" />
         <View style={{ flex: 1 }}>
-          <Text accessibilityRole="header" style={[type.title, { fontSize: 26, lineHeight: 32 }]}>{visit ? t('planDetail.visitTitle') : t('planDetail.title')}</Text>
+          <Text accessibilityRole="header" style={[type.title, narrow ? { fontSize: 20, lineHeight: 26 } : { fontSize: 26, lineHeight: 32 }]}>{visit ? t('planDetail.visitTitle') : t('planDetail.title')}</Text>
           <Text style={type.caption}>{active.partner.city_label ? `${active.partner.display_name} · ${active.partner.city_label}` : active.partner.display_name}</Text>
         </View>
-        <Avatar name={active.partner.display_name} path={active.partner.avatar_path} size={48} />
+        {narrow ? null : <Avatar name={active.partner.display_name} path={active.partner.avatar_path} size={48} />}
       </View>
 
       {visit ? (
         <View style={{ backgroundColor: colors.blush, borderRadius: radius.lg, padding: space.lg, gap: space.md }}>
           {plan.is_past || days < 0 ? (
-            <Text style={[type.title, { color: colors.primary }]}>{t('plans.pastDate')}</Text>
+            <Text style={[type.title, { color: colors.primaryText }]}>{t('plans.pastDate')}</Text>
           ) : days === 0 ? (
-            <Text style={[type.title, { color: colors.primary, fontSize: 40, lineHeight: 46 }]}>{t('plans.today')}</Text>
+            <Text style={[type.title, { color: colors.primaryText, fontSize: 40, lineHeight: 46 }]}>{t('plans.today')}</Text>
           ) : (
             <View>
               <Text style={type.heading}>{t('planDetail.left')}</Text>
-              <Text style={{ fontFamily: font.semibold, fontSize: 48, lineHeight: 54, color: colors.primary }}>{t('planDetail.days', { count: days })}</Text>
+              <Text style={{ fontFamily: font.semibold, fontSize: 48, lineHeight: 54, color: colors.primaryText }}>{t('planDetail.days', { count: days })}</Text>
             </View>
           )}
           <Text style={type.heading}>{rev.activity}</Text>

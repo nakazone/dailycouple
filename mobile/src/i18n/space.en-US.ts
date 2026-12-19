@@ -392,6 +392,7 @@ const spaceEn: Widen<typeof spacePt> = {
     sharingSession: 'You are sharing (session)',
     sharingCheckin: 'You checked in',
     until: '{{name}} sees it until {{time}}.',
+    offline: 'No connection right now. Sending resumes on its own when you are back online.',
     keepOpen: 'Sending while this screen is open.',
     paused: 'Not sending. Open this screen to send again.',
     stop: 'Stop sharing',

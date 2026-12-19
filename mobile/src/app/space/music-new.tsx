@@ -86,7 +86,7 @@ export default function DedicateSong() {
           <Cover uri={chosen.cover ?? chosen.image} size={160} rounded={16} />
           <Text style={[type.heading, { textAlign: 'center' }]}>{chosen.title}</Text>
           <Pressable accessibilityRole="button" onPress={() => setChosen(null)} hitSlop={8}>
-            <Text style={[type.label, { color: colors.primary }]}>{t('space.music.new.change')}</Text>
+            <Text style={[type.label, { color: colors.primaryText }]}>{t('space.music.new.change')}</Text>
           </Pressable>
         </View>
       ) : manual || !spotifyOn ? (
@@ -95,7 +95,7 @@ export default function DedicateSong() {
           <Field label={t('space.music.songTitle')} optionalLabel={t('plans.optional')} value={title} onChangeText={setTitle} maxLength={100} />
           {spotifyOn ? (
             <Pressable accessibilityRole="button" onPress={() => setManual(false)} hitSlop={8}>
-              <Text style={[type.label, { color: colors.primary }]}>{t('space.music.searchSpotify')}</Text>
+              <Text style={[type.label, { color: colors.primaryText }]}>{t('space.music.searchSpotify')}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -135,7 +135,7 @@ export default function DedicateSong() {
             </Pressable>
           ))}
           <Pressable accessibilityRole="button" onPress={() => setManual(true)} hitSlop={8} style={{ alignSelf: 'center', minHeight: 40, justifyContent: 'center' }}>
-            <Text style={[type.label, { color: colors.primary }]}>{t('space.music.new.otherApp')}</Text>
+            <Text style={[type.label, { color: colors.primaryText }]}>{t('space.music.new.otherApp')}</Text>
           </Pressable>
         </View>
       )}

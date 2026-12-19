@@ -10,14 +10,14 @@ export type StickerKey = (typeof STICKERS)[number];
 
 // Fundo, cor do texto e inclinação de cada figurinha (paleta da marca).
 const LOOK: Record<StickerKey, { bg: string; fg: string; tilt: number }> = {
-  saudade: { bg: '#FFF0F4', fg: '#CC4055', tilt: -4 },
+  saudade: { bg: '#FFF0F4', fg: '#B03449', tilt: -4 },
   te_amo: { bg: '#CC4055', fg: '#FFFFFF', tilt: 3 },
   bom_dia: { bg: '#F8F0EA', fg: '#352A30', tilt: -2 },
   boa_noite: { bg: '#352A30', fg: '#FFF0F4', tilt: 4 },
   falta_pouco: { bg: '#ECA1B7', fg: '#352A30', tilt: -3 },
-  chegou: { bg: '#FFFFFF', fg: '#CC4055', tilt: 2 },
-  orgulho: { bg: '#F3E8DC', fg: '#CC4055', tilt: -4 },
-  abraco: { bg: '#DF718F', fg: '#FFFFFF', tilt: 3 },
+  chegou: { bg: '#FFFFFF', fg: '#B03449', tilt: 2 },
+  orgulho: { bg: '#F3E8DC', fg: '#B03449', tilt: -4 },
+  abraco: { bg: '#FBDCE5', fg: '#B03449', tilt: 3 },
 };
 
 export function isSticker(k: string | null | undefined): k is StickerKey {

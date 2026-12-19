@@ -14,7 +14,7 @@ export function TimesCard({ rev, me, partner, hourCycle, note }: { rev: Revision
     <View accessible accessibilityLabel={[w.name, w.city, time, extra].filter(Boolean).join(', ')} style={{ flex: 1, alignItems: 'center', gap: 2, paddingHorizontal: space.sm }}>
       <Text style={type.caption} numberOfLines={1}>{w.city ? `${w.name} · ${w.city}` : w.name}</Text>
       <Text style={type.clock} adjustsFontSizeToFit numberOfLines={1}>{time}</Text>
-      {extra ? <Text style={[type.caption, { color: colors.primary }]}>{extra}</Text> : null}
+      {extra ? <Text style={[type.caption, { color: colors.primaryText }]}>{extra}</Text> : null}
     </View>
   );
   return (

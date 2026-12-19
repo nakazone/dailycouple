@@ -15,7 +15,7 @@ export function CoupleSignature({ a, b }: { a: string; b: string }) {
       accessibilityLabel={t('today.signatureLabel', { a, b })}
       style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 8 }}
     >
-      <Text style={{ fontFamily: font.semibold, fontSize: 28, color: colors.primary }}>{a}</Text>
+      <Text style={{ fontFamily: font.semibold, fontSize: 28, color: colors.primaryText }}>{a}</Text>
       <HeartSymbol size={64} />
       <Text style={{ fontFamily: font.semibold, fontSize: 28, color: colors.rose }}>{b}</Text>
     </View>

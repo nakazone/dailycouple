@@ -15,7 +15,7 @@ export function CategoryChip({ category }: { category: string }) {
   const { t } = useTranslation();
   return (
     <View style={{ backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: space.sm + 2, paddingVertical: 2 }}>
-      <Text style={[type.caption, { fontSize: 12, lineHeight: 18, color: colors.primary }]}>{t(`question.categories.${category}`)}</Text>
+      <Text style={[type.caption, { fontSize: 12, lineHeight: 18, color: colors.primaryText }]}>{t(`question.categories.${category}`)}</Text>
     </View>
   );
 }
@@ -33,7 +33,7 @@ export function QuestionCard({ q, partnerName }: { q: DailyQuestion; partnerName
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <Icon name="question" size={18} color={colors.primary} />
-        <Text style={[type.overline, { color: colors.primary, flex: 1 }]}>{t('question.title')}</Text>
+        <Text style={[type.overline, { color: colors.primaryText, flex: 1 }]}>{t('question.title')}</Text>
         {q.category ? <CategoryChip category={q.category} /> : null}
       </View>
       <Text style={[type.heading, { fontSize: 20, lineHeight: 28 }]}>{questionText(q)}</Text>

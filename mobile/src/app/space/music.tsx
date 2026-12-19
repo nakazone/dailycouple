@@ -117,7 +117,7 @@ export default function Music() {
               </Text>
               <Pressable
                 accessibilityRole="switch"
-                accessibilityState={{ checked: sp.me.sharing }}
+                accessibilityState={{ checked: sp.me.sharing }} aria-checked={sp.me.sharing}
                 accessibilityLabel={t('space.music.spotify.share', { name: partner })}
                 disabled={busy}
                 onPress={() => void act(() => spaceApi.spotifyShare(!sp.me.sharing))}
@@ -170,7 +170,7 @@ export default function Music() {
           style={{ alignSelf: 'center', minHeight: 40, justifyContent: 'center' }}
         >
           <Text style={type.caption}>
-            {t('space.music.hero.connected')} · <Text style={{ color: colors.primary }}>{t('space.music.hero.disconnect')}</Text>
+            {t('space.music.hero.connected')} · <Text style={{ color: colors.primaryText }}>{t('space.music.hero.disconnect')}</Text>
           </Text>
         </Pressable>
       ) : null}

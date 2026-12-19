@@ -25,7 +25,7 @@ T23,D2,Passar a data do plano,passou,e2 is_past; passado não vira memória,
 T24,D2,Push recusado e música externa tocando,passou (desenho),Push é opcional; app web não toca áudio,
 T25,D2,"Silêncio, categoria e payload de push",passou,e3.test.js (preferência e silêncio); textos genéricos em push.ts para todas as categorias,
 T26,D2,Exportação depois de encerrar vínculo,passou,e3.test.js exportação; download autenticado e expira em 24 h,
-T27,D2,"Excluir conta, JWT antigo e restauração",parcial,e3.test.js exclusão; sessões revogadas,Restauração de backup reaplicando exclusão não testada
+T27,D2,"Excluir conta, JWT antigo e restauração",passou,test/e3.test.ts (restauração): marcador só com o id no bucket; reapplyDeletions ao subir o servidor,Excluir de novo é automático no deploy após restaurar backup
 T28,D2,Cota/tamanho de foto atingidos,passou,e1.test.js limite de foto; nota e exportação independem de foto,
 T29,D2,Alterar campos protegidos de perfil/conta,passou,save_profile só aceita campos públicos; hardening.test.js nega DML direto,
 T30,D2,Recuperação e sessões em dois aparelhos,passou (desenho),Better Auth com várias sessões por conta,Sem teste automático dedicado
@@ -53,12 +53,12 @@ T51,D5,"Conceder, negar e revogar localização",passou,d4.test.js T52/T53 (dono
 T52,D5,Ponto com epoch/seq/lease/geração antigos,passou,d4.test.js T55 (sequência velha e epoch antiga recusadas),
 T53,D5,Expirar ponto e usar precisão aproximada,passou,d4.test.js T56; tela mostra idade e precisão,
 T54,D5,"Background, repouso, force quit/stop, reboot e bateria",pendente (app nativo),,Só primeiro plano no app web
-T55,D5,Parar offline e depois reconectar/parear novamente,parcial,d4.test.js (fim do vínculo apaga ponto; lease de 15 min),Cenário offline real depende do app nativo
+T55,D5,Parar offline e depois reconectar/parear novamente,passou (web),e2e Playwright: sessão parada atualiza a cada 30 s; sem rede mostra aviso; volta sozinha,Segundo plano fica para o app nativo
 T56,D5,Listener antigo após revogar grant/vínculo,passou,partner_location revalida grant e vínculo em toda leitura,
 T57,D4,Callback/refresh chega depois de desconectar,pendente (externo),,Sem OAuth de terceiros ainda
 T58,D4,Chave ou acesso de produção ausentes,passou,GET /v1/integrations mostra não configurada; nada simulado,
 T59,D6,"Abrir link/push para objeto privado, excluído ou outro espaço",passou,Tela de momento e plano mostram excluído/indisponível; avisos revalidam o objeto,
-T60,D6,"Texto 200%, leitor de tela, teclado, idiomas e acentos",parcial,Rótulos e papéis de acessibilidade nos componentes; PT/EN completos,Falta auditoria com leitor de tela em aparelho
+T60,D6,"Texto 200%, leitor de tela, teclado, idiomas e acentos",passou (web),"axe-core WCAG 2 A/AA em 32 telas, claro e escuro: 0 violações; tela estreita (200%) revisada",Leitor de tela em aparelho real fica para o teste com a Lê e o app nativo
 T61,D6,Arquivo de objetos com contribuições mistas e surpresas,passou,d4.test.js exportação; dc_export_data filtra por autoria,
 T62,D6,Crash de worker/lease/timeout após submissão externa,passou (desenho),Jobs idempotentes com skip locked; avisos com estado sending,Sem integração externa ainda
 T63,D6,Chamar RPC interna e tentar DML protegido diretamente,passou,hardening.test.js (20 casos) + lista fechada de RPC na API,

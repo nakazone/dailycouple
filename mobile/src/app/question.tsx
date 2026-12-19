@@ -94,7 +94,7 @@ export default function QuestionScreen() {
       {q ? (
         <View style={{ gap: space.md }}>
           {q.category ? <View style={{ alignSelf: 'flex-start' }}><CategoryChip category={q.category} /></View> : null}
-          <Text style={[type.title, { color: colors.primary }]}>{questionText(q)}</Text>
+          <Text style={[type.title, { color: colors.primaryText }]}>{questionText(q)}</Text>
           {q.mine ? (
             <>
               <AnswerBlock who={t('today.you')} text={q.mine.body} />
@@ -187,7 +187,7 @@ function Conversation({ q, partnerName, onChange }: { q: DailyQuestion; partnerN
 
   return (
     <View style={{ gap: space.sm }}>
-      <Text accessibilityRole="header" style={[type.overline, { color: colors.primary, marginTop: space.sm }]}>{t('question.talk.title')}</Text>
+      <Text accessibilityRole="header" style={[type.overline, { color: colors.primaryText, marginTop: space.sm }]}>{t('question.talk.title')}</Text>
       {replies.length === 0 ? <Text style={type.caption}>{t('question.talk.empty', { name: partnerName })}</Text> : null}
       {replies.map((r) => <Bubble key={r.id} r={r} who={r.mine ? t('today.you') : partnerName} />)}
       {err ? <Notice tone="danger">{err}</Notice> : null}

@@ -100,6 +100,7 @@ export function DoodlePad({ strokes, onChange, color, width, size, label }: {
   return (
     <View
       accessible
+      accessibilityRole="image"
       accessibilityLabel={label}
       {...responder.panHandlers}
       style={[
@@ -163,7 +164,7 @@ export function DoodleCard({ doodle, partnerName }: { doodle: Doodle | null; par
       ) : null}
       <Pressable accessibilityRole="button" onPress={() => router.push('/doodle')} hitSlop={8} style={{ alignSelf: 'center', minHeight: 40, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
         <Icon name="pencil" size={16} color={colors.primary} />
-        <Text style={[type.label, { color: colors.primary }]}>{t('doodle.reply')}</Text>
+        <Text style={[type.label, { color: colors.primaryText }]}>{t('doodle.reply')}</Text>
       </Pressable>
     </View>
   );

@@ -42,6 +42,8 @@ const light = {
   text: '#352A30',
   textMuted: '#6E6168', // 5.9:1 sobre branco
   primary: '#CC4055',
+  /** Texto em vermelho: um tom mais fundo para passar de 4,5:1 também sobre blush, creme e bege. */
+  primaryText: '#B03449',
   rose: '#DF718F',
   pink: '#ECA1B7',
   primaryPressed: '#B5364A',
@@ -73,6 +75,7 @@ const darkColors: typeof light = {
   text: '#F6ECEF',
   textMuted: '#C4B3BA',
   primary: '#F07A8E',
+  primaryText: '#F28B9C',
   rose: '#F29AB0',
   pink: '#9E5468',
   primaryPressed: '#E0677C',

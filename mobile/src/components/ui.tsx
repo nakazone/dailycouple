@@ -111,11 +111,11 @@ export function Segmented<T extends string>({
             <Pressable
               key={o.value}
               accessibilityRole="radio"
-              accessibilityState={{ selected }}
+              accessibilityState={{ selected, checked: selected }} aria-checked={selected}
               onPress={() => onChange(o.value)}
               style={[styles.segment, selected && [{ backgroundColor: colors.surface }, shadow]]}
             >
-              <Text numberOfLines={1} adjustsFontSizeToFit style={[type.label, { fontSize: 14, paddingHorizontal: 4 }, selected && { color: colors.primary }]}>{o.label}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[type.label, { fontSize: 14, paddingHorizontal: 4 }, selected && { color: colors.primaryText }]}>{o.label}</Text>
             </Pressable>
           );
         })}

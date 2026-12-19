@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { DateTime } from 'luxon';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '../../components/AppHeader';
 import { DualClock } from '../../components/DualClock';
@@ -20,6 +20,8 @@ import { colors, font, radius, space, type } from '../../theme';
 
 export default function Agenda() {
   const { t } = useTranslation();
+  // Tela estreita (texto ampliado ou celular pequeno): o layout se reorganiza em vez de espremer.
+  const narrow = useWindowDimensions().width < 340;
   const active = useActiveSpace();
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [error, setError] = useState(false);
@@ -64,7 +66,8 @@ export default function Agenda() {
         <AppHeader me={me.display_name} />
         <Text accessibilityRole="header" style={type.title}>{t('agenda.title')}</Text>
 
-        <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: colors.blush, borderRadius: radius.md, padding: 4 }}>
+        <ScrollView horizontal={narrow} scrollEnabled={narrow} showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ flexGrow: 1 }}>
+        <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexGrow: 1, backgroundColor: colors.blush, borderRadius: radius.md, padding: 4 }}>
           {days.map((d) => {
             const dt = DateTime.fromISO(d).setLocale(loc);
             const on = d === selected;
@@ -75,7 +78,7 @@ export default function Agenda() {
                 accessibilityState={{ selected: on }}
                 accessibilityLabel={dayLabel(d, zone, t)}
                 onPress={() => setPicked(d)}
-                style={{ flex: 1, alignItems: 'center', paddingVertical: space.sm, borderRadius: radius.sm, backgroundColor: on ? colors.primary : 'transparent', gap: 2 }}
+                style={{ flex: 1, minWidth: narrow ? 48 : undefined, alignItems: 'center', paddingVertical: space.sm, borderRadius: radius.sm, backgroundColor: on ? colors.primary : 'transparent', gap: 2 }}
               >
                 <Text style={{ fontFamily: font.regular, fontSize: 13, color: on ? colors.onPrimary : colors.textMuted }}>
                   {dt.toFormat('ccc').replace('.', '')}
@@ -88,6 +91,7 @@ export default function Agenda() {
             );
           })}
         </View>
+        </ScrollView>
 
         <DualClock
           me={{ name: me.display_name, zone, city: me.city_label }}
@@ -102,8 +106,8 @@ export default function Agenda() {
             style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.blush, borderRadius: radius.md, padding: space.md }}
           >
             <View style={{ alignItems: 'center', minWidth: 64 }}>
-              <Text style={{ fontFamily: font.semibold, fontSize: 34, lineHeight: 40, color: colors.primary }}>{visit.days}</Text>
-              <Text style={[type.caption, { color: colors.primary }]}>{t('agenda.days', { count: visit.days })}</Text>
+              <Text style={{ fontFamily: font.semibold, fontSize: 34, lineHeight: 40, color: colors.primaryText }}>{visit.days}</Text>
+              <Text style={[type.caption, { color: colors.primaryText }]}>{t('agenda.days', { count: visit.days })}</Text>
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={type.overline}>{t('agenda.reunion')}</Text>

@@ -20,7 +20,7 @@ export function Avatar({ name, path, size = 52, onPress }: { name: string; path?
         shadow,
       ]}
     >
-      <Text style={{ fontFamily: font.semibold, fontSize: size * 0.4, color: colors.primary }}>{name.slice(0, 1).toUpperCase()}</Text>
+      <Text style={{ fontFamily: font.semibold, fontSize: size * 0.4, color: colors.primaryText }}>{name.slice(0, 1).toUpperCase()}</Text>
     </View>
   );
   if (!onPress) return body;

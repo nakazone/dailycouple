@@ -153,7 +153,7 @@ export function Chips<T extends string | number>({
             <Pressable
               key={String(o.value)}
               accessibilityRole={multi ? 'checkbox' : 'radio'}
-              accessibilityState={multi ? { checked: on } : { selected: on }}
+              accessibilityState={multi ? { checked: on } : { selected: on, checked: on }} aria-checked={on}
               onPress={() => onChange(o.value)}
               style={{
                 minHeight: touch - 8, paddingHorizontal: space.md, borderRadius: radius.pill, justifyContent: 'center',

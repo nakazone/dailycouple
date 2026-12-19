@@ -132,7 +132,7 @@ export default function Today() {
               {'\n'}
               <Text style={type.label}>{ctx.partner.body}</Text>
             </Text>
-            <Text style={[type.label, { color: colors.primary }]}>{t('today.seeShared')}</Text>
+            <Text style={[type.label, { color: colors.primaryText }]}>{t('today.seeShared')}</Text>
           </Pressable>
         ) : null}
 
@@ -178,7 +178,7 @@ export default function Today() {
             <Text accessibilityRole="header" style={type.overline}>{t('today.latest')}</Text>
             {recent && recent.length > 0 ? (
               <Pressable accessibilityRole="link" onPress={() => router.push('/memories')} hitSlop={8}>
-                <Text style={[type.label, { color: colors.primary }]}>{t('today.seeAll')}</Text>
+                <Text style={[type.label, { color: colors.primaryText }]}>{t('today.seeAll')}</Text>
               </Pressable>
             ) : null}
           </View>

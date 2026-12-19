@@ -34,7 +34,7 @@ export default function LocationScreen() {
   const [myFix, setMyFix] = useState<Fix | null>(null);
   const [denied, setDenied] = useState(false);
   const [sending, setSending] = useState(false);
-  const watcher = useRef<Location.LocationSubscription | null>(null);
+  const [netDown, setNetDown] = useState(false);
   const lastSent = useRef(0);
   const [deviceId] = useState(() => `web-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`);
 
@@ -46,6 +46,7 @@ export default function LocationScreen() {
   useEffect(() => {
     if (!sessionActive || !mine?.active) return;
     let stop = false;
+    let poll: ReturnType<typeof setInterval> | undefined;
     const { session_id, epoch } = mine;
     setSending(true);
     (async () => {
@@ -55,29 +56,37 @@ export default function LocationScreen() {
         setSending(false);
         return;
       }
-      watcher.current = await Location.watchPositionAsync(
-        { accuracy: Location.Accuracy.Balanced, timeInterval: 30_000, distanceInterval: 0 },
-        async (p) => {
-          const now = Date.now();
-          if (now - lastSent.current < 25_000) return;
-          lastSent.current = now;
-          const fix = { lat: p.coords.latitude, lon: p.coords.longitude, accuracy: Math.max(1, p.coords.accuracy ?? 100), at: new Date(p.timestamp).toISOString() };
-          setMyFix(fix);
-          try {
-            const r = await spaceApi.publishLocationPoint(session_id, epoch, now, fix.at, fix.lat, fix.lon, fix.accuracy);
-            if (r.status === 'location_expired' || r.status === 'stale_epoch') void data.load();
-          } catch {
-            /* sem rede: o próximo ponto tenta de novo */
-          }
-        },
-      );
+      // Lê a posição a cada 30 s em vez de esperar o aparelho avisar que mudou: parado,
+      // o navegador não avisa nada e o par ficaria com um ponto velho.
+      const send = async (p: Location.LocationObject) => {
+        const now = Date.now();
+        if (now - lastSent.current < 25_000) return;
+        lastSent.current = now;
+        const fix = { lat: p.coords.latitude, lon: p.coords.longitude, accuracy: Math.max(1, p.coords.accuracy ?? 100), at: new Date(p.timestamp).toISOString() };
+        setMyFix(fix);
+        try {
+          const r = await spaceApi.publishLocationPoint(session_id, epoch, now, fix.at, fix.lat, fix.lon, fix.accuracy);
+          setNetDown(false);
+          if (r.status === 'location_expired' || r.status === 'stale_epoch') void data.load();
+        } catch {
+          // Sem rede: avisa na tela e a próxima leitura tenta de novo sozinha.
+          setNetDown(true);
+          lastSent.current = 0;
+        }
+      };
+      const tick = () => {
+        if (stop) return;
+        Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }).then(send, () => {});
+      };
+      if (stop) return;
+      tick();
+      poll = setInterval(tick, 30_000);
     })();
-    const renew = setInterval(() => void spaceApi.renewLocationSession(session_id, epoch).then((r) => { if (r.status !== 'ok') void data.load(); }), 5 * 60_000);
+    const renew = setInterval(() => void spaceApi.renewLocationSession(session_id, epoch).then((r) => { if (r.status !== 'ok') void data.load(); }, () => setNetDown(true)), 5 * 60_000);
     return () => {
       stop = true;
       clearInterval(renew);
-      watcher.current?.remove();
-      watcher.current = null;
+      if (poll) clearInterval(poll);
       setSending(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -160,7 +169,7 @@ export default function LocationScreen() {
         <Card tone="beige">
           <Text style={type.label}>{mine.mode === 'session' ? t('space.location.sharingSession') : t('space.location.sharingCheckin')}</Text>
           <Text style={type.body}>{t('space.location.until', { time: until(mine.expires_at), name: partner })}</Text>
-          {mine.mode === 'session' ? <Text style={type.caption}>{sending ? t('space.location.keepOpen') : t('space.location.paused')}</Text> : null}
+          {mine.mode === 'session' ? <Text style={type.caption}>{!sending ? t('space.location.paused') : netDown ? t('space.location.offline') : t('space.location.keepOpen')}</Text> : null}
           <Button label={t('space.location.stop')} onPress={() => data.run(() => spaceApi.stopLocationSharing())} loading={data.busy} />
         </Card>
       ) : (

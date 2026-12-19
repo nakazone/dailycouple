@@ -73,7 +73,7 @@ export function TodayStep({ step }: { step: Step }) {
         <Icon name={step.icon} size={22} color={colors.primary} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[type.overline, { color: colors.primary }]}>{t('today.step.label')}</Text>
+        <Text style={[type.overline, { color: colors.primaryText }]}>{t('today.step.label')}</Text>
         <Text style={type.label} numberOfLines={2}>{step.title}</Text>
         {step.body ? <Text style={type.caption} numberOfLines={2}>{step.body}</Text> : null}
       </View>

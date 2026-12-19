@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { asUser, type Db } from './db.js';
 import type { Storage } from './storage.js';
+import { deleteAccount, recordTombstone } from './tombstones.js';
 
 /** Funções que o app pode chamar, com a ordem dos parâmetros. Nada fora desta lista. */
 const RPC: Record<string, { params: string[]; returnsRows?: boolean }> = {
@@ -260,21 +261,17 @@ export function createApp(deps: AppDeps) {
   app.post('/v1/me/delete', async (c) => {
     const { confirm } = (await c.req.json().catch(() => ({}))) as { confirm?: string };
     const uid = c.get('userId');
-    const r = await asUser(deps.db, uid, (cl) => call(cl, 'delete_my_account', [confirm ?? null]));
-    const cl = await deps.db.connect();
-    try {
-      await cl.query('begin');
-      await cl.query('delete from "session" where "userId" = $1', [uid]);
-      await cl.query('delete from "account" where "userId" = $1', [uid]);
-      await cl.query('delete from "user" where id = $1', [uid]);
-      await cl.query('commit');
-    } catch (e) {
-      await cl.query('rollback');
-      throw e;
-    } finally {
-      cl.release();
+    if (confirm !== 'DELETE') {
+      // A função SQL devolve o erro de confirmação no formato de sempre.
+      return c.json(await asUser(deps.db, uid, (cl) => call(cl, 'delete_my_account', [confirm ?? null])));
     }
-    return c.json(r);
+    // Marcador antes de apagar: se o backup for restaurado depois, a exclusão é reaplicada.
+    try {
+      await recordTombstone(deps.storage, uid);
+    } catch (e) {
+      console.error(`[delete] marcador não gravado: ${(e as Error).name}`);
+    }
+    return c.json(await deleteAccount(deps.db, uid));
   });
 
   app.get('/v1/me/profile', async (c) => {

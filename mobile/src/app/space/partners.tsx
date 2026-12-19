@@ -41,7 +41,9 @@ export default function Partners() {
   const plans = useLoader(() => api.listPlans());
   const [tab, setTab] = useState<Tab>('gift');
   const partnerZone = active?.partner.time_zone ?? 'UTC';
-  const [market, setMarket] = useState<Market>(isBrazil(partnerZone) ? 'br' : 'us');
+  // O fuso do par chega depois do primeiro desenho da tela: a escolha padrão acompanha até alguém mudar.
+  const [picked, setMarket] = useState<Market | null>(null);
+  const market: Market = picked ?? (isBrazil(partnerZone) ? 'br' : 'us');
   const [cat, setCat] = useState<'flowers' | 'chocolates' | 'other'>('flowers');
   const visit = (plans.data ?? []).find((p) => p.confirmed?.kind === 'in_person' && sectionOf(p) === 'upcoming');
   const [city, setCity] = useState(active?.partner.city_label ?? '');

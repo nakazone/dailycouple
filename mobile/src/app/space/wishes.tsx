@@ -183,7 +183,7 @@ export default function Wishes() {
                 {w.partner_interest ? (
                   <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.blush, borderRadius: radius.pill, paddingHorizontal: space.sm + 2, paddingVertical: 4 }}>
                     <Icon name="heart" size={14} color={colors.primary} />
-                    <Text style={[type.caption, { fontSize: 13, lineHeight: 16, color: colors.primary }]}>{t('space.wishes.partnerAlso', { name: active.partner.display_name })}</Text>
+                    <Text style={[type.caption, { fontSize: 13, lineHeight: 16, color: colors.primaryText }]}>{t('space.wishes.partnerAlso', { name: active.partner.display_name })}</Text>
                   </View>
                 ) : null}
               </View>

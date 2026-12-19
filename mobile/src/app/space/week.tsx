@@ -82,7 +82,7 @@ export default function Week() {
               <Pressable key={e.key} accessibilityRole="button" onPress={e.onPress}>
                 <Card tone={e.pending ? 'beige' : 'white'}>
                   <Text style={type.body}>
-                    {e.time ? <Text style={[type.label, { color: colors.primary }]}>{e.time} </Text> : null}
+                    {e.time ? <Text style={[type.label, { color: colors.primaryText }]}>{e.time} </Text> : null}
                     {e.label}
                   </Text>
                   <Text style={type.caption}>{e.sub}</Text>

@@ -100,7 +100,7 @@ export default function MemoriesPrint() {
         {/* Capa */}
         <View {...({ dataSet: { page: '1' } } as object)} style={{ alignItems: 'center', justifyContent: 'center', gap: space.md, paddingVertical: 80, borderRadius: radius.lg, backgroundColor: colors.cream }}>
           <Text style={{ fontFamily: font.semibold, fontSize: 40, lineHeight: 48, color: colors.text, textAlign: 'center' }}>{title}</Text>
-          <Text style={[type.heading, { color: colors.primary }]}>{`${active.me.display_name} ♡ ${active.partner.display_name}`}</Text>
+          <Text style={[type.heading, { color: colors.primaryText }]}>{`${active.me.display_name} ♡ ${active.partner.display_name}`}</Text>
           {range ? <Text style={type.caption}>{range}</Text> : null}
         </View>
 
@@ -128,7 +128,7 @@ export default function MemoriesPrint() {
 
 function Check({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 }}>
+    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 }}>
       <Icon name={on ? 'boxChecked' : 'box'} size={24} color={on ? colors.primary : colors.text} />
       <Text style={type.body}>{label}</Text>
     </Pressable>
@@ -149,7 +149,7 @@ function Page({ m, off, onToggle, author, date }: { m: MomentRow; off: boolean; 
       ) : null}
       {m.body ? <Text style={[type.body, { fontStyle: 'italic' }]}>{`“${m.body}”`}</Text> : null}
       <Text style={type.caption}>{`${author} · ${date}`}</Text>
-      <Pressable {...({ dataSet: { noprint: '1' } } as object)} accessibilityRole="checkbox" accessibilityState={{ checked: !off }} onPress={onToggle} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 }}>
+      <Pressable {...({ dataSet: { noprint: '1' } } as object)} accessibilityRole="checkbox" accessibilityState={{ checked: !off }} aria-checked={!off} onPress={onToggle} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 }}>
         <Icon name={off ? 'box' : 'boxChecked'} size={20} color={off ? colors.textMuted : colors.primary} />
         <Text style={type.caption}>{off ? t('paper.excluded') : t('paper.included')}</Text>
       </Pressable>

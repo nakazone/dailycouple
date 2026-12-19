@@ -7,6 +7,7 @@ import { createAuth } from '../src/auth.js';
 import { createPool, type Db } from '../src/db.js';
 import { exportOnce, purgeOnce } from '../src/exporter.js';
 import { migrate } from '../src/migrate.js';
+import { reapplyDeletions } from '../src/tombstones.js';
 import { dispatchOnce, notificationPayload, type Sender } from '../src/push.js';
 import type { Storage } from '../src/storage.js';
 
@@ -23,6 +24,7 @@ const storage: Storage = {
   put: async (p, b) => void bucket.set(p, b),
   get: async (p) => bucket.get(p) ?? null,
   remove: async (p) => void bucket.delete(p),
+  list: async (prefix) => [...bucket.keys()].filter((k) => k.startsWith(prefix)),
 };
 
 async function req(path: string, opts: { token?: string; body?: unknown; method?: string } = {}) {
@@ -127,5 +129,22 @@ describe('exclusão de conta', () => {
     const again = await signIn('le@example.com');
     expect((await req('/v1/me/profile', { token: again })).json).toBeNull();
     expect(await purgeOnce(db, storage)).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('restauração de backup (T27)', () => {
+  it('a exclusão deixa um marcador só com o id e é reaplicada se a conta voltar', async () => {
+    const tomb = [...bucket.keys()].filter((k) => k.startsWith('_tombstones/'));
+    expect(tomb).toHaveLength(1);
+    const mark = JSON.parse(new TextDecoder().decode(bucket.get(tomb[0])!));
+    expect(Object.keys(mark).sort()).toEqual(['deleted_at', 'id']);
+    // Simula o backup antigo: a conta e o perfil reaparecem no banco.
+    await db.query(`insert into "user"(id, name, email, "emailVerified", "createdAt", "updatedAt") values ($1, 'Lê', 'le-old@example.com', true, now(), now())`, [mark.id]);
+    await db.query(`update public.profiles set deleted_at = null where id = $1`, [mark.id]);
+    expect(await reapplyDeletions(db, storage)).toBe(1);
+    expect((await db.query('select 1 from "user" where id = $1', [mark.id])).rowCount).toBe(0);
+    expect((await db.query('select deleted_at from public.profiles where id = $1', [mark.id])).rows[0]?.deleted_at ?? 'gone').not.toBeNull();
+    // Rodar de novo não faz nada.
+    expect(await reapplyDeletions(db, storage)).toBe(0);
   });
 });

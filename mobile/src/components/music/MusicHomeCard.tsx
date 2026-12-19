@@ -3,7 +3,8 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Text, View } from 'react-native';
+import { Icon } from '../Icon';
+import { Linking, Pressable, Text, View } from 'react-native';
 import { spaceApi, type MusicShare, type SpotifyNow } from '../../lib/space';
 import { font, space, type } from '../../theme';
 import { Cover, DarkButton, NowPlayingHero, SPOTIFY_GREEN, TrackCard } from './MusicKit';
@@ -35,11 +36,13 @@ export function MusicHomeCard({ partnerName }: { partnerName: string }) {
   const now = sp?.partner?.sharing ? sp.partner.now : null;
 
   return (
-    <TrackCard onPress={() => router.push('/space/music')} label={t('space.music.home.title')}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+    <TrackCard>
+      {/* O cartão tem botões dentro; por isso o link para a tela de músicas fica só no título. */}
+      <Pressable accessibilityRole="link" onPress={() => router.push('/space/music')} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 32 }}>
         <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: SPOTIFY_GREEN }} />
-        <Text style={[type.overline, { color: 'rgba(255,255,255,0.75)' }]}>{t('space.music.home.title')}</Text>
-      </View>
+        <Text style={[type.overline, { color: 'rgba(255,255,255,0.75)', flex: 1 }]}>{t('space.music.home.title')}</Text>
+        <Icon name="chevron" size={18} color="rgba(255,255,255,0.75)" />
+      </Pressable>
 
       {now ? (
         <NowPlayingHero now={now} label={t('space.music.home.listening', { name: partnerName })} />

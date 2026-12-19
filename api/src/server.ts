@@ -10,6 +10,7 @@ import { dispatchOnce, webPushSender } from './push.js';
 import { migrate } from './migrate.js';
 import { integrationsFromEnv } from './integrations.js';
 import { s3Storage } from './storage.js';
+import { reapplyDeletions } from './tombstones.js';
 
 const cfg = loadConfig();
 const db = createPool(cfg.databaseUrl);
@@ -25,6 +26,11 @@ await migrate(db, auth);
 if (!cfg.s3) console.warn('[api] bucket não configurado (AWS_ENDPOINT_URL): fotos desativadas');
 
 const storage = cfg.s3 ? s3Storage(cfg.s3) : null;
+// Depois de restaurar um backup, contas já excluídas voltariam: reaplica as exclusões ao subir.
+void reapplyDeletions(db, storage).then(
+  (n) => n && console.warn(`[tombstones] ${n} conta(s) excluída(s) de novo após restauração`),
+  (e) => console.error(`[tombstones] ${(e as Error).name}`),
+);
 const app = createApp({
   db,
   storage,
