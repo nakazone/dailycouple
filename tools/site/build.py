@@ -31,8 +31,7 @@ def icon(name):
 PT = {
     'credit': 'Um app desenvolvido por', 'studio_url': 'https://go-all.in',
     'stickers': {'saudade': 'Saudade', 'te_amo': 'Te amo', 'bom_dia': 'Bom dia', 'boa_noite': 'Boa noite', 'falta_pouco': 'Falta pouco', 'chegou': 'Cheguei bem', 'orgulho': 'Orgulho de você', 'abraco': 'Abraço apertado'},
-    'marquee': ['Dois fusos, um casal', 'Pergunta do dia', 'Bilhete desenhado', 'Contagem até o reencontro', 'Cartas para abrir depois', 'A melhor hora de falar'],
-    'marquee_label': 'O que cabe no DailyCouple',
+    'wall_eyebrow': 'Figurinhas', 'wall_h2': 'Diga tudo num toque', 'wall_lead': 'Oito figurinhas com o laço do DailyCouple para mandar no bilhete ou reagir a um momento. Do bom dia ao abraço apertado.',
     'numbers': [('', 156, 'perguntas para conversar de verdade'), ('', 8, 'figurinhas para dizer tudo num toque'), ('', 2, 'relógios sempre à vista'), ('R$ ', 0, 'por todas as funções, para sempre')],
     'lang': 'pt-BR', 'og_locale': 'pt_BR', 'suffix': 'pt', 'home': '/', 'other_home': '/en/', 'other_label': 'English', 'other_lang': 'en',
     'privacy': '/privacidade', 'terms': '/termos',
@@ -109,8 +108,7 @@ PT = {
 EN = {
     'credit': 'An app crafted by', 'studio_url': 'https://go-all.in',
     'stickers': {'saudade': 'Missing you', 'te_amo': 'Love you', 'bom_dia': 'Good morning', 'boa_noite': 'Good night', 'falta_pouco': 'Almost there', 'chegou': 'Got here safe', 'orgulho': 'So proud of you', 'abraco': 'Big hug'},
-    'marquee': ['Two time zones, one couple', 'Question of the day', 'Drawn notes', 'Countdown to your next visit', 'Letters to open later', 'The best time to talk'],
-    'marquee_label': 'What fits in DailyCouple',
+    'wall_eyebrow': 'Stickers', 'wall_h2': 'Say it all in one tap', 'wall_lead': 'Eight stickers with the DailyCouple ribbon to send in a note or react to a moment. From good morning to a big hug.',
     'numbers': [('', 156, 'questions for real conversations'), ('', 8, 'stickers to say it all in one tap'), ('', 2, 'clocks always in view'), ('$', 0, 'for every feature, forever')],
     'lang': 'en', 'og_locale': 'en_US', 'suffix': 'en', 'home': '/en/', 'other_home': '/', 'other_label': 'Português', 'other_lang': 'pt-BR',
     'privacy': '/en/privacy', 'terms': '/en/terms',
@@ -218,6 +216,27 @@ def head(L, title, description, path, alternate):
 '''
 
 
+FLAG_BR = ('<svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="3" fill="#009C3B"/>'
+           '<path d="M14 3 25 10 14 17 3 10Z" fill="#FFDF00"/><circle cx="14" cy="10" r="4.2" fill="#002776"/>'
+           '<path d="M9.9 9.2c2.8-.6 5.7-.1 8.1 1.3" stroke="#fff" stroke-width=".8" fill="none"/></svg>')
+FLAG_US = ('<svg viewBox="0 0 28 20" aria-hidden="true"><g>'
+           '<rect width="28" height="20" fill="#B22234"/>'
+           + ''.join(f'<rect y="{y:.2f}" width="28" height="1.54" fill="#fff"/>' for y in [1.54 * i for i in range(1, 13, 2)])
+           + '<rect width="12" height="10.8" fill="#3C3B6E"/>'
+           + ''.join(f'<circle cx="{1.6 + 2.2 * c + (1.1 if r % 2 else 0):.1f}" cy="{1.4 + 2 * r:.1f}" r=".45" fill="#fff"/>' for r in range(5) for c in range(5 if r % 2 == 0 else 4))
+           + '</g></svg>')
+
+
+def flags(L):
+    # Idioma por bandeira (pedido de Naka, 20/12/2026); o nome do idioma fica para leitores de tela.
+    items = [('pt-BR', '/', 'Português (Brasil)', FLAG_BR), ('en', '/en/', 'English (US)', FLAG_US)]
+    out = ''.join(
+        f'<a class="flag{" on" if code == L["lang"] else ""}" href="{href}" hreflang="{code}" lang="{code}" aria-label="{name}"'
+        f'{" aria-current=\"page\"" if code == L["lang"] else ""} title="{name}">{svg}</a>'
+        for code, href, name, svg in items)
+    return f'<div class="langs" role="group" aria-label="{"Idioma" if L["lang"] == "pt-BR" else "Language"}">{out}</div>'
+
+
 def topbar(L, nav=True):
     links = ''.join(f'<a href="{L["home"] if not nav else ""}{h}">{escape(t)}</a>' for h, t in L['nav'])
     return f'''<header class="top" id="top">
@@ -228,8 +247,8 @@ def topbar(L, nav=True):
     </a>
     <nav aria-label="{'Seções' if L['lang'] == 'pt-BR' else 'Sections'}">
       {links}
-      <a class="lang" href="{L['other_home']}" hreflang="{L['other_lang']}" lang="{L['other_lang']}">{L['other_label']}</a>
     </nav>
+    {flags(L)}
     <a class="btn btn-primary btn-small" href="{APP}">{escape(L['open'])}</a>
   </div>
 </header>
@@ -246,7 +265,7 @@ STICKER_LOOK = {
 def sticker(k, label, cls=''):
     bg, fg, tilt = STICKER_LOOK[k]
     pill = '' if bg in ('#FFFFFF', '#FFF0F4') else ' pill'
-    return (f'<span class="sticker {cls}" style="--sbg:{bg};--fg:{fg};--tilt:{tilt}deg" aria-hidden="true">'
+    return (f'<span class="sticker s-{k} {cls}" aria-hidden="true">'
             f'<span class="sym{pill}"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>{escape(label)}</b></span>')
 
 
@@ -266,7 +285,8 @@ def footer(L):
       <img class="logo-dark" src="/brand/logo-white.png" alt="DailyCouple" width="132" height="28">
       <span>{escape(L['footer_tag'])} © 2026 DailyCouple</span>
     </div>
-    <nav aria-label="{'Rodapé' if L['lang'] == 'pt-BR' else 'Footer'}">{links}<a href="{L['other_home']}" hreflang="{L['other_lang']}" lang="{L['other_lang']}">{L['other_label']}</a></nav>
+    <nav aria-label="{'Rodapé' if L['lang'] == 'pt-BR' else 'Footer'}">{links}</nav>
+    {flags(L)}
     {credit(L, 'foot-credit')}
   </div>
 </footer>
@@ -311,8 +331,7 @@ def home(L):
     faq = ''.join(f'<details class="reveal"><summary>{escape(q)}</summary><div class="ans"><p>{escape(a)}</p></div></details>' for q, a in L['faq'])
     notes = ''.join(f'<span>{escape(n)}</span>' for n in L['notes'])
     keys = list(STICKER_LOOK)
-    row1 = ''.join(sticker(k, L['stickers'][k]) + f'<span class="mq-word">{escape(L["marquee"][n % len(L["marquee"])])}</span>' for n, k in enumerate(keys))
-    row2 = ''.join(f'<span class="mq-word alt">{escape(w)}</span><span class="mq-heart" aria-hidden="true">♡</span>' for w in L['marquee'][::-1] + L['marquee'])
+    wall = ''.join(f'<li>{sticker(k, L["stickers"][k])}</li>' for k in keys)
     floats = ''.join(sticker(k, L['stickers'][k], f'float f{n}') for n, k in enumerate(['te_amo', 'saudade', 'falta_pouco']))
     return head(L, L['title'], L['description'], L['home'], L['other_home']) + topbar(L) + f'''<div class="progress" aria-hidden="true"><i></i></div>
 <main id="main">
@@ -342,9 +361,17 @@ def home(L):
   </div>
 </section>
 
-<section class="marquee" aria-label="{escape(L['marquee_label'])}">
-  <div class="mq-row"><div class="mq-track">{row1}{row1}</div></div>
-  <div class="mq-row reverse"><div class="mq-track">{row2}{row2}</div></div>
+<section class="wall">
+  <div class="wrap">
+    <div class="wall-board reveal">
+      <div class="wall-copy">
+        <p class="eyebrow">{escape(L['wall_eyebrow'])}</p>
+        <h2>{escape(L['wall_h2'])}</h2>
+        <p class="lead">{escape(L['wall_lead'])}</p>
+      </div>
+      <ul class="wall-grid" aria-label="{escape(L['wall_h2'])}">{wall}</ul>
+    </div>
+  </div>
 </section>
 
 <section class="strip">
