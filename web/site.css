@@ -339,3 +339,7 @@ footer nav { margin-left: 0; }
 .float.f1 { left: -18px; top: 46%; }
 .float.f2 { left: 38%; bottom: 6px; top: auto; }
 @media (max-width: 980px) { .float.f0 { right: 2px; } .float.f1 { left: 2px; } }
+.credit img { height: 24px; width: auto; }
+.foot-credit img { height: 30px; }
+.credit:hover img { transform: rotate(-4deg) scale(1.06); }
+.credit img { transition: transform .3s ease; }

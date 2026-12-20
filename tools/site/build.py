@@ -29,7 +29,7 @@ def icon(name):
 
 
 PT = {
-    'credit': 'Um app desenvolvido por', 'studio_url': '',
+    'credit': 'Um app desenvolvido por', 'studio_url': 'https://go-all.in',
     'stickers': {'saudade': 'Saudade', 'te_amo': 'Te amo', 'bom_dia': 'Bom dia', 'boa_noite': 'Boa noite', 'falta_pouco': 'Falta pouco', 'chegou': 'Cheguei bem', 'orgulho': 'Orgulho de você', 'abraco': 'Abraço apertado'},
     'marquee': ['Dois fusos, um casal', 'Pergunta do dia', 'Bilhete desenhado', 'Contagem até o reencontro', 'Cartas para abrir depois', 'A melhor hora de falar'],
     'marquee_label': 'O que cabe no DailyCouple',
@@ -107,7 +107,7 @@ PT = {
 }
 
 EN = {
-    'credit': 'An app crafted by', 'studio_url': '',
+    'credit': 'An app crafted by', 'studio_url': 'https://go-all.in',
     'stickers': {'saudade': 'Missing you', 'te_amo': 'Love you', 'bom_dia': 'Good morning', 'boa_noite': 'Good night', 'falta_pouco': 'Almost there', 'chegou': 'Got here safe', 'orgulho': 'So proud of you', 'abraco': 'Big hug'},
     'marquee': ['Two time zones, one couple', 'Question of the day', 'Drawn notes', 'Countdown to your next visit', 'Letters to open later', 'The best time to talk'],
     'marquee_label': 'What fits in DailyCouple',
@@ -251,10 +251,10 @@ def sticker(k, label, cls=''):
 
 
 def credit(L, cls=''):
-    # Assinatura do estúdio. Troca o texto pelo logo oficial quando o arquivo chegar (web/brand/allin.*).
-    logo = ROOT / 'brand' / 'allin.svg'
-    mark = f'<img src="/brand/allin.svg" alt="All In" width="88" height="24">' if logo.exists() else '<span class="allin-word">All In</span>'
-    return f'<a class="credit {cls}" href="{L["studio_url"]}" rel="noopener">{escape(L["credit"])} {mark}</a>' if L.get('studio_url') else f'<span class="credit {cls}">{escape(L["credit"])} {mark}</span>'
+    # Assinatura do estúdio All In (logo enviado por Naka em 20/12/2026; versão clara no modo escuro).
+    mark = ('<img class="logo-light" src="/brand/allin.png" alt="All In" width="47" height="24">'
+            '<img class="logo-dark" src="/brand/allin-dark.png" alt="All In" width="47" height="24">')
+    return f'<a class="credit {cls}" href="{L["studio_url"]}" rel="noopener" target="_blank">{escape(L["credit"])} {mark}</a>'
 
 
 def footer(L):
