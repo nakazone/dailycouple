@@ -11,8 +11,10 @@ import { api } from '../../lib/api';
 import { sectionOf, type Plan, type PlanSection } from '../../lib/plans';
 import { useActiveSpace } from '../../state/session';
 import { colors, space, type } from '../../theme';
+import { useFrame } from '../../lib/layout';
 
 export default function Plans() {
+  const frame = useFrame();
   const { t } = useTranslation();
   const active = useActiveSpace();
   const [plans, setPlans] = useState<Plan[] | null>(null);
@@ -42,7 +44,7 @@ export default function Plans() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScrollView
-        contentContainerStyle={{ padding: space.lg, gap: space.lg }}
+        contentContainerStyle={[{ padding: space.lg, gap: space.lg }, frame]}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.primary} />}
       >
         <Header title={t('plans.title')} />

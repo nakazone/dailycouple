@@ -7,6 +7,7 @@ import { Pressable, Text, View } from 'react-native';
 import { AppHeader } from '../../components/AppHeader';
 import { Card, Chips, ErrorNotice, LinkRow, Row, SmallButton, Tile, useLoader } from '../../components/space/kit';
 import { Field, Screen, Segmented } from '../../components/ui';
+import { useLayout } from '../../lib/layout';
 import type { IconName } from '../../components/Icon';
 import { spaceApi, type Phase } from '../../lib/space';
 import { useActiveSpace } from '../../state/session';
@@ -38,6 +39,7 @@ const GROUPS: { g: string; items: Link[] }[] = [
 
 export default function SpaceHub() {
   const { t } = useTranslation();
+  const layout = useLayout();
   const active = useActiveSpace();
   const ctx = useLoader(() => spaceApi.coupleContext());
   const [editing, setEditing] = useState(false);
@@ -47,7 +49,7 @@ export default function SpaceHub() {
   const c = ctx.data;
 
   return (
-    <Screen>
+    <Screen width="page">
       <AppHeader me={active.me.display_name} title={t('space.hub.title')} />
       <Text style={[type.caption, { marginTop: -space.sm }]}>{t('space.hub.subtitle')}</Text>
 
@@ -121,7 +123,7 @@ export default function SpaceHub() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm + 4 }}>
             {items.map((l, i) => (
               <Tile
-                wide={items.length % 2 === 1 && i === items.length - 1}
+                wide={!layout.wide && items.length % 2 === 1 && i === items.length - 1}
                 key={l.k}
                 icon={l.icon}
                 tint={l.tint}

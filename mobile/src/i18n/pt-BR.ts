@@ -94,6 +94,7 @@ const ptBR = {
       rate_limited: 'Muitas tentativas. Espere um pouco e tente de novo.',
     },
   },
+  desktop: { nav: 'Menu principal', question: 'Pergunta do dia', doodle: 'Bilhete para {{name}}', letters: 'Cartas', newMoment: 'Novo momento', shortcuts: 'Atalhos', account: 'Conta e preferências', side: 'Agora' },
   tabs: { today: 'Hoje', agenda: 'Agenda', space: 'Nós', memories: 'Momentos' },
   agenda: {
     title: 'Nossa semana',

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon, type IconName } from '../../components/Icon';
 import { useSession } from '../../state/session';
 import { colors, font } from '../../theme';
+import { useLayout } from '../../lib/layout';
 
 const icon = (name: IconName) => ({ color, focused }: { color: unknown; focused: boolean }) => (
   <Icon name={name} size={26} color={String(color)} strokeWidth={focused ? 2.3 : 1.8} />
@@ -14,6 +15,7 @@ const icon = (name: IconName) => ({ color, focused }: { color: unknown; focused:
 export default function TabsLayout() {
   const { t } = useTranslation();
   const { space, ready } = useSession();
+  const { desktop } = useLayout();
   if (ready && space?.status !== 'active') return <Redirect href="/" />;
   return (
     <Tabs
@@ -22,7 +24,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: { fontFamily: font.semibold, fontSize: 12 },
-        tabBarStyle: { minHeight: 68, paddingTop: 6, backgroundColor: colors.surface, borderTopColor: colors.divider },
+        tabBarStyle: desktop ? { display: 'none' } : { minHeight: 68, paddingTop: 6, backgroundColor: colors.surface, borderTopColor: colors.divider },
       }}
     >
       <Tabs.Screen name="index" options={{ title: t('tabs.today'), tabBarIcon: icon('home') }} />

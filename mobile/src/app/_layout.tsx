@@ -10,8 +10,12 @@ import { SessionProvider } from '../state/session';
 import { colors, scheme } from '../theme';
 import { registerServiceWorker } from '../lib/push';
 import { useEffect } from 'react';
+import { View } from 'react-native';
+import { DesktopSidebar } from '../components/DesktopSidebar';
+import { useLayout } from '../lib/layout';
 
 export default function RootLayout() {
+  const { desktop } = useLayout();
   const [fontsLoaded] = useFonts({ Manrope_400Regular, Manrope_600SemiBold, Fraunces_600SemiBold });
   useEffect(() => registerServiceWorker(), []);
   if (!fontsLoaded) return null;
@@ -21,9 +25,14 @@ export default function RootLayout() {
         <OutboxProvider>
           <ReactionsProvider>
             <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-              <Stack.Screen name="moment/new" options={{ presentation: 'modal' }} />
-            </Stack>
+            <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.background }}>
+              {desktop ? <DesktopSidebar /> : null}
+              <View style={{ flex: 1 }}>
+                <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+                  <Stack.Screen name="moment/new" options={{ presentation: desktop ? 'card' : 'modal' }} />
+                </Stack>
+              </View>
+            </View>
           </ReactionsProvider>
         </OutboxProvider>
       </SessionProvider>

@@ -12,8 +12,10 @@ import { Icon, type IconName } from './Icon';
 import { EmptyState } from './space/kit';
 import { SearchField } from './SearchField';
 import { Button, Notice } from './ui';
+import { useFrame } from '../lib/layout';
 
 export function LettersPane({ header }: { header: ReactElement }) {
+  const frame = useFrame();
   const { t } = useTranslation();
   const active = useActiveSpace();
   const [data, setData] = useState<Letters | null>(null);
@@ -37,7 +39,7 @@ export function LettersPane({ header }: { header: ReactElement }) {
   const written = (data?.written ?? []).filter(hit);
 
   return (
-    <ScrollView contentContainerStyle={{ padding: space.lg, paddingTop: space.md, gap: space.md }}>
+    <ScrollView contentContainerStyle={[{ padding: space.lg, paddingTop: space.md, gap: space.md }, frame]}>
       {header}
       <Button label={t('memories.writeLetter')} icon={<Icon name="pencil" size={20} color={colors.onPrimary} />} onPress={open} />
       {error ? <Notice>{t('common.offline')}</Notice> : null}

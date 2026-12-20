@@ -5,11 +5,16 @@ import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native'
 import { useSession } from '../state/session';
 import { colors, space, type } from '../theme';
 import { Avatar } from './Avatar';
+import { useLayout } from '../lib/layout';
 
 const RATIO = 1200 / 5677;
 
-export function AppHeader({ me, title, date }: { me: string; title?: string; date?: string }) {
+export function AppHeader({ me, title, date, desktopTitle }: { me: string; title?: string; date?: string; desktopTitle?: string }) {
   const { profile } = useSession();
+  const { desktop } = useLayout();
+  // No computador o logo já está no menu lateral; o topo mostra o nome da tela.
+  if (desktop && !title) title = desktopTitle;
+  const hideLogo = desktop && !title;
   const w = useWindowDimensions().width;
   const narrow = w < 340;
   const logoW = Math.min(210, w - 120);
@@ -19,7 +24,7 @@ export function AppHeader({ me, title, date }: { me: string; title?: string; dat
         <View style={{ flex: 1 }}>
           {title ? (
             <Text accessibilityRole="header" style={[type.title, narrow ? { fontSize: 22, lineHeight: 28 } : { fontSize: 30, lineHeight: 36 }]}>{title}</Text>
-          ) : (
+          ) : hideLogo ? null : (
             <Image
               source={require('../../assets/brand/brand-logo.png')}
               style={{ width: logoW, height: logoW * RATIO }}

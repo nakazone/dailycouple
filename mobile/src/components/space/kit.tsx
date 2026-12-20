@@ -8,6 +8,7 @@ import { colors, font, radius, shadow, space, touch, type } from '../../theme';
 import { Sticker, type StickerKey } from '../Sticker';
 import { Icon, type IconName } from '../Icon';
 import { Button, Notice } from '../ui';
+import { useLayout } from '../../lib/layout';
 
 export function BackButton({ fallback = '/space' }: { fallback?: string }) {
   const { t } = useTranslation();
@@ -63,6 +64,7 @@ type Tint = keyof typeof colors.tint;
 /** Bloco de entrada para uma área: ícone em círculo colorido, nome e dica curta. */
 export function Tile({ icon, tint, title, hint, onPress, badge, wide }: { icon: IconName; tint: Tint; title: string; hint?: string; onPress: () => void; badge?: string | null; wide?: boolean }) {
   const c = colors.tint[tint];
+  const roomy = useLayout().wide;
   if (wide) {
     return (
       <Pressable
@@ -90,8 +92,8 @@ export function Tile({ icon, tint, title, hint, onPress, badge, wide }: { icon: 
       accessibilityRole="button"
       accessibilityLabel={[title, hint, badge].filter(Boolean).join('. ')}
       onPress={onPress}
-      style={({ pressed }) => [
-        { flexBasis: '47%', flexGrow: 1, minHeight: 124, borderRadius: radius.md, padding: space.md, gap: space.sm, backgroundColor: pressed ? colors.blush : colors.surface, transform: [{ scale: pressed ? 0.97 : 1 }] },
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
+        { flexBasis: roomy ? '30%' : '47%', flexGrow: 1, minHeight: 124, borderWidth: 1, borderColor: hovered ? colors.pink : 'transparent', borderRadius: radius.md, padding: space.md, gap: space.sm, backgroundColor: pressed ? colors.blush : colors.surface, transform: [{ scale: pressed ? 0.97 : 1 }] },
         shadow,
       ]}
     >

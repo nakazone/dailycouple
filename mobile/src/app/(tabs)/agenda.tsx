@@ -17,8 +17,10 @@ import { api } from '../../lib/api';
 import { nextVisitDays, planDay, sectionOf, weekDays, type Plan } from '../../lib/plans';
 import { useActiveSpace } from '../../state/session';
 import { colors, font, radius, space, type } from '../../theme';
+import { useFrame } from '../../lib/layout';
 
 export default function Agenda() {
+  const frame = useFrame();
   const { t } = useTranslation();
   // Tela estreita (texto ampliado ou celular pequeno): o layout se reorganiza em vez de espremer.
   const narrow = useWindowDimensions().width < 340;
@@ -60,7 +62,7 @@ export default function Agenda() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScrollView
-        contentContainerStyle={{ padding: space.lg, paddingTop: space.md, gap: space.lg }}
+        contentContainerStyle={[{ padding: space.lg, paddingTop: space.md, gap: space.lg }, frame]}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.primary} />}
       >
         <AppHeader me={me.display_name} />

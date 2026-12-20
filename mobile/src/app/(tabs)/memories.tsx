@@ -9,6 +9,7 @@ import { DateTime } from 'luxon';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MemoryTile, MomentCard } from '../../components/MomentCard';
 import { SearchField } from '../../components/SearchField';
+import { PAGE_MAX, READ_MAX, useLayout } from '../../lib/layout';
 import { currentLocale } from '../../i18n';
 import { Button, Notice, Segmented } from '../../components/ui';
 import { AppHeader } from '../../components/AppHeader';
@@ -25,6 +26,7 @@ const VIEW_KEY = 'dc.memories.view';
 
 export default function Memories() {
   const { t } = useTranslation();
+  const layout = useLayout();
   const active = useActiveSpace();
   const { space: bond } = useSession();
   const [items, setItems] = useState<MomentRow[]>([]);
@@ -96,6 +98,10 @@ export default function Memories() {
   const searching = query.trim().length >= 2;
   const list = searching ? (found ?? []) : items;
   const grid = view === 'grid';
+  // Computador: mais colunas na grade e conteúdo centralizado.
+  const cols = grid ? (layout.content >= 1240 ? 4 : layout.wide ? 3 : 2) : 1;
+  const pad = grid && list.length % cols ? Array(cols - (list.length % cols)).fill(null) : [];
+  const frame = layout.wide ? { width: '100%' as const, maxWidth: grid ? PAGE_MAX : READ_MAX, alignSelf: 'center' as const, padding: layout.desktop ? space.xl : space.lg } : null;
   if (tab === 'letters') {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
@@ -106,19 +112,25 @@ export default function Memories() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <FlatList
-        key={view}
-        data={grid ? (list.length % 2 ? [...list, null] : list) : list}
-        keyExtractor={(m) => m?.id ?? 'spacer'}
-        numColumns={grid ? 2 : 1}
+        key={`${view}-${cols}`}
+        data={[...list, ...pad]}
+        keyExtractor={(m, i) => m?.id ?? `spacer-${i}`}
+        numColumns={cols}
         columnWrapperStyle={grid ? { gap: space.md - 4 } : undefined}
-        contentContainerStyle={{ padding: space.lg, paddingTop: space.md, gap: space.md - 4 }}
+        contentContainerStyle={[{ padding: space.lg, paddingTop: space.md, gap: space.md - 4 }, frame]}
         ListHeaderComponent={
           <View style={{ gap: space.md, marginBottom: space.sm }}>
             {head}
             {searching ? null : (
               <>
-                <Button label={t('memories.new')} icon={<Icon name="camera" size={22} color={colors.onPrimary} />} onPress={() => router.push('/moment/new')} />
-                <LinkRow icon="image" title={t('paper.link')} hint={t('paper.linkHint')} onPress={() => router.push('/memories-print')} />
+                <View style={layout.wide ? { flexDirection: 'row', alignItems: 'center', gap: space.md } : { gap: space.md }}>
+                  <View style={layout.wide ? { flex: 1 } : null}>
+                    <Button label={t('memories.new')} icon={<Icon name="camera" size={22} color={colors.onPrimary} />} onPress={() => router.push('/moment/new')} />
+                  </View>
+                  <View style={layout.wide ? { flex: 1 } : null}>
+                    <LinkRow icon="image" title={t('paper.link')} hint={t('paper.linkHint')} onPress={() => router.push('/memories-print')} />
+                  </View>
+                </View>
                 <RecapCard
                   zone={active.me.time_zone}
                   since={bond?.status === 'active' ? bond.activated_at : null}

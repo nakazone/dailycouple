@@ -95,6 +95,7 @@ const enUS: Strings = {
       rate_limited: 'Too many attempts. Wait a bit and try again.',
     },
   },
+  desktop: { nav: 'Main menu', question: 'Question of the day', doodle: 'Note for {{name}}', letters: 'Letters', newMoment: 'New moment', shortcuts: 'Shortcuts', account: 'Account and settings', side: 'Right now' },
   tabs: { today: 'Today', agenda: 'Agenda', space: 'Us', memories: 'Moments' },
   agenda: {
     title: 'Our week',
