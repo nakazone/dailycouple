@@ -262,11 +262,9 @@ STICKER_LOOK = {
 }
 
 
-def sticker(k, label, cls=''):
-    bg, fg, tilt = STICKER_LOOK[k]
-    pill = '' if bg in ('#FFFFFF', '#FFF0F4') else ' pill'
-    return (f'<span class="sticker s-{k} {cls}" aria-hidden="true">'
-            f'<span class="sym{pill}"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>{escape(label)}</b></span>')
+def sticker(k, label, cls='', lang='pt'):
+    # Figurinha recortada (tools/site/stickers.py): laço oficial + palavra, contorno branco.
+    return f'<img class="sticker-img s-{k} {cls}" src="/img/stickers/{k}-{lang}.webp" alt="{'' if 'float' in cls else escape(label)}" height="110" loading="lazy" decoding="async">'
 
 
 def credit(L, cls=''):
@@ -331,8 +329,8 @@ def home(L):
     faq = ''.join(f'<details class="reveal"><summary>{escape(q)}</summary><div class="ans"><p>{escape(a)}</p></div></details>' for q, a in L['faq'])
     notes = ''.join(f'<span>{escape(n)}</span>' for n in L['notes'])
     keys = list(STICKER_LOOK)
-    wall = ''.join(f'<li>{sticker(k, L["stickers"][k])}</li>' for k in keys)
-    floats = ''.join(sticker(k, L['stickers'][k], f'float f{n}') for n, k in enumerate(['te_amo', 'saudade', 'falta_pouco']))
+    wall = ''.join(f'<li>{sticker(k, L["stickers"][k], lang=s)}</li>' for k in keys)
+    floats = ''.join(sticker(k, L['stickers'][k], f'float f{n}', lang=s) for n, k in enumerate(['te_amo', 'saudade', 'falta_pouco']))
     return head(L, L['title'], L['description'], L['home'], L['other_home']) + topbar(L) + f'''<div class="progress" aria-hidden="true"><i></i></div>
 <main id="main">
 <section class="hero">

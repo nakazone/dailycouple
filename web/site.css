@@ -384,3 +384,27 @@ footer nav { margin-left: 0; }
   .wall-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 4px; }
   .wall-grid .sticker { --size: 70px; }
 }
+
+/* Figurinhas recortadas em imagem (20/12/2026, pedido de Naka: sem fundo quadrado) */
+.sticker-img { display: block; height: var(--h, 110px); width: auto; transform: rotate(var(--tilt, 0deg)); }
+.phones .sticker-img.float { position: absolute; --h: 104px; }
+.phones .float.f0 { right: -60px; top: 58%; }
+.phones .float.f1 { left: -56px; top: 44%; }
+.phones .float.f2 { left: 30%; bottom: -8px; }
+.wall-grid { grid-template-columns: repeat(2, 1fr); gap: 18px 10px; }
+.wall-grid li { display: grid; place-items: center; }
+.wall-grid li:nth-child(even) { margin-top: 0; }
+.wall-grid li:nth-child(4n+2), .wall-grid li:nth-child(4n+3) { margin-top: 0; }
+.wall-grid .sticker-img { --h: 118px; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.wall-grid .sticker-img:hover { transform: rotate(0deg) scale(1.1); }
+@media (max-width: 980px) { .phones .float.f0 { right: -6px; } .phones .float.f1 { left: -6px; } .phones .sticker-img.float { --h: 84px; } }
+@media (max-width: 560px) {
+  .wall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 6px; }
+  .wall-grid .sticker-img { --h: 86px; max-width: 100%; height: auto; max-height: 86px; }
+}
+@media (min-width: 981px) {
+  .wall-board { grid-template-columns: .8fr 1.2fr; }
+  .wall-grid { grid-template-columns: repeat(4, 1fr); gap: 26px 8px; }
+  .wall-grid li:nth-child(even) { margin-top: 34px; }
+  .wall-grid .sticker-img { --h: 104px; max-width: 100%; height: auto; max-height: 104px; }
+}
