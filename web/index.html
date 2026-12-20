@@ -40,27 +40,41 @@
     <a class="btn btn-primary btn-small" href="https://app.dailycouple.app">Abrir o app</a>
   </div>
 </header>
+<div class="progress" aria-hidden="true"><i></i></div>
 <main id="main">
 <section class="hero">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="wrap">
-    <div>
-      <h1>Perto, <em>mesmo longe.</em></h1>
-      <p class="lead">O DailyCouple é feito para casais que vivem em cidades, países ou fusos diferentes. Os dois relógios, a melhor hora de conversar, um momento por dia e a contagem até o reencontro, num lugar só de vocês.</p>
-      <div class="cta">
-        <a class="btn btn-primary" href="https://app.dailycouple.app">Começar grátis no navegador</a>
+    <div class="hero-copy">
+      <p class="hero-badge reveal"><span class="credit ">Um app desenvolvido por <span class="allin-word">All In</span></span></p>
+      <h1 class="split"><span class="w"><span style="--i:0">Perto,</span></span> <em><span class="w"><span style="--i:1">mesmo</span></span> <span class="w"><span style="--i:2">longe.</span></span></em></h1>
+      <p class="lead reveal" style="--d:3">O DailyCouple é feito para casais que vivem em cidades, países ou fusos diferentes. Os dois relógios, a melhor hora de conversar, um momento por dia e a contagem até o reencontro, num lugar só de vocês.</p>
+      <div class="cta reveal" style="--d:4">
+        <a class="btn btn-primary magnetic" href="https://app.dailycouple.app"><span>Começar grátis no navegador</span></a>
         <a class="btn btn-ghost" href="#como-funciona">Ver como funciona</a>
       </div>
-      <p class="note"><span>Grátis de verdade</span><span>Sem anúncios</span><span>Português e inglês</span><span>iPhone e Android em breve</span></p>
+      <p class="note reveal" style="--d:5"><span>Grátis de verdade</span><span>Sem anúncios</span><span>Português e inglês</span><span>iPhone e Android em breve</span></p>
     </div>
-    <div class="phones" aria-hidden="false">
-      <div class="phone p1"><img src="/img/pergunta-pt.webp" alt="Pergunta do dia no DailyCouple" width="780" height="1560" fetchpriority="high" decoding="async"></div>
-      <div class="phone p2"><img src="/img/hoje-pt.webp" alt="Tela Hoje do DailyCouple com os relógios do casal e a contagem até o reencontro" width="780" height="1560" fetchpriority="high" decoding="async"></div>
+    <div class="phones" data-parallax>
+      <div class="phone p1 layer" data-depth="-14"><img src="/img/pergunta-pt.webp" alt="Pergunta do dia no DailyCouple" width="780" height="1560" fetchpriority="high"></div>
+      <div class="phone p2 layer" data-depth="22">
+        <video class="screen-video" autoplay muted loop playsinline preload="auto" poster="/img/hoje-pt.webp" aria-label="Tela Hoje do DailyCouple com os relógios do casal e a contagem até o reencontro" width="780" height="1560">
+          <source src="/media/hoje-pt.mp4" type="video/mp4">
+          <source src="/media/hoje-pt.webm" type="video/webm">
+        </video>
+      </div>
+      <div class="layer stickers" data-depth="40"><span class="sticker float f0" style="--sbg:#CC4055;--fg:#FFFFFF;--tilt:5deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Te amo</b></span><span class="sticker float f1" style="--sbg:#FFF0F4;--fg:#B03449;--tilt:-6deg" aria-hidden="true"><span class="sym"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Saudade</b></span><span class="sticker float f2" style="--sbg:#ECA1B7;--fg:#352A30;--tilt:-5deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Falta pouco</b></span></div>
     </div>
   </div>
 </section>
 
-<section class="strip" aria-label="Os dois relógios">
-  <div class="wrap"><ul><li><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><strong>Os dois relógios</strong><p>A hora de cada um, sempre à vista, e o dia certo quando o outro já está no amanhã.</p></li><li><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><strong>A melhor hora de falar</strong><p>O app cruza os horários em que cada um está acordado e mostra a janela que serve para os dois.</p></li><li><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M10 16l2 2 4-4"/></svg></span><strong>Planos sem confusão de fuso</strong><p>Combinem um encontro e cada um vê no próprio horário. Remarcar sempre pede um novo sim.</p></li><li><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span><strong>Contagem até o reencontro</strong><p>Os dias até a próxima visita, com a lista de preparativos da viagem.</p></li></ul></div>
+<section class="marquee" aria-label="O que cabe no DailyCouple">
+  <div class="mq-row"><div class="mq-track"><span class="sticker " style="--sbg:#FFF0F4;--fg:#B03449;--tilt:-6deg" aria-hidden="true"><span class="sym"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Saudade</b></span><span class="mq-word">Dois fusos, um casal</span><span class="sticker " style="--sbg:#CC4055;--fg:#FFFFFF;--tilt:5deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Te amo</b></span><span class="mq-word">Pergunta do dia</span><span class="sticker " style="--sbg:#F8F0EA;--fg:#352A30;--tilt:-3deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Bom dia</b></span><span class="mq-word">Bilhete desenhado</span><span class="sticker " style="--sbg:#352A30;--fg:#FFF0F4;--tilt:6deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Boa noite</b></span><span class="mq-word">Contagem até o reencontro</span><span class="sticker " style="--sbg:#ECA1B7;--fg:#352A30;--tilt:-5deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Falta pouco</b></span><span class="mq-word">Cartas para abrir depois</span><span class="sticker " style="--sbg:#FFFFFF;--fg:#B03449;--tilt:3deg" aria-hidden="true"><span class="sym"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Cheguei bem</b></span><span class="mq-word">A melhor hora de falar</span><span class="sticker " style="--sbg:#F3E8DC;--fg:#B03449;--tilt:-4deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Orgulho de você</b></span><span class="mq-word">Dois fusos, um casal</span><span class="sticker " style="--sbg:#FBDCE5;--fg:#B03449;--tilt:4deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Abraço apertado</b></span><span class="mq-word">Pergunta do dia</span><span class="sticker " style="--sbg:#FFF0F4;--fg:#B03449;--tilt:-6deg" aria-hidden="true"><span class="sym"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Saudade</b></span><span class="mq-word">Dois fusos, um casal</span><span class="sticker " style="--sbg:#CC4055;--fg:#FFFFFF;--tilt:5deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Te amo</b></span><span class="mq-word">Pergunta do dia</span><span class="sticker " style="--sbg:#F8F0EA;--fg:#352A30;--tilt:-3deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Bom dia</b></span><span class="mq-word">Bilhete desenhado</span><span class="sticker " style="--sbg:#352A30;--fg:#FFF0F4;--tilt:6deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Boa noite</b></span><span class="mq-word">Contagem até o reencontro</span><span class="sticker " style="--sbg:#ECA1B7;--fg:#352A30;--tilt:-5deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Falta pouco</b></span><span class="mq-word">Cartas para abrir depois</span><span class="sticker " style="--sbg:#FFFFFF;--fg:#B03449;--tilt:3deg" aria-hidden="true"><span class="sym"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Cheguei bem</b></span><span class="mq-word">A melhor hora de falar</span><span class="sticker " style="--sbg:#F3E8DC;--fg:#B03449;--tilt:-4deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Orgulho de você</b></span><span class="mq-word">Dois fusos, um casal</span><span class="sticker " style="--sbg:#FBDCE5;--fg:#B03449;--tilt:4deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Abraço apertado</b></span><span class="mq-word">Pergunta do dia</span></div></div>
+  <div class="mq-row reverse"><div class="mq-track"><span class="mq-word alt">A melhor hora de falar</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Cartas para abrir depois</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Contagem até o reencontro</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Bilhete desenhado</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Pergunta do dia</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Dois fusos, um casal</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Dois fusos, um casal</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Pergunta do dia</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Bilhete desenhado</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Contagem até o reencontro</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Cartas para abrir depois</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">A melhor hora de falar</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">A melhor hora de falar</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Cartas para abrir depois</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Contagem até o reencontro</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Bilhete desenhado</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Pergunta do dia</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Dois fusos, um casal</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Dois fusos, um casal</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Pergunta do dia</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Bilhete desenhado</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Contagem até o reencontro</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Cartas para abrir depois</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">A melhor hora de falar</span><span class="mq-heart" aria-hidden="true">♡</span></div></div>
+</section>
+
+<section class="strip">
+  <div class="wrap"><ul><li class="reveal" style="--d:0"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><strong>Os dois relógios</strong><p>A hora de cada um, sempre à vista, e o dia certo quando o outro já está no amanhã.</p></li><li class="reveal" style="--d:1"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><strong>A melhor hora de falar</strong><p>O app cruza os horários em que cada um está acordado e mostra a janela que serve para os dois.</p></li><li class="reveal" style="--d:2"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M10 16l2 2 4-4"/></svg></span><strong>Planos sem confusão de fuso</strong><p>Combinem um encontro e cada um vê no próprio horário. Remarcar sempre pede um novo sim.</p></li><li class="reveal" style="--d:3"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span><strong>Contagem até o reencontro</strong><p>Os dias até a próxima visita, com a lista de preparativos da viagem.</p></li></ul></div>
 </section>
 
 <section class="section" id="recursos">
@@ -70,53 +84,22 @@
       <h2>Pequenos gestos, todos os dias</h2>
       <p class="lead">Nada de feed infinito nem de metas que viram cobrança. Só o que ajuda vocês a se sentirem perto.</p>
     </div>
-    <article class="feature reveal">
-      <div class="media"><div class="phone "><img src="/img/hoje-pt.webp" alt="Um começo de dia que já sabe onde o outro está" width="780" height="1560" loading="lazy" decoding="async"></div></div>
-      <div>
-        <p class="eyebrow">Hoje</p>
-        <h3>Um começo de dia que já sabe onde o outro está</h3>
-        <p>A tela Hoje junta a foto de vocês, os dois relógios, a melhor hora para conversar e um passo simples para o dia.</p>
-        <ul class="checks"><li>Contagem até o próximo encontro</li><li>Status rápido: dormindo, trabalhando, com saudade…</li><li>“Pensando em você” com um toque</li></ul>
+    <div class="story">
+      <div class="story-text"><article class="story-step" data-step="0"><p class="eyebrow">Hoje</p><h3>Um começo de dia que já sabe onde o outro está</h3><p>A tela Hoje junta a foto de vocês, os dois relógios, a melhor hora para conversar e um passo simples para o dia.</p><ul class="checks"><li>Contagem até o próximo encontro</li><li>Status rápido: dormindo, trabalhando, com saudade…</li><li>“Pensando em você” com um toque</li></ul></article><article class="story-step" data-step="1"><p class="eyebrow">Pergunta do dia</p><h3>Conversas que não cabem no “e aí, tudo bem?”</h3><p>São 156 perguntas por tema. A resposta do outro só aparece depois que você responde a sua, e aí vocês conversam ali mesmo.</p><ul class="checks"><li>Perguntas leves, profundas e de distância</li><li>Pular uma pergunta quando não for o dia</li><li>Lembrar o par de responder, sem pressão</li></ul></article><article class="story-step" data-step="2"><p class="eyebrow">Bilhete desenhado</p><h3>Um rabisco que chega no Hoje do outro</h3><p>Desenhe um coração, escreva “bom dia” ou mande uma figurinha da marca. Fica no Hoje do seu par por 48 horas.</p><ul class="checks"><li>Desenho à mão livre com desfazer</li><li>8 figurinhas do DailyCouple</li><li>Responder com outro desenho</li></ul></article><article class="story-step" data-step="3"><p class="eyebrow">Momentos e cartas</p><h3>A história de vocês, guardada com cuidado</h3><p>Fotos e recados do dia viram um álbum a dois, com busca, linha do tempo e um resumo de cada mês. Cartas podem ficar trancadas até a data certa.</p><ul class="checks"><li>Reações com figurinha</li><li>Cartas para abrir depois</li><li>Fotolivro para imprimir ou salvar em PDF</li></ul></article><article class="story-step" data-step="4"><p class="eyebrow">Nosso espaço</p><h3>Tudo o que vocês planejam e sonham juntos</h3><p>Desejos, surpresas que ficam em segredo até a revelação, tarefas e rituais, desafios a dois, músicas e séries para acompanhar juntos.</p><ul class="checks"><li>Surpresas nunca vazam antes da hora</li><li>Ideias prontas de encontros</li><li>Spotify e Trakt quando vocês quiserem conectar</li></ul></article></div>
+      <div class="story-stage" aria-hidden="true">
+        <div class="stage-sticky">
+          <div class="halo"></div>
+          <div class="phone big"><img class="screen on" data-screen="0" src="/img/hoje-pt.webp" alt="Um começo de dia que já sabe onde o outro está" width="780" height="1560" loading="lazy" decoding="async"><img class="screen" data-screen="1" src="/img/pergunta-pt.webp" alt="Conversas que não cabem no “e aí, tudo bem?”" width="780" height="1560" loading="lazy" decoding="async"><img class="screen" data-screen="2" src="/img/hoje-bilhete-pt.webp" alt="Um rabisco que chega no Hoje do outro" width="780" height="1560" loading="lazy" decoding="async"><img class="screen" data-screen="3" src="/img/momentos-pt.webp" alt="A história de vocês, guardada com cuidado" width="780" height="1560" loading="lazy" decoding="async"><img class="screen" data-screen="4" src="/img/nos-pt.webp" alt="Tudo o que vocês planejam e sonham juntos" width="780" height="1560" loading="lazy" decoding="async"></div>
+          <div class="dots"><i data-dot="0" class=on></i><i data-dot="1"></i><i data-dot="2"></i><i data-dot="3"></i><i data-dot="4"></i></div>
+        </div>
       </div>
-    </article>
-    <article class="feature reveal flip">
-      <div class="media"><div class="phone "><img src="/img/pergunta-pt.webp" alt="Conversas que não cabem no “e aí, tudo bem?”" width="780" height="1560" loading="lazy" decoding="async"></div></div>
-      <div>
-        <p class="eyebrow">Pergunta do dia</p>
-        <h3>Conversas que não cabem no “e aí, tudo bem?”</h3>
-        <p>São 156 perguntas por tema. A resposta do outro só aparece depois que você responde a sua, e aí vocês conversam ali mesmo.</p>
-        <ul class="checks"><li>Perguntas leves, profundas e de distância</li><li>Pular uma pergunta quando não for o dia</li><li>Lembrar o par de responder, sem pressão</li></ul>
-      </div>
-    </article>
-    <article class="feature reveal">
-      <div class="media"><div class="phone "><img src="/img/hoje-bilhete-pt.webp" alt="Um rabisco que chega no Hoje do outro" width="780" height="1560" loading="lazy" decoding="async"></div></div>
-      <div>
-        <p class="eyebrow">Bilhete desenhado</p>
-        <h3>Um rabisco que chega no Hoje do outro</h3>
-        <p>Desenhe um coração, escreva “bom dia” ou mande uma figurinha da marca. Fica no Hoje do seu par por 48 horas.</p>
-        <ul class="checks"><li>Desenho à mão livre com desfazer</li><li>8 figurinhas do DailyCouple</li><li>Responder com outro desenho</li></ul>
-      </div>
-    </article>
-    <article class="feature reveal flip">
-      <div class="media"><div class="phone "><img src="/img/momentos-pt.webp" alt="A história de vocês, guardada com cuidado" width="780" height="1560" loading="lazy" decoding="async"></div></div>
-      <div>
-        <p class="eyebrow">Momentos e cartas</p>
-        <h3>A história de vocês, guardada com cuidado</h3>
-        <p>Fotos e recados do dia viram um álbum a dois, com busca, linha do tempo e um resumo de cada mês. Cartas podem ficar trancadas até a data certa.</p>
-        <ul class="checks"><li>Reações com figurinha</li><li>Cartas para abrir depois</li><li>Fotolivro para imprimir ou salvar em PDF</li></ul>
-      </div>
-    </article>
-    <article class="feature reveal">
-      <div class="media"><div class="phone "><img src="/img/nos-pt.webp" alt="Tudo o que vocês planejam e sonham juntos" width="780" height="1560" loading="lazy" decoding="async"></div></div>
-      <div>
-        <p class="eyebrow">Nosso espaço</p>
-        <h3>Tudo o que vocês planejam e sonham juntos</h3>
-        <p>Desejos, surpresas que ficam em segredo até a revelação, tarefas e rituais, desafios a dois, músicas e séries para acompanhar juntos.</p>
-        <ul class="checks"><li>Surpresas nunca vazam antes da hora</li><li>Ideias prontas de encontros</li><li>Spotify e Trakt quando vocês quiserem conectar</li></ul>
-      </div>
-    </article>
-    
+    </div>
+    <div class="stack"><article class="feature reveal"><div class="media"><div class="phone "><img src="/img/hoje-pt.webp" alt="Um começo de dia que já sabe onde o outro está" width="780" height="1560" loading="lazy" decoding="async"></div></div><div><p class="eyebrow">Hoje</p><h3>Um começo de dia que já sabe onde o outro está</h3><p>A tela Hoje junta a foto de vocês, os dois relógios, a melhor hora para conversar e um passo simples para o dia.</p><ul class="checks"><li>Contagem até o próximo encontro</li><li>Status rápido: dormindo, trabalhando, com saudade…</li><li>“Pensando em você” com um toque</li></ul></div></article><article class="feature reveal"><div class="media"><div class="phone "><img src="/img/pergunta-pt.webp" alt="Conversas que não cabem no “e aí, tudo bem?”" width="780" height="1560" loading="lazy" decoding="async"></div></div><div><p class="eyebrow">Pergunta do dia</p><h3>Conversas que não cabem no “e aí, tudo bem?”</h3><p>São 156 perguntas por tema. A resposta do outro só aparece depois que você responde a sua, e aí vocês conversam ali mesmo.</p><ul class="checks"><li>Perguntas leves, profundas e de distância</li><li>Pular uma pergunta quando não for o dia</li><li>Lembrar o par de responder, sem pressão</li></ul></div></article><article class="feature reveal"><div class="media"><div class="phone "><img src="/img/hoje-bilhete-pt.webp" alt="Um rabisco que chega no Hoje do outro" width="780" height="1560" loading="lazy" decoding="async"></div></div><div><p class="eyebrow">Bilhete desenhado</p><h3>Um rabisco que chega no Hoje do outro</h3><p>Desenhe um coração, escreva “bom dia” ou mande uma figurinha da marca. Fica no Hoje do seu par por 48 horas.</p><ul class="checks"><li>Desenho à mão livre com desfazer</li><li>8 figurinhas do DailyCouple</li><li>Responder com outro desenho</li></ul></div></article><article class="feature reveal"><div class="media"><div class="phone "><img src="/img/momentos-pt.webp" alt="A história de vocês, guardada com cuidado" width="780" height="1560" loading="lazy" decoding="async"></div></div><div><p class="eyebrow">Momentos e cartas</p><h3>A história de vocês, guardada com cuidado</h3><p>Fotos e recados do dia viram um álbum a dois, com busca, linha do tempo e um resumo de cada mês. Cartas podem ficar trancadas até a data certa.</p><ul class="checks"><li>Reações com figurinha</li><li>Cartas para abrir depois</li><li>Fotolivro para imprimir ou salvar em PDF</li></ul></div></article><article class="feature reveal"><div class="media"><div class="phone "><img src="/img/nos-pt.webp" alt="Tudo o que vocês planejam e sonham juntos" width="780" height="1560" loading="lazy" decoding="async"></div></div><div><p class="eyebrow">Nosso espaço</p><h3>Tudo o que vocês planejam e sonham juntos</h3><p>Desejos, surpresas que ficam em segredo até a revelação, tarefas e rituais, desafios a dois, músicas e séries para acompanhar juntos.</p><ul class="checks"><li>Surpresas nunca vazam antes da hora</li><li>Ideias prontas de encontros</li><li>Spotify e Trakt quando vocês quiserem conectar</li></ul></div></article></div>
   </div>
+</section>
+
+<section class="numbers">
+  <div class="wrap"><div class="num reveal" style="--d:0"><strong data-count="156" data-prefix="">156</strong><span>perguntas para conversar de verdade</span></div><div class="num reveal" style="--d:1"><strong data-count="8" data-prefix="">8</strong><span>figurinhas para dizer tudo num toque</span></div><div class="num reveal" style="--d:2"><strong data-count="2" data-prefix="">2</strong><span>relógios sempre à vista</span></div><div class="num reveal" style="--d:3"><strong data-count="0" data-prefix="R$ ">R$ 0</strong><span>por todas as funções, para sempre</span></div></div>
 </section>
 
 <section class="section desktop" id="computador">
@@ -126,9 +109,9 @@
       <h2>Também na tela grande</h2>
       <p class="lead">Abra app.dailycouple.app no computador e tenha tudo em duas colunas, com menu lateral. No celular, funciona direto no navegador e pode ir para a tela de início.</p>
     </div>
-    <div class="browser reveal">
+    <div class="browser reveal" data-scrollshot>
       <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>app.dailycouple.app</span></div>
-      <img src="/img/desktop-pt.webp" alt="DailyCouple aberto no computador, com menu lateral e a tela Hoje em duas colunas" width="1600" height="1000" loading="lazy" decoding="async">
+      <div class="viewport"><img src="/img/desktop-full-pt.webp" alt="DailyCouple aberto no computador, com menu lateral e a tela Hoje em duas colunas" width="1600" height="1796" loading="lazy" decoding="async"></div>
     </div>
   </div>
 </section>
@@ -136,12 +119,13 @@
 <section class="section">
   <div class="wrap">
     <div class="free reveal">
+      <div class="shine" aria-hidden="true"></div>
       <div>
         <p class="eyebrow">Sem pegadinha</p>
         <h2>Grátis. Todas as funções.</h2>
         <p>A maior reclamação sobre apps de casal é cobrança escondida. Aqui não existe plano pago, assinatura nem moeda virtual.</p>
       </div>
-      <ul><li>Sem assinatura<small>Nenhuma função fica atrás de um paywall.</small></li><li>Sem anúncios<small>O espaço de vocês não é vitrine.</small></li><li>Sem sequência paga<small>Ninguém perde nada por um dia corrido.</small></li></ul>
+      <ul><li class="reveal" style="--d:0">Sem assinatura<small>Nenhuma função fica atrás de um paywall.</small></li><li class="reveal" style="--d:1">Sem anúncios<small>O espaço de vocês não é vitrine.</small></li><li class="reveal" style="--d:2">Sem sequência paga<small>Ninguém perde nada por um dia corrido.</small></li></ul>
     </div>
   </div>
 </section>
@@ -153,7 +137,7 @@
       <h2>O que é de vocês fica com vocês</h2>
       <p class="lead">Cada escolha do app parte de uma ideia simples: confiança se constrói com clareza.</p>
     </div>
-    <div class="cards"><div class="card reveal"><h3>Avisos discretos</h3><p>A tela bloqueada mostra só que chegou algo novo, nunca o conteúdo. E nada de avisos de madrugada no seu fuso.</p></div><div class="card reveal"><h3>Localização só se você quiser</h3><p>Você escolhe quando compartilhar e por quanto tempo. O ponto é aproximado, sem trilha, e para quando você decidir.</p></div><div class="card reveal"><h3>Seus dados nas suas mãos</h3><p>Exporte tudo em um arquivo quando quiser. Encerrar o vínculo ou excluir a conta é simples e definitivo.</p></div></div>
+    <div class="cards"><div class="card reveal tilt" style="--d:0"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.27 21a2 2 0 0 0 3.46 0M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></svg></span><h3>Avisos discretos</h3><p>A tela bloqueada mostra só que chegou algo novo, nunca o conteúdo. E nada de avisos de madrugada no seu fuso.</p></div><div class="card reveal tilt" style="--d:1"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span><h3>Localização só se você quiser</h3><p>Você escolhe quando compartilhar e por quanto tempo. O ponto é aproximado, sem trilha, e para quando você decidir.</p></div><div class="card reveal tilt" style="--d:2"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/></svg></span><h3>Seus dados nas suas mãos</h3><p>Exporte tudo em um arquivo quando quiser. Encerrar o vínculo ou excluir a conta é simples e definitivo.</p></div></div>
   </div>
 </section>
 
@@ -163,7 +147,7 @@
       <p class="eyebrow">Como funciona</p>
       <h2>Em três passos</h2>
     </div>
-    <ol class="steps"><li class="reveal"><strong>Crie sua conta</strong><p>Entre com seu e-mail, sem senha: o app manda um código. Leva menos de um minuto.</p></li><li class="reveal"><strong>Convide seu par</strong><p>Mande o link ou o código. Quem convidou confirma que é a pessoa certa antes de conectar.</p></li><li class="reveal"><strong>Fiquem perto</strong><p>Compartilhem o primeiro momento, respondam a pergunta do dia e marquem o próximo encontro.</p></li></ol>
+    <ol class="steps"><span class="line" aria-hidden="true"></span><li class="reveal" style="--d:0"><strong>Crie sua conta</strong><p>Entre com seu e-mail, sem senha: o app manda um código. Leva menos de um minuto.</p></li><li class="reveal" style="--d:1"><strong>Convide seu par</strong><p>Mande o link ou o código. Quem convidou confirma que é a pessoa certa antes de conectar.</p></li><li class="reveal" style="--d:2"><strong>Fiquem perto</strong><p>Compartilhem o primeiro momento, respondam a pergunta do dia e marquem o próximo encontro.</p></li></ol>
   </div>
 </section>
 
@@ -173,25 +157,35 @@
       <p class="eyebrow">Perguntas</p>
       <h2>Perguntas frequentes</h2>
     </div>
-    <div class="faq"><details><summary>É grátis mesmo?</summary><p>Sim. Todas as funções são gratuitas, sem anúncios e sem assinatura. Não existe versão paga escondida.</p></details><details><summary>Preciso instalar alguma coisa?</summary><p>Não. O DailyCouple funciona no navegador, no celular e no computador. No iPhone, adicione à Tela de Início para receber avisos. Os apps para iPhone e Android estão a caminho.</p></details><details><summary>Funciona com fusos e horários de verão diferentes?</summary><p>Sim, esse é o centro do app. Cada um vê relógios, planos e lembretes no próprio fuso, inclusive quando um já está no dia seguinte.</p></details><details><summary>Meu par consegue ver onde estou?</summary><p>Só se você ligar o compartilhamento, pelo tempo que escolher. A posição é aproximada, sem histórico de trajeto.</p></details><details><summary>E se a gente terminar?</summary><p>Qualquer um pode encerrar o vínculo. O espaço compartilhado deixa de ser acessível e cada um pode exportar o que é seu antes.</p></details><details><summary>Em quais idiomas?</summary><p>Português e inglês. Cada pessoa usa o idioma que preferir, mesmo no mesmo casal.</p></details></div>
+    <div class="faq"><details class="reveal"><summary>É grátis mesmo?</summary><div class="ans"><p>Sim. Todas as funções são gratuitas, sem anúncios e sem assinatura. Não existe versão paga escondida.</p></div></details><details class="reveal"><summary>Preciso instalar alguma coisa?</summary><div class="ans"><p>Não. O DailyCouple funciona no navegador, no celular e no computador. No iPhone, adicione à Tela de Início para receber avisos. Os apps para iPhone e Android estão a caminho.</p></div></details><details class="reveal"><summary>Funciona com fusos e horários de verão diferentes?</summary><div class="ans"><p>Sim, esse é o centro do app. Cada um vê relógios, planos e lembretes no próprio fuso, inclusive quando um já está no dia seguinte.</p></div></details><details class="reveal"><summary>Meu par consegue ver onde estou?</summary><div class="ans"><p>Só se você ligar o compartilhamento, pelo tempo que escolher. A posição é aproximada, sem histórico de trajeto.</p></div></details><details class="reveal"><summary>E se a gente terminar?</summary><div class="ans"><p>Qualquer um pode encerrar o vínculo. O espaço compartilhado deixa de ser acessível e cada um pode exportar o que é seu antes.</p></div></details><details class="reveal"><summary>Em quais idiomas?</summary><div class="ans"><p>Português e inglês. Cada pessoa usa o idioma que preferir, mesmo no mesmo casal.</p></div></details></div>
   </div>
 </section>
 
 <section class="final">
+  <div class="hearts" aria-hidden="true"><i style="--x:8%;--t:0s;--s:1"></i><i style="--x:22%;--t:2.4s;--s:0.7"></i><i style="--x:37%;--t:1.2s;--s:1.2"></i><i style="--x:55%;--t:3.1s;--s:0.8"></i><i style="--x:70%;--t:0.6s;--s:1"></i><i style="--x:84%;--t:2s;--s:0.6"></i><i style="--x:93%;--t:3.6s;--s:0.9"></i></div>
   <div class="wrap reveal">
-    <img class="symbol" src="/brand/symbol.png" alt="" width="120" height="51" loading="lazy">
+    <div class="signature">
+      <video class="sig-video" muted playsinline preload="none" width="960" height="540" aria-hidden="true" data-play-on-view>
+        <source src="/media/escrita.mp4" type="video/mp4">
+        <source src="/media/escrita.webm" type="video/webm">
+      </video>
+      <img class="sig-static" src="/brand/logo-white.png" alt="" width="420" height="89">
+    </div>
     <h2>Comecem hoje o próximo capítulo</h2>
     <p class="lead">Crie sua conta, convide seu par e mandem o primeiro momento.</p>
-    <div class="cta"><a class="btn btn-primary" href="https://app.dailycouple.app">Começar grátis no navegador</a></div>
+    <div class="cta"><a class="btn btn-primary magnetic" href="https://app.dailycouple.app"><span>Começar grátis no navegador</span></a></div>
   </div>
 </section>
 </main>
 <footer>
   <div class="wrap">
-    <img class="logo-light" src="/brand/logo.png" alt="DailyCouple" width="132" height="28">
-    <img class="logo-dark" src="/brand/logo-white.png" alt="DailyCouple" width="132" height="28">
-    <span>Feito para casais a distância. © 2026 DailyCouple</span>
+    <div class="foot-brand">
+      <img class="logo-light" src="/brand/logo.png" alt="DailyCouple" width="132" height="28">
+      <img class="logo-dark" src="/brand/logo-white.png" alt="DailyCouple" width="132" height="28">
+      <span>Feito para casais a distância. © 2026 DailyCouple</span>
+    </div>
     <nav aria-label="Rodapé"><a href="/privacidade">Privacidade</a><a href="/termos">Termos</a><a href="https://app.dailycouple.app">Abrir o app</a><a href="/en/" hreflang="en" lang="en">English</a></nav>
+    <span class="credit foot-credit">Um app desenvolvido por <span class="allin-word">All In</span></span>
   </div>
 </footer>
 <script src="/site.js" defer></script>

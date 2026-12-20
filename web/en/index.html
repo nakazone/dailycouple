@@ -40,27 +40,41 @@
     <a class="btn btn-primary btn-small" href="https://app.dailycouple.app">Open the app</a>
   </div>
 </header>
+<div class="progress" aria-hidden="true"><i></i></div>
 <main id="main">
 <section class="hero">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="wrap">
-    <div>
-      <h1>Close, <em>even far apart.</em></h1>
-      <p class="lead">DailyCouple is made for couples living in different cities, countries or time zones. Both clocks, the best time to talk, one moment a day and the countdown to your next visit, in a place that is just yours.</p>
-      <div class="cta">
-        <a class="btn btn-primary" href="https://app.dailycouple.app">Start free in your browser</a>
+    <div class="hero-copy">
+      <p class="hero-badge reveal"><span class="credit ">An app crafted by <span class="allin-word">All In</span></span></p>
+      <h1 class="split"><span class="w"><span style="--i:0">Close,</span></span> <em><span class="w"><span style="--i:1">even</span></span> <span class="w"><span style="--i:2">far</span></span> <span class="w"><span style="--i:3">apart.</span></span></em></h1>
+      <p class="lead reveal" style="--d:3">DailyCouple is made for couples living in different cities, countries or time zones. Both clocks, the best time to talk, one moment a day and the countdown to your next visit, in a place that is just yours.</p>
+      <div class="cta reveal" style="--d:4">
+        <a class="btn btn-primary magnetic" href="https://app.dailycouple.app"><span>Start free in your browser</span></a>
         <a class="btn btn-ghost" href="#how-it-works">See how it works</a>
       </div>
-      <p class="note"><span>Truly free</span><span>No ads</span><span>English and Portuguese</span><span>iPhone and Android coming soon</span></p>
+      <p class="note reveal" style="--d:5"><span>Truly free</span><span>No ads</span><span>English and Portuguese</span><span>iPhone and Android coming soon</span></p>
     </div>
-    <div class="phones" aria-hidden="false">
-      <div class="phone p1"><img src="/img/pergunta-en.webp" alt="Question of the day in DailyCouple" width="780" height="1560" fetchpriority="high" decoding="async"></div>
-      <div class="phone p2"><img src="/img/hoje-en.webp" alt="DailyCouple Today screen with both clocks and the countdown to the next visit" width="780" height="1560" fetchpriority="high" decoding="async"></div>
+    <div class="phones" data-parallax>
+      <div class="phone p1 layer" data-depth="-14"><img src="/img/pergunta-en.webp" alt="Question of the day in DailyCouple" width="780" height="1560" fetchpriority="high"></div>
+      <div class="phone p2 layer" data-depth="22">
+        <video class="screen-video" autoplay muted loop playsinline preload="auto" poster="/img/hoje-en.webp" aria-label="DailyCouple Today screen with both clocks and the countdown to the next visit" width="780" height="1560">
+          <source src="/media/hoje-en.mp4" type="video/mp4">
+          <source src="/media/hoje-en.webm" type="video/webm">
+        </video>
+      </div>
+      <div class="layer stickers" data-depth="40"><span class="sticker float f0" style="--sbg:#CC4055;--fg:#FFFFFF;--tilt:5deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Love you</b></span><span class="sticker float f1" style="--sbg:#FFF0F4;--fg:#B03449;--tilt:-6deg" aria-hidden="true"><span class="sym"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Missing you</b></span><span class="sticker float f2" style="--sbg:#ECA1B7;--fg:#352A30;--tilt:-5deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Almost there</b></span></div>
     </div>
   </div>
 </section>
 
-<section class="strip" aria-label="Both clocks">
-  <div class="wrap"><ul><li><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><strong>Both clocks</strong><p>Each other’s time, always in view, and the right day when one of you is already in tomorrow.</p></li><li><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><strong>The best time to talk</strong><p>The app matches when each of you is awake and shows the window that works for both.</p></li><li><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M10 16l2 2 4-4"/></svg></span><strong>Plans without time-zone mix-ups</strong><p>Set a date and each of you sees it in your own time. Any change needs a new yes.</p></li><li><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span><strong>Countdown to your next visit</strong><p>The days until you meet again, with a trip checklist.</p></li></ul></div>
+<section class="marquee" aria-label="What fits in DailyCouple">
+  <div class="mq-row"><div class="mq-track"><span class="sticker " style="--sbg:#FFF0F4;--fg:#B03449;--tilt:-6deg" aria-hidden="true"><span class="sym"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Missing you</b></span><span class="mq-word">Two time zones, one couple</span><span class="sticker " style="--sbg:#CC4055;--fg:#FFFFFF;--tilt:5deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Love you</b></span><span class="mq-word">Question of the day</span><span class="sticker " style="--sbg:#F8F0EA;--fg:#352A30;--tilt:-3deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Good morning</b></span><span class="mq-word">Drawn notes</span><span class="sticker " style="--sbg:#352A30;--fg:#FFF0F4;--tilt:6deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Good night</b></span><span class="mq-word">Countdown to your next visit</span><span class="sticker " style="--sbg:#ECA1B7;--fg:#352A30;--tilt:-5deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Almost there</b></span><span class="mq-word">Letters to open later</span><span class="sticker " style="--sbg:#FFFFFF;--fg:#B03449;--tilt:3deg" aria-hidden="true"><span class="sym"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Got here safe</b></span><span class="mq-word">The best time to talk</span><span class="sticker " style="--sbg:#F3E8DC;--fg:#B03449;--tilt:-4deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>So proud of you</b></span><span class="mq-word">Two time zones, one couple</span><span class="sticker " style="--sbg:#FBDCE5;--fg:#B03449;--tilt:4deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Big hug</b></span><span class="mq-word">Question of the day</span><span class="sticker " style="--sbg:#FFF0F4;--fg:#B03449;--tilt:-6deg" aria-hidden="true"><span class="sym"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Missing you</b></span><span class="mq-word">Two time zones, one couple</span><span class="sticker " style="--sbg:#CC4055;--fg:#FFFFFF;--tilt:5deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Love you</b></span><span class="mq-word">Question of the day</span><span class="sticker " style="--sbg:#F8F0EA;--fg:#352A30;--tilt:-3deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Good morning</b></span><span class="mq-word">Drawn notes</span><span class="sticker " style="--sbg:#352A30;--fg:#FFF0F4;--tilt:6deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Good night</b></span><span class="mq-word">Countdown to your next visit</span><span class="sticker " style="--sbg:#ECA1B7;--fg:#352A30;--tilt:-5deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Almost there</b></span><span class="mq-word">Letters to open later</span><span class="sticker " style="--sbg:#FFFFFF;--fg:#B03449;--tilt:3deg" aria-hidden="true"><span class="sym"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Got here safe</b></span><span class="mq-word">The best time to talk</span><span class="sticker " style="--sbg:#F3E8DC;--fg:#B03449;--tilt:-4deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>So proud of you</b></span><span class="mq-word">Two time zones, one couple</span><span class="sticker " style="--sbg:#FBDCE5;--fg:#B03449;--tilt:4deg" aria-hidden="true"><span class="sym pill"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>Big hug</b></span><span class="mq-word">Question of the day</span></div></div>
+  <div class="mq-row reverse"><div class="mq-track"><span class="mq-word alt">The best time to talk</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Letters to open later</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Countdown to your next visit</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Drawn notes</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Question of the day</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Two time zones, one couple</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Two time zones, one couple</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Question of the day</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Drawn notes</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Countdown to your next visit</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Letters to open later</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">The best time to talk</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">The best time to talk</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Letters to open later</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Countdown to your next visit</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Drawn notes</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Question of the day</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Two time zones, one couple</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Two time zones, one couple</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Question of the day</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Drawn notes</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Countdown to your next visit</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">Letters to open later</span><span class="mq-heart" aria-hidden="true">♡</span><span class="mq-word alt">The best time to talk</span><span class="mq-heart" aria-hidden="true">♡</span></div></div>
+</section>
+
+<section class="strip">
+  <div class="wrap"><ul><li class="reveal" style="--d:0"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><strong>Both clocks</strong><p>Each other’s time, always in view, and the right day when one of you is already in tomorrow.</p></li><li class="reveal" style="--d:1"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><strong>The best time to talk</strong><p>The app matches when each of you is awake and shows the window that works for both.</p></li><li class="reveal" style="--d:2"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M10 16l2 2 4-4"/></svg></span><strong>Plans without time-zone mix-ups</strong><p>Set a date and each of you sees it in your own time. Any change needs a new yes.</p></li><li class="reveal" style="--d:3"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span><strong>Countdown to your next visit</strong><p>The days until you meet again, with a trip checklist.</p></li></ul></div>
 </section>
 
 <section class="section" id="features">
@@ -70,53 +84,22 @@
       <h2>Small gestures, every day</h2>
       <p class="lead">No endless feed, no goals that turn into pressure. Just what helps you feel close.</p>
     </div>
-    <article class="feature reveal">
-      <div class="media"><div class="phone "><img src="/img/hoje-en.webp" alt="A start to the day that knows where they are" width="780" height="1560" loading="lazy" decoding="async"></div></div>
-      <div>
-        <p class="eyebrow">Today</p>
-        <h3>A start to the day that knows where they are</h3>
-        <p>Today brings together your couple photo, both clocks, the best time to talk and one simple step for the day.</p>
-        <ul class="checks"><li>Countdown to your next visit</li><li>Quick status: sleeping, at work, missing you…</li><li>“Thinking of you” in one tap</li></ul>
+    <div class="story">
+      <div class="story-text"><article class="story-step" data-step="0"><p class="eyebrow">Today</p><h3>A start to the day that knows where they are</h3><p>Today brings together your couple photo, both clocks, the best time to talk and one simple step for the day.</p><ul class="checks"><li>Countdown to your next visit</li><li>Quick status: sleeping, at work, missing you…</li><li>“Thinking of you” in one tap</li></ul></article><article class="story-step" data-step="1"><p class="eyebrow">Question of the day</p><h3>Conversations that go beyond “how was your day?”</h3><p>156 questions by theme. Your partner’s answer shows up only after you answer yours, and then you talk right there.</p><ul class="checks"><li>Light, deep and long-distance questions</li><li>Skip a question when it’s not the day</li><li>Remind your partner to answer, no pressure</li></ul></article><article class="story-step" data-step="2"><p class="eyebrow">Drawn notes</p><h3>A doodle that lands on their Today screen</h3><p>Draw a heart, write “good morning” or send a DailyCouple sticker. It stays on your partner’s Today screen for 48 hours.</p><ul class="checks"><li>Freehand drawing with undo</li><li>8 DailyCouple stickers</li><li>Reply with a drawing</li></ul></article><article class="story-step" data-step="3"><p class="eyebrow">Moments and letters</p><h3>Your story, kept with care</h3><p>Photos and notes become an album for two, with search, a timeline and a monthly recap. Letters can stay locked until the right date.</p><ul class="checks"><li>Sticker reactions</li><li>Letters to open later</li><li>Photo book to print or save as PDF</li></ul></article><article class="story-step" data-step="4"><p class="eyebrow">Our space</p><h3>Everything you plan and dream about together</h3><p>Wishes, surprises that stay secret until the reveal, tasks and rituals, challenges for two, music and shows to follow together.</p><ul class="checks"><li>Surprises never leak early</li><li>Ready-made date ideas</li><li>Spotify and Trakt when you choose to connect</li></ul></article></div>
+      <div class="story-stage" aria-hidden="true">
+        <div class="stage-sticky">
+          <div class="halo"></div>
+          <div class="phone big"><img class="screen on" data-screen="0" src="/img/hoje-en.webp" alt="A start to the day that knows where they are" width="780" height="1560" loading="lazy" decoding="async"><img class="screen" data-screen="1" src="/img/pergunta-en.webp" alt="Conversations that go beyond “how was your day?”" width="780" height="1560" loading="lazy" decoding="async"><img class="screen" data-screen="2" src="/img/hoje-bilhete-en.webp" alt="A doodle that lands on their Today screen" width="780" height="1560" loading="lazy" decoding="async"><img class="screen" data-screen="3" src="/img/momentos-en.webp" alt="Your story, kept with care" width="780" height="1560" loading="lazy" decoding="async"><img class="screen" data-screen="4" src="/img/nos-en.webp" alt="Everything you plan and dream about together" width="780" height="1560" loading="lazy" decoding="async"></div>
+          <div class="dots"><i data-dot="0" class=on></i><i data-dot="1"></i><i data-dot="2"></i><i data-dot="3"></i><i data-dot="4"></i></div>
+        </div>
       </div>
-    </article>
-    <article class="feature reveal flip">
-      <div class="media"><div class="phone "><img src="/img/pergunta-en.webp" alt="Conversations that go beyond “how was your day?”" width="780" height="1560" loading="lazy" decoding="async"></div></div>
-      <div>
-        <p class="eyebrow">Question of the day</p>
-        <h3>Conversations that go beyond “how was your day?”</h3>
-        <p>156 questions by theme. Your partner’s answer shows up only after you answer yours, and then you talk right there.</p>
-        <ul class="checks"><li>Light, deep and long-distance questions</li><li>Skip a question when it’s not the day</li><li>Remind your partner to answer, no pressure</li></ul>
-      </div>
-    </article>
-    <article class="feature reveal">
-      <div class="media"><div class="phone "><img src="/img/hoje-bilhete-en.webp" alt="A doodle that lands on their Today screen" width="780" height="1560" loading="lazy" decoding="async"></div></div>
-      <div>
-        <p class="eyebrow">Drawn notes</p>
-        <h3>A doodle that lands on their Today screen</h3>
-        <p>Draw a heart, write “good morning” or send a DailyCouple sticker. It stays on your partner’s Today screen for 48 hours.</p>
-        <ul class="checks"><li>Freehand drawing with undo</li><li>8 DailyCouple stickers</li><li>Reply with a drawing</li></ul>
-      </div>
-    </article>
-    <article class="feature reveal flip">
-      <div class="media"><div class="phone "><img src="/img/momentos-en.webp" alt="Your story, kept with care" width="780" height="1560" loading="lazy" decoding="async"></div></div>
-      <div>
-        <p class="eyebrow">Moments and letters</p>
-        <h3>Your story, kept with care</h3>
-        <p>Photos and notes become an album for two, with search, a timeline and a monthly recap. Letters can stay locked until the right date.</p>
-        <ul class="checks"><li>Sticker reactions</li><li>Letters to open later</li><li>Photo book to print or save as PDF</li></ul>
-      </div>
-    </article>
-    <article class="feature reveal">
-      <div class="media"><div class="phone "><img src="/img/nos-en.webp" alt="Everything you plan and dream about together" width="780" height="1560" loading="lazy" decoding="async"></div></div>
-      <div>
-        <p class="eyebrow">Our space</p>
-        <h3>Everything you plan and dream about together</h3>
-        <p>Wishes, surprises that stay secret until the reveal, tasks and rituals, challenges for two, music and shows to follow together.</p>
-        <ul class="checks"><li>Surprises never leak early</li><li>Ready-made date ideas</li><li>Spotify and Trakt when you choose to connect</li></ul>
-      </div>
-    </article>
-    
+    </div>
+    <div class="stack"><article class="feature reveal"><div class="media"><div class="phone "><img src="/img/hoje-en.webp" alt="A start to the day that knows where they are" width="780" height="1560" loading="lazy" decoding="async"></div></div><div><p class="eyebrow">Today</p><h3>A start to the day that knows where they are</h3><p>Today brings together your couple photo, both clocks, the best time to talk and one simple step for the day.</p><ul class="checks"><li>Countdown to your next visit</li><li>Quick status: sleeping, at work, missing you…</li><li>“Thinking of you” in one tap</li></ul></div></article><article class="feature reveal"><div class="media"><div class="phone "><img src="/img/pergunta-en.webp" alt="Conversations that go beyond “how was your day?”" width="780" height="1560" loading="lazy" decoding="async"></div></div><div><p class="eyebrow">Question of the day</p><h3>Conversations that go beyond “how was your day?”</h3><p>156 questions by theme. Your partner’s answer shows up only after you answer yours, and then you talk right there.</p><ul class="checks"><li>Light, deep and long-distance questions</li><li>Skip a question when it’s not the day</li><li>Remind your partner to answer, no pressure</li></ul></div></article><article class="feature reveal"><div class="media"><div class="phone "><img src="/img/hoje-bilhete-en.webp" alt="A doodle that lands on their Today screen" width="780" height="1560" loading="lazy" decoding="async"></div></div><div><p class="eyebrow">Drawn notes</p><h3>A doodle that lands on their Today screen</h3><p>Draw a heart, write “good morning” or send a DailyCouple sticker. It stays on your partner’s Today screen for 48 hours.</p><ul class="checks"><li>Freehand drawing with undo</li><li>8 DailyCouple stickers</li><li>Reply with a drawing</li></ul></div></article><article class="feature reveal"><div class="media"><div class="phone "><img src="/img/momentos-en.webp" alt="Your story, kept with care" width="780" height="1560" loading="lazy" decoding="async"></div></div><div><p class="eyebrow">Moments and letters</p><h3>Your story, kept with care</h3><p>Photos and notes become an album for two, with search, a timeline and a monthly recap. Letters can stay locked until the right date.</p><ul class="checks"><li>Sticker reactions</li><li>Letters to open later</li><li>Photo book to print or save as PDF</li></ul></div></article><article class="feature reveal"><div class="media"><div class="phone "><img src="/img/nos-en.webp" alt="Everything you plan and dream about together" width="780" height="1560" loading="lazy" decoding="async"></div></div><div><p class="eyebrow">Our space</p><h3>Everything you plan and dream about together</h3><p>Wishes, surprises that stay secret until the reveal, tasks and rituals, challenges for two, music and shows to follow together.</p><ul class="checks"><li>Surprises never leak early</li><li>Ready-made date ideas</li><li>Spotify and Trakt when you choose to connect</li></ul></div></article></div>
   </div>
+</section>
+
+<section class="numbers">
+  <div class="wrap"><div class="num reveal" style="--d:0"><strong data-count="156" data-prefix="">156</strong><span>questions for real conversations</span></div><div class="num reveal" style="--d:1"><strong data-count="8" data-prefix="">8</strong><span>stickers to say it all in one tap</span></div><div class="num reveal" style="--d:2"><strong data-count="2" data-prefix="">2</strong><span>clocks always in view</span></div><div class="num reveal" style="--d:3"><strong data-count="0" data-prefix="$">$0</strong><span>for every feature, forever</span></div></div>
 </section>
 
 <section class="section desktop" id="desktop">
@@ -126,9 +109,9 @@
       <h2>Made for the big screen too</h2>
       <p class="lead">Open app.dailycouple.app on your computer for a two-column layout with a side menu. On your phone it runs right in the browser and can go on your Home Screen.</p>
     </div>
-    <div class="browser reveal">
+    <div class="browser reveal" data-scrollshot>
       <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>app.dailycouple.app</span></div>
-      <img src="/img/desktop-en.webp" alt="DailyCouple open on a computer, with a side menu and the Today screen in two columns" width="1600" height="1000" loading="lazy" decoding="async">
+      <div class="viewport"><img src="/img/desktop-full-en.webp" alt="DailyCouple open on a computer, with a side menu and the Today screen in two columns" width="1600" height="1796" loading="lazy" decoding="async"></div>
     </div>
   </div>
 </section>
@@ -136,12 +119,13 @@
 <section class="section">
   <div class="wrap">
     <div class="free reveal">
+      <div class="shine" aria-hidden="true"></div>
       <div>
         <p class="eyebrow">No catch</p>
         <h2>Free. Every feature.</h2>
         <p>The biggest complaint about couple apps is hidden billing. Here there is no paid plan, no subscription and no virtual currency.</p>
       </div>
-      <ul><li>No subscription<small>No feature sits behind a paywall.</small></li><li>No ads<small>Your space is not a billboard.</small></li><li>No paid streaks<small>Nobody loses anything over a busy day.</small></li></ul>
+      <ul><li class="reveal" style="--d:0">No subscription<small>No feature sits behind a paywall.</small></li><li class="reveal" style="--d:1">No ads<small>Your space is not a billboard.</small></li><li class="reveal" style="--d:2">No paid streaks<small>Nobody loses anything over a busy day.</small></li></ul>
     </div>
   </div>
 </section>
@@ -153,7 +137,7 @@
       <h2>What’s yours stays yours</h2>
       <p class="lead">Every choice in the app starts from one idea: trust is built with clarity.</p>
     </div>
-    <div class="cards"><div class="card reveal"><h3>Discreet notifications</h3><p>The lock screen only shows that something new arrived, never the content. And no alerts in the middle of your night.</p></div><div class="card reveal"><h3>Location only if you want</h3><p>You choose when to share and for how long. It’s approximate, with no trail, and stops when you say so.</p></div><div class="card reveal"><h3>Your data, in your hands</h3><p>Export everything to a file whenever you like. Ending the connection or deleting your account is simple and final.</p></div></div>
+    <div class="cards"><div class="card reveal tilt" style="--d:0"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.27 21a2 2 0 0 0 3.46 0M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></svg></span><h3>Discreet notifications</h3><p>The lock screen only shows that something new arrived, never the content. And no alerts in the middle of your night.</p></div><div class="card reveal tilt" style="--d:1"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span><h3>Location only if you want</h3><p>You choose when to share and for how long. It’s approximate, with no trail, and stops when you say so.</p></div><div class="card reveal tilt" style="--d:2"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/></svg></span><h3>Your data, in your hands</h3><p>Export everything to a file whenever you like. Ending the connection or deleting your account is simple and final.</p></div></div>
   </div>
 </section>
 
@@ -163,7 +147,7 @@
       <p class="eyebrow">How it works</p>
       <h2>Three steps</h2>
     </div>
-    <ol class="steps"><li class="reveal"><strong>Create your account</strong><p>Sign in with your email, no password: the app sends you a code. It takes less than a minute.</p></li><li class="reveal"><strong>Invite your partner</strong><p>Send the link or the code. Whoever invited confirms it’s the right person before you connect.</p></li><li class="reveal"><strong>Stay close</strong><p>Share your first moment, answer the question of the day and plan your next date.</p></li></ol>
+    <ol class="steps"><span class="line" aria-hidden="true"></span><li class="reveal" style="--d:0"><strong>Create your account</strong><p>Sign in with your email, no password: the app sends you a code. It takes less than a minute.</p></li><li class="reveal" style="--d:1"><strong>Invite your partner</strong><p>Send the link or the code. Whoever invited confirms it’s the right person before you connect.</p></li><li class="reveal" style="--d:2"><strong>Stay close</strong><p>Share your first moment, answer the question of the day and plan your next date.</p></li></ol>
   </div>
 </section>
 
@@ -173,25 +157,35 @@
       <p class="eyebrow">FAQ</p>
       <h2>Frequently asked questions</h2>
     </div>
-    <div class="faq"><details><summary>Is it really free?</summary><p>Yes. Every feature is free, with no ads and no subscription. There is no hidden paid version.</p></details><details><summary>Do I need to install anything?</summary><p>No. DailyCouple runs in the browser, on your phone and your computer. On iPhone, add it to your Home Screen to get notifications. iPhone and Android apps are on the way.</p></details><details><summary>Does it handle different time zones and daylight saving?</summary><p>Yes, that’s the heart of the app. Each of you sees clocks, plans and reminders in your own time zone, even when one is already in tomorrow.</p></details><details><summary>Can my partner see where I am?</summary><p>Only if you turn sharing on, for as long as you choose. It’s approximate, with no route history.</p></details><details><summary>What if we break up?</summary><p>Either of you can end the connection. The shared space is closed and each of you can export your own content first.</p></details><details><summary>Which languages?</summary><p>English and Portuguese. Each person picks their own, even within the same couple.</p></details></div>
+    <div class="faq"><details class="reveal"><summary>Is it really free?</summary><div class="ans"><p>Yes. Every feature is free, with no ads and no subscription. There is no hidden paid version.</p></div></details><details class="reveal"><summary>Do I need to install anything?</summary><div class="ans"><p>No. DailyCouple runs in the browser, on your phone and your computer. On iPhone, add it to your Home Screen to get notifications. iPhone and Android apps are on the way.</p></div></details><details class="reveal"><summary>Does it handle different time zones and daylight saving?</summary><div class="ans"><p>Yes, that’s the heart of the app. Each of you sees clocks, plans and reminders in your own time zone, even when one is already in tomorrow.</p></div></details><details class="reveal"><summary>Can my partner see where I am?</summary><div class="ans"><p>Only if you turn sharing on, for as long as you choose. It’s approximate, with no route history.</p></div></details><details class="reveal"><summary>What if we break up?</summary><div class="ans"><p>Either of you can end the connection. The shared space is closed and each of you can export your own content first.</p></div></details><details class="reveal"><summary>Which languages?</summary><div class="ans"><p>English and Portuguese. Each person picks their own, even within the same couple.</p></div></details></div>
   </div>
 </section>
 
 <section class="final">
+  <div class="hearts" aria-hidden="true"><i style="--x:8%;--t:0s;--s:1"></i><i style="--x:22%;--t:2.4s;--s:0.7"></i><i style="--x:37%;--t:1.2s;--s:1.2"></i><i style="--x:55%;--t:3.1s;--s:0.8"></i><i style="--x:70%;--t:0.6s;--s:1"></i><i style="--x:84%;--t:2s;--s:0.6"></i><i style="--x:93%;--t:3.6s;--s:0.9"></i></div>
   <div class="wrap reveal">
-    <img class="symbol" src="/brand/symbol.png" alt="" width="120" height="51" loading="lazy">
+    <div class="signature">
+      <video class="sig-video" muted playsinline preload="none" width="960" height="540" aria-hidden="true" data-play-on-view>
+        <source src="/media/escrita.mp4" type="video/mp4">
+        <source src="/media/escrita.webm" type="video/webm">
+      </video>
+      <img class="sig-static" src="/brand/logo-white.png" alt="" width="420" height="89">
+    </div>
     <h2>Start your next chapter today</h2>
     <p class="lead">Create your account, invite your partner and send your first moment.</p>
-    <div class="cta"><a class="btn btn-primary" href="https://app.dailycouple.app">Start free in your browser</a></div>
+    <div class="cta"><a class="btn btn-primary magnetic" href="https://app.dailycouple.app"><span>Start free in your browser</span></a></div>
   </div>
 </section>
 </main>
 <footer>
   <div class="wrap">
-    <img class="logo-light" src="/brand/logo.png" alt="DailyCouple" width="132" height="28">
-    <img class="logo-dark" src="/brand/logo-white.png" alt="DailyCouple" width="132" height="28">
-    <span>Made for long-distance couples. © 2026 DailyCouple</span>
+    <div class="foot-brand">
+      <img class="logo-light" src="/brand/logo.png" alt="DailyCouple" width="132" height="28">
+      <img class="logo-dark" src="/brand/logo-white.png" alt="DailyCouple" width="132" height="28">
+      <span>Made for long-distance couples. © 2026 DailyCouple</span>
+    </div>
     <nav aria-label="Footer"><a href="/en/privacy">Privacy</a><a href="/en/terms">Terms</a><a href="https://app.dailycouple.app">Open the app</a><a href="/" hreflang="pt-BR" lang="pt-BR">Português</a></nav>
+    <span class="credit foot-credit">An app crafted by <span class="allin-word">All In</span></span>
   </div>
 </footer>
 <script src="/site.js" defer></script>

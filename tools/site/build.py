@@ -17,6 +17,9 @@ ICONS = {
     'clock': '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     'plane': '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
     'calendar': '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M10 16l2 2 4-4"/>',
+    'bell': '<path d="M10.27 21a2 2 0 0 0 3.46 0M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/>',
+    'pin': '<path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+    'download': '<path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/>',
     'heart': '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
 }
 
@@ -26,6 +29,11 @@ def icon(name):
 
 
 PT = {
+    'credit': 'Um app desenvolvido por', 'studio_url': '',
+    'stickers': {'saudade': 'Saudade', 'te_amo': 'Te amo', 'bom_dia': 'Bom dia', 'boa_noite': 'Boa noite', 'falta_pouco': 'Falta pouco', 'chegou': 'Cheguei bem', 'orgulho': 'Orgulho de você', 'abraco': 'Abraço apertado'},
+    'marquee': ['Dois fusos, um casal', 'Pergunta do dia', 'Bilhete desenhado', 'Contagem até o reencontro', 'Cartas para abrir depois', 'A melhor hora de falar'],
+    'marquee_label': 'O que cabe no DailyCouple',
+    'numbers': [('', 156, 'perguntas para conversar de verdade'), ('', 8, 'figurinhas para dizer tudo num toque'), ('', 2, 'relógios sempre à vista'), ('R$ ', 0, 'por todas as funções, para sempre')],
     'lang': 'pt-BR', 'og_locale': 'pt_BR', 'suffix': 'pt', 'home': '/', 'other_home': '/en/', 'other_label': 'English', 'other_lang': 'en',
     'privacy': '/privacidade', 'terms': '/termos',
     'title': 'DailyCouple: o app para casais a distância',
@@ -99,6 +107,11 @@ PT = {
 }
 
 EN = {
+    'credit': 'An app crafted by', 'studio_url': '',
+    'stickers': {'saudade': 'Missing you', 'te_amo': 'Love you', 'bom_dia': 'Good morning', 'boa_noite': 'Good night', 'falta_pouco': 'Almost there', 'chegou': 'Got here safe', 'orgulho': 'So proud of you', 'abraco': 'Big hug'},
+    'marquee': ['Two time zones, one couple', 'Question of the day', 'Drawn notes', 'Countdown to your next visit', 'Letters to open later', 'The best time to talk'],
+    'marquee_label': 'What fits in DailyCouple',
+    'numbers': [('', 156, 'questions for real conversations'), ('', 8, 'stickers to say it all in one tap'), ('', 2, 'clocks always in view'), ('$', 0, 'for every feature, forever')],
     'lang': 'en', 'og_locale': 'en_US', 'suffix': 'en', 'home': '/en/', 'other_home': '/', 'other_label': 'Português', 'other_lang': 'pt-BR',
     'privacy': '/en/privacy', 'terms': '/en/terms',
     'title': 'DailyCouple: the app for long-distance couples',
@@ -223,14 +236,38 @@ def topbar(L, nav=True):
 '''
 
 
+STICKER_LOOK = {
+    'saudade': ('#FFF0F4', '#B03449', -6), 'te_amo': ('#CC4055', '#FFFFFF', 5), 'bom_dia': ('#F8F0EA', '#352A30', -3),
+    'boa_noite': ('#352A30', '#FFF0F4', 6), 'falta_pouco': ('#ECA1B7', '#352A30', -5), 'chegou': ('#FFFFFF', '#B03449', 3),
+    'orgulho': ('#F3E8DC', '#B03449', -4), 'abraco': ('#FBDCE5', '#B03449', 4),
+}
+
+
+def sticker(k, label, cls=''):
+    bg, fg, tilt = STICKER_LOOK[k]
+    pill = '' if bg in ('#FFFFFF', '#FFF0F4') else ' pill'
+    return (f'<span class="sticker {cls}" style="--sbg:{bg};--fg:{fg};--tilt:{tilt}deg" aria-hidden="true">'
+            f'<span class="sym{pill}"><img src="/brand/symbol.png" alt="" width="60" height="26"></span><b>{escape(label)}</b></span>')
+
+
+def credit(L, cls=''):
+    # Assinatura do estúdio. Troca o texto pelo logo oficial quando o arquivo chegar (web/brand/allin.*).
+    logo = ROOT / 'brand' / 'allin.svg'
+    mark = f'<img src="/brand/allin.svg" alt="All In" width="88" height="24">' if logo.exists() else '<span class="allin-word">All In</span>'
+    return f'<a class="credit {cls}" href="{L["studio_url"]}" rel="noopener">{escape(L["credit"])} {mark}</a>' if L.get('studio_url') else f'<span class="credit {cls}">{escape(L["credit"])} {mark}</span>'
+
+
 def footer(L):
     links = ''.join(f'<a href="{h}">{escape(t)}</a>' for h, t in L['footer_links'])
     return f'''<footer>
   <div class="wrap">
-    <img class="logo-light" src="/brand/logo.png" alt="DailyCouple" width="132" height="28">
-    <img class="logo-dark" src="/brand/logo-white.png" alt="DailyCouple" width="132" height="28">
-    <span>{escape(L['footer_tag'])} © 2026 DailyCouple</span>
+    <div class="foot-brand">
+      <img class="logo-light" src="/brand/logo.png" alt="DailyCouple" width="132" height="28">
+      <img class="logo-dark" src="/brand/logo-white.png" alt="DailyCouple" width="132" height="28">
+      <span>{escape(L['footer_tag'])} © 2026 DailyCouple</span>
+    </div>
     <nav aria-label="{'Rodapé' if L['lang'] == 'pt-BR' else 'Footer'}">{links}<a href="{L['other_home']}" hreflang="{L['other_lang']}" lang="{L['other_lang']}">{L['other_label']}</a></nav>
+    {credit(L, 'foot-credit')}
   </div>
 </footer>
 <script src="/site.js" defer></script>
@@ -244,48 +281,73 @@ def phone(src, alt, cls='', lazy=True, w=780, h=1560):
     return f'<div class="phone {cls}"><img src="{src}" alt="{escape(alt)}" width="{w}" height="{h}"{loading} decoding="async"></div>'
 
 
+def words(html_text):
+    # Título que sobe palavra por palavra (cada palavra num span com atraso próprio).
+    out, i = [], 0
+    for part in html_text.replace('<em>', ' <em> ').replace('</em>', ' </em> ').split():
+        if part in ('<em>', '</em>'):
+            out.append(part); continue
+        out.append(f'<span class="w"><span style="--i:{i}">{part}</span></span>'); i += 1
+    return ' '.join(out).replace('<em> ', '<em>').replace(' </em>', '</em>')
+
+
 def home(L):
     s = L['suffix']
     ids = {'pt': ('recursos', 'computador', 'privacidade', 'como-funciona', 'perguntas'), 'en': ('features', 'desktop', 'privacy', 'how-it-works', 'faq')}[s]
-    strip = ''.join(f'<li>{icon(i)}<strong>{escape(a)}</strong><p>{escape(b)}</p></li>' for i, a, b in L['strip'])
-    feats = ''
+    strip = ''.join(f'<li class="reveal" style="--d:{n}">{icon(i)}<strong>{escape(a)}</strong><p>{escape(b)}</p></li>' for n, (i, a, b) in enumerate(L['strip']))
+    # História com o celular fixo (computador) e blocos empilhados (celular).
+    steps_txt, screens, mobile = '', '', ''
     for n, (img, eyebrow, title, body, checks) in enumerate(L['features']):
         lis = ''.join(f'<li>{escape(c)}</li>' for c in checks)
-        feats += f'''<article class="feature reveal{' flip' if n % 2 else ''}">
-      <div class="media">{phone(f'/img/{img}-{s}.webp', title)}</div>
-      <div>
-        <p class="eyebrow">{escape(eyebrow)}</p>
-        <h3>{escape(title)}</h3>
-        <p>{escape(body)}</p>
-        <ul class="checks">{lis}</ul>
-      </div>
-    </article>
-    '''
-    free = ''.join(f'<li>{escape(a)}<small>{escape(b)}</small></li>' for a, b in L['free_items'])
-    priv = ''.join(f'<div class="card reveal"><h3>{escape(a)}</h3><p>{escape(b)}</p></div>' for a, b in L['priv'])
-    steps = ''.join(f'<li class="reveal"><strong>{escape(a)}</strong><p>{escape(b)}</p></li>' for a, b in L['steps'])
-    faq = ''.join(f'<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>' for q, a in L['faq'])
+        text = f'<p class="eyebrow">{escape(eyebrow)}</p><h3>{escape(title)}</h3><p>{escape(body)}</p><ul class="checks">{lis}</ul>'
+        steps_txt += f'<article class="story-step" data-step="{n}">{text}</article>'
+        screens += f'<img class="screen{" on" if n == 0 else ""}" data-screen="{n}" src="/img/{img}-{s}.webp" alt="{escape(title)}" width="780" height="1560" loading="lazy" decoding="async">'
+        mobile += f'<article class="feature reveal"><div class="media">{phone(f"/img/{img}-{s}.webp", title)}</div><div>{text}</div></article>'
+    dots = ''.join(f'<i data-dot="{n}"{" class=on" if n == 0 else ""}></i>' for n in range(len(L['features'])))
+    nums = ''.join(f'<div class="num reveal" style="--d:{n}"><strong data-count="{v}" data-prefix="{escape(p)}">{escape(p)}{v}</strong><span>{escape(t)}</span></div>' for n, (p, v, t) in enumerate(L['numbers']))
+    free = ''.join(f'<li class="reveal" style="--d:{n}">{escape(a)}<small>{escape(b)}</small></li>' for n, (a, b) in enumerate(L['free_items']))
+    priv = ''.join(f'<div class="card reveal tilt" style="--d:{n}">{icon(ic)}<h3>{escape(a)}</h3><p>{escape(b)}</p></div>' for n, ((a, b), ic) in enumerate(zip(L['priv'], ['bell', 'pin', 'download'])))
+    steps = ''.join(f'<li class="reveal" style="--d:{n}"><strong>{escape(a)}</strong><p>{escape(b)}</p></li>' for n, (a, b) in enumerate(L['steps']))
+    faq = ''.join(f'<details class="reveal"><summary>{escape(q)}</summary><div class="ans"><p>{escape(a)}</p></div></details>' for q, a in L['faq'])
     notes = ''.join(f'<span>{escape(n)}</span>' for n in L['notes'])
-    return head(L, L['title'], L['description'], L['home'], L['other_home']) + topbar(L) + f'''<main id="main">
+    keys = list(STICKER_LOOK)
+    row1 = ''.join(sticker(k, L['stickers'][k]) + f'<span class="mq-word">{escape(L["marquee"][n % len(L["marquee"])])}</span>' for n, k in enumerate(keys))
+    row2 = ''.join(f'<span class="mq-word alt">{escape(w)}</span><span class="mq-heart" aria-hidden="true">♡</span>' for w in L['marquee'][::-1] + L['marquee'])
+    floats = ''.join(sticker(k, L['stickers'][k], f'float f{n}') for n, k in enumerate(['te_amo', 'saudade', 'falta_pouco']))
+    return head(L, L['title'], L['description'], L['home'], L['other_home']) + topbar(L) + f'''<div class="progress" aria-hidden="true"><i></i></div>
+<main id="main">
 <section class="hero">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="wrap">
-    <div>
-      <h1>{L['h1']}</h1>
-      <p class="lead">{escape(L['lead'])}</p>
-      <div class="cta">
-        <a class="btn btn-primary" href="{APP}">{escape(L['cta'])}</a>
+    <div class="hero-copy">
+      <p class="hero-badge reveal">{credit(L)}</p>
+      <h1 class="split">{words(L['h1'])}</h1>
+      <p class="lead reveal" style="--d:3">{escape(L['lead'])}</p>
+      <div class="cta reveal" style="--d:4">
+        <a class="btn btn-primary magnetic" href="{APP}"><span>{escape(L['cta'])}</span></a>
         <a class="btn btn-ghost" href="#{ids[3]}">{escape(L['cta2'])}</a>
       </div>
-      <p class="note">{notes}</p>
+      <p class="note reveal" style="--d:5">{notes}</p>
     </div>
-    <div class="phones" aria-hidden="false">
-      {phone(f'/img/pergunta-{s}.webp', L['phone_alt'][1], 'p1', lazy=False)}
-      {phone(f'/img/hoje-{s}.webp', L['phone_alt'][0], 'p2', lazy=False)}
+    <div class="phones" data-parallax>
+      <div class="phone p1 layer" data-depth="-14"><img src="/img/pergunta-{s}.webp" alt="{escape(L['phone_alt'][1])}" width="780" height="1560" fetchpriority="high"></div>
+      <div class="phone p2 layer" data-depth="22">
+        <video class="screen-video" autoplay muted loop playsinline preload="auto" poster="/img/hoje-{s}.webp" aria-label="{escape(L['phone_alt'][0])}" width="780" height="1560">
+          <source src="/media/hoje-{s}.mp4" type="video/mp4">
+          <source src="/media/hoje-{s}.webm" type="video/webm">
+        </video>
+      </div>
+      <div class="layer stickers" data-depth="40">{floats}</div>
     </div>
   </div>
 </section>
 
-<section class="strip" aria-label="{escape(L['strip'][0][1])}">
+<section class="marquee" aria-label="{escape(L['marquee_label'])}">
+  <div class="mq-row"><div class="mq-track">{row1}{row1}</div></div>
+  <div class="mq-row reverse"><div class="mq-track">{row2}{row2}</div></div>
+</section>
+
+<section class="strip">
   <div class="wrap"><ul>{strip}</ul></div>
 </section>
 
@@ -296,8 +358,22 @@ def home(L):
       <h2>{escape(L['feat_h2'])}</h2>
       <p class="lead">{escape(L['feat_lead'])}</p>
     </div>
-    {feats}
+    <div class="story">
+      <div class="story-text">{steps_txt}</div>
+      <div class="story-stage" aria-hidden="true">
+        <div class="stage-sticky">
+          <div class="halo"></div>
+          <div class="phone big">{screens}</div>
+          <div class="dots">{dots}</div>
+        </div>
+      </div>
+    </div>
+    <div class="stack">{mobile}</div>
   </div>
+</section>
+
+<section class="numbers">
+  <div class="wrap">{nums}</div>
 </section>
 
 <section class="section desktop" id="{ids[1]}">
@@ -307,9 +383,9 @@ def home(L):
       <h2>{escape(L['desk_h2'])}</h2>
       <p class="lead">{escape(L['desk_lead'])}</p>
     </div>
-    <div class="browser reveal">
+    <div class="browser reveal" data-scrollshot>
       <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>app.dailycouple.app</span></div>
-      <img src="/img/desktop-{s}.webp" alt="{escape(L['desk_alt'])}" width="1600" height="1000" loading="lazy" decoding="async">
+      <div class="viewport"><img src="/img/desktop-full-{s}.webp" alt="{escape(L['desk_alt'])}" width="1600" height="1796" loading="lazy" decoding="async"></div>
     </div>
   </div>
 </section>
@@ -317,6 +393,7 @@ def home(L):
 <section class="section">
   <div class="wrap">
     <div class="free reveal">
+      <div class="shine" aria-hidden="true"></div>
       <div>
         <p class="eyebrow">{escape(L['free_eyebrow'])}</p>
         <h2>{escape(L['free_h2'])}</h2>
@@ -344,7 +421,7 @@ def home(L):
       <p class="eyebrow">{escape(L['steps_eyebrow'])}</p>
       <h2>{escape(L['steps_h2'])}</h2>
     </div>
-    <ol class="steps">{steps}</ol>
+    <ol class="steps"><span class="line" aria-hidden="true"></span>{steps}</ol>
   </div>
 </section>
 
@@ -359,11 +436,18 @@ def home(L):
 </section>
 
 <section class="final">
+  <div class="hearts" aria-hidden="true">{''.join(f'<i style="--x:{x}%;--t:{t}s;--s:{sz}"></i>' for x, t, sz in [(8, 0, 1), (22, 2.4, .7), (37, 1.2, 1.2), (55, 3.1, .8), (70, .6, 1), (84, 2, .6), (93, 3.6, .9)])}</div>
   <div class="wrap reveal">
-    <img class="symbol" src="/brand/symbol.png" alt="" width="120" height="51" loading="lazy">
+    <div class="signature">
+      <video class="sig-video" muted playsinline preload="none" width="960" height="540" aria-hidden="true" data-play-on-view>
+        <source src="/media/escrita.mp4" type="video/mp4">
+        <source src="/media/escrita.webm" type="video/webm">
+      </video>
+      <img class="sig-static" src="/brand/logo-white.png" alt="" width="420" height="89">
+    </div>
     <h2>{escape(L['final_h2'])}</h2>
     <p class="lead">{escape(L['final_lead'])}</p>
-    <div class="cta"><a class="btn btn-primary" href="{APP}">{escape(L['cta'])}</a></div>
+    <div class="cta"><a class="btn btn-primary magnetic" href="{APP}"><span>{escape(L['cta'])}</span></a></div>
   </div>
 </section>
 </main>
