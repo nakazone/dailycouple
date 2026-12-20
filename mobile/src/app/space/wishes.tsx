@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, Text, View } from 'react-native';
 import { Icon, type IconName } from '../../components/Icon';
-import { Card, Chips, ErrorNotice, Header, Row, Section, SmallButton, useLoader, EmptyState } from '../../components/space/kit';
+import { Card, Chips, ErrorNotice, Header, Row, Section, SmallButton, TextAction, useLoader, EmptyState } from '../../components/space/kit';
 import { Button, Field, Screen, Segmented } from '../../components/ui';
 import { confirmAction } from '../../lib/confirm';
 import { matchIdeas } from '../../lib/dateIdeas';
@@ -161,7 +161,7 @@ export default function Wishes() {
         <ErrorNotice msg={list.msg} />
       )}
 
-      {items.length === 0 && view !== 'quick' ? <EmptyState icon="sparkles" tint="lilac" text={t('space.wishes.empty')} /> : null}
+      {items.length === 0 && view !== 'quick' ? <EmptyState icon="sparkles" tint="lilac" sticker="falta_pouco" text={t('space.wishes.empty')} /> : null}
 
       <Section title={view === 'quick' && items.length ? t('space.wishes.ideasFound', { count: items.length }) : ''}>
         {items.map((w) => (
@@ -192,8 +192,14 @@ export default function Wishes() {
             {openId !== w.id ? null : (<>
             {w.note ? <Text style={type.body}>{w.note}</Text> : null}
             {w.plans.length ? <Text style={type.caption}>{t('space.wishes.plannedCount', { count: w.plans.length })}</Text> : null}
+            {/* Uma ação principal por cartão (benchmark: botões lado a lado causam toques errados). */}
+            {w.visibility === 'shared' && w.state !== 'done' ? (
+              <Button
+                label={t('space.wishes.proposePlan')}
+                onPress={() => router.push({ pathname: '/plan/new', params: { wishId: w.id, activity: w.title } })}
+              />
+            ) : null}
             <Row>
-              {w.url ? <SmallButton label={t('space.common.openLink')} tone="muted" onPress={() => Linking.openURL(w.url!)} /> : null}
               {w.visibility === 'shared' ? (
                 <SmallButton
                   label={w.my_interest ? t('space.wishes.interested') : t('space.wishes.interest')}
@@ -201,12 +207,7 @@ export default function Wishes() {
                   onPress={() => list.run(() => spaceApi.setWishInterest(w.id, !w.my_interest))}
                 />
               ) : null}
-              {w.visibility === 'shared' && w.state !== 'done' ? (
-                <SmallButton
-                  label={t('space.wishes.proposePlan')}
-                  onPress={() => router.push({ pathname: '/plan/new', params: { wishId: w.id, activity: w.title } })}
-                />
-              ) : null}
+              {w.url ? <SmallButton label={t('space.common.openLink')} tone="muted" onPress={() => Linking.openURL(w.url!)} /> : null}
               {!w.mine ? (
                 <SmallButton
                   label={t('space.wishes.prepareGift')}
@@ -216,26 +217,24 @@ export default function Wishes() {
                   }
                 />
               ) : null}
-              {w.mine ? (
-                <>
-                  <SmallButton label={t('space.common.edit')} tone="muted" onPress={() => { setEditing(w); setForm({ ...w }); }} />
-                  {w.state !== 'done' ? (
-                    <SmallButton label={t('space.wishes.markDone')} tone="muted" onPress={() => list.run(() => spaceApi.setWishState(w.id, 'done'))} />
-                  ) : null}
-                  <SmallButton label={t('space.wishes.archive')} tone="muted" onPress={() => list.run(() => spaceApi.setWishState(w.id, 'archived'))} />
-                  <SmallButton
-                    label={t('space.common.delete')}
-                    tone="muted"
-                    onPress={() =>
-                      confirmAction({
-                        title: t('space.common.delete'), message: t('space.wishes.deleteConfirm'), cancel: t('common.cancel'), confirm: t('space.common.delete'),
-                        onConfirm: () => void list.run(() => spaceApi.deleteWish(w.id)),
-                      })
-                    }
-                  />
-                </>
-              ) : null}
             </Row>
+            {w.mine ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: space.xs }}>
+                <TextAction label={t('space.common.edit')} onPress={() => { setEditing(w); setForm({ ...w }); }} />
+                {w.state !== 'done' ? <TextAction label={t('space.wishes.markDone')} onPress={() => list.run(() => spaceApi.setWishState(w.id, 'done'))} /> : null}
+                <TextAction label={t('space.wishes.archive')} onPress={() => list.run(() => spaceApi.setWishState(w.id, 'archived'))} />
+                <TextAction
+                  danger
+                  label={t('space.common.delete')}
+                  onPress={() =>
+                    confirmAction({
+                      title: t('space.common.delete'), message: t('space.wishes.deleteConfirm'), cancel: t('common.cancel'), confirm: t('space.common.delete'),
+                      onConfirm: () => void list.run(() => spaceApi.deleteWish(w.id)),
+                    })
+                  }
+                />
+              </View>
+            ) : null}
             </>)}
           </View>
         ))}

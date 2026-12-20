@@ -2,7 +2,7 @@
 // elas (onda 1 dos benchmarks: Paired, Agapé e Couple Joy abrem um papo depois da revelação) e o histórico.
 import * as Crypto from 'expo-crypto';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { CategoryChip, questionText } from '../components/QuestionCard';
@@ -104,7 +104,10 @@ export default function QuestionScreen() {
                   <Conversation q={q} partnerName={partnerName} onChange={setQ} />
                 </>
               ) : (
-                <Notice tone="blush">{t('question.waiting', { name: partnerName })}</Notice>
+                <>
+                  <Notice tone="blush">{t('question.waiting', { name: partnerName })}</Notice>
+                  <RemindButton day={q.day} partnerName={partnerName} />
+                </>
               )}
             </>
           ) : (
@@ -216,6 +219,35 @@ function Bubble({ r, who }: { r: QuestionReply; who: string }) {
       }}
     >
       <Text style={type.body}>{r.body}</Text>
+    </View>
+  );
+}
+
+/** Lembrar o par de responder: um toque por dia, com aviso genérico (padrão do Couple Joy). */
+function RemindButton({ day, partnerName }: { day: string; partnerName: string }) {
+  const { t } = useTranslation();
+  const [state, setState] = useState<'idle' | 'busy' | 'sent'>('idle');
+  const [msg, setMsg] = useState<string | null>(null);
+  useEffect(() => {
+    api.questionReminded(day).then((r) => r && setState('sent'), () => {});
+  }, [day]);
+  async function remind() {
+    setState('busy');
+    setMsg(null);
+    try {
+      const r = await api.remindQuestion(day);
+      if (r.status === 'ok' || r.status === 'already_reminded') setState('sent');
+      else { setState('idle'); setMsg(t(`question.remindStatus.${r.status}`, { defaultValue: t('common.genericError'), name: partnerName })); }
+    } catch (e) {
+      setState('idle');
+      setMsg(errorText(t, e));
+    }
+  }
+  if (state === 'sent') return <Text accessibilityLiveRegion="polite" style={[type.caption, { textAlign: 'center' }]}>{t('question.reminded', { name: partnerName })}</Text>;
+  return (
+    <View style={{ gap: space.xs }}>
+      <Button variant="secondary" label={t('question.remind', { name: partnerName })} onPress={remind} loading={state === 'busy'} />
+      {msg ? <Text style={[type.caption, { color: colors.danger }]}>{msg}</Text> : null}
     </View>
   );
 }

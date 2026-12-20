@@ -27,6 +27,12 @@ const RPC: Record<string, { params: string[]; returnsRows?: boolean }> = {
   delete_moment: { params: ['p_id'] },
   set_reaction: { params: ['p_moment_id', 'p_active', 'p_base_version'] },
   list_moments: { params: ['p_before_seq', 'p_limit'], returnsRows: true },
+  search_moments: { params: ['p_query', 'p_limit'], returnsRows: true },
+  remind_question: { params: ['p_day'] },
+  question_reminded: { params: ['p_day'] },
+  last_together_photo: { params: [] },
+  set_reaction_sticker: { params: ['p_moment_id', 'p_sticker'] },
+  moment_stickers: { params: ['p_moment_id'] },
   app_limits: { params: [] },
   // E2 - planos
   propose_plan: { params: ['p_id', 'p_space_id', 'p_kind', 'p_activity', 'p_local_date', 'p_local_time', 'p_zone', 'p_duration_minutes', 'p_link', 'p_note', 'p_occurrence'] },

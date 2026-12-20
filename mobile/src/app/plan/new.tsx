@@ -9,10 +9,11 @@ import { DateTimeField } from '../../components/DateTimeField';
 import { Button, Field, Notice, Screen, Segmented } from '../../components/ui';
 import { currentLocale } from '../../i18n';
 import { api, ApiError, type PlanArgs } from '../../lib/api';
+import { DATE_IDEAS, type DateIdea } from '../../lib/dateIdeas';
 import { DURATIONS, formatDate, wallFields, type Plan, type PlanKind } from '../../lib/plans';
 import { formatTime, isValidIanaZone, resolveWallTime } from '../../lib/time';
 import { useActiveSpace } from '../../state/session';
-import { colors, radius, space, touch, type } from '../../theme';
+import { colors, font, radius, space, touch, type } from '../../theme';
 import { errorText } from '../../lib/errorText';
 import { spaceApi } from '../../lib/space';
 
@@ -146,6 +147,15 @@ export default function NewPlan() {
         ]}
       />
       <Field label={t('plans.activityLabel')} placeholder={t('plans.activityPlaceholder')} value={activity} onChangeText={setActivity} maxLength={120} />
+      {planId ? null : (
+        <IdeaChips
+          kind={kind}
+          onPick={(idea) => {
+            setActivity(currentLocale() === 'en-US' ? idea.en : idea.pt);
+            if (kind === 'remote' && (DURATIONS as readonly number[]).includes(idea.minutes)) setDuration(idea.minutes);
+          }}
+        />
+      )}
       <DateTimeField label={t('plans.dateLabel')} mode="date" value={date} onChange={setDate} minimumDate={new Date()} is24Hour={active.me.hour_cycle === 'h23'} />
 
       {kind === 'in_person' ? (
@@ -238,5 +248,39 @@ export default function NewPlan() {
       />
       <Text style={[type.caption, { textAlign: 'center' }]}>{t('plans.sendHint', { name: partner.display_name })}</Text>
     </Screen>
+  );
+}
+
+/** Ideias prontas ao propor (benchmark: Lovewick); filtra por à distância ou no reencontro. */
+function IdeaChips({ kind, onPick }: { kind: PlanKind; onPick: (i: DateIdea) => void }) {
+  const { t } = useTranslation();
+  const [page, setPage] = useState(0);
+  const all = DATE_IDEAS.filter((i) => i.format === (kind === 'remote' ? 'remote' : 'in_person'));
+  const per = 4;
+  const pages = Math.max(1, Math.ceil(all.length / per));
+  const shown = all.slice((page % pages) * per, (page % pages) * per + per);
+  const en = currentLocale() === 'en-US';
+  return (
+    <View style={{ gap: space.sm }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={type.overline}>{kind === 'remote' ? t('plans.ideas.remote') : t('plans.ideas.inPerson')}</Text>
+        <Pressable accessibilityRole="button" onPress={() => setPage(page + 1)} hitSlop={8} style={{ minHeight: 40, justifyContent: 'center' }}>
+          <Text style={[type.label, { color: colors.primaryText }]}>{t('plans.ideas.more')}</Text>
+        </Pressable>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        {shown.map((i) => (
+          <Pressable
+            key={i.id}
+            accessibilityRole="button"
+            accessibilityHint={t('plans.ideas.hint')}
+            onPress={() => onPick(i)}
+            style={({ pressed }) => ({ maxWidth: '100%', paddingHorizontal: space.md, paddingVertical: space.sm, minHeight: 40, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: pressed ? colors.blushStrong : colors.blush })}
+          >
+            <Text style={{ fontFamily: font.regular, fontSize: 14, lineHeight: 19, color: colors.text }}>{en ? i.en : i.pt}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
   );
 }

@@ -140,6 +140,13 @@ const enUS: Strings = {
     widths: { 1: 'Thin stroke', 2: 'Medium stroke', 3: 'Thick stroke' },
   },
   today: {
+    season: {
+      names: { summer: 'Summer', autumn: 'Autumn', winter: 'Winter', spring: 'Spring' },
+      namesLower: { summer: 'summer', autumn: 'autumn', winter: 'winter', spring: 'spring' },
+      same: '{{season}} for both of you',
+      split: '{{mine}} here, {{theirs}} for {{name}}',
+      special: { holidays: 'Happy holidays to you both', namorados: "Happy Valentine's Day", valentines: "Happy Valentine's Day" },
+    },
     nudge: {
       send: 'Thinking of {{name}}',
       sent: 'Sent. {{name}} will know 💗',
@@ -164,6 +171,7 @@ const enUS: Strings = {
       done: "You're all caught up today.",
     },
     countdown: {
+      lastTogether: 'From the last time together',
       reunion: 'Until you meet again',
       daysLeft_one: 'day until you meet again',
       daysLeft_other: 'days until you meet again',
@@ -209,6 +217,8 @@ const enUS: Strings = {
     visitIn_other: '{{count}} days until you see each other',
   },
   moment: {
+    reactSticker: 'React with a sticker',
+    partnerSticker: '{{name}} reacted with this sticker',
     newTitle: 'New moment',
     draftSaved: 'Draft saved',
     addPhoto: 'Add photo',
@@ -266,6 +276,7 @@ const enUS: Strings = {
     days_one: '{{count}} day left', days_other: '{{count}} days left',
   },
   plans: {
+    ideas: { remote: 'Long-distance ideas', inPerson: 'Ideas for your reunion', more: 'More ideas', hint: 'Fills in the plan name' },
     saveGoogle: 'Save to Google Calendar',
     google: { created: 'Saved to your Google Calendar.', updated: 'Updated in your Google Calendar.', not_confirmed: 'Only confirmed dates go to the calendar.' },
     addToCalendar: 'Add to calendar',
@@ -355,6 +366,9 @@ const enUS: Strings = {
     },
   },
   question: {
+    remind: 'Remind {{name}} to answer',
+    reminded: 'Reminder sent. {{name}} gets a notification without your answer.',
+    remindStatus: { already_answered: '{{name}} already answered. Pull to refresh.', answer_first: 'Answer first.', day_closed: 'This question has closed.' },
     title: "Today's question",
     card: {
       answer: 'Answer',
@@ -430,6 +444,15 @@ const enUS: Strings = {
     linkHint: 'Photo book to print or save as PDF',
   },
   memories: {
+    search: 'Search moments',
+    searchPlaceholder: 'Search for a word',
+    searchLetters: 'Search letters',
+    searchLettersPlaceholder: 'Search the title or text',
+    noResults: 'Nothing found for that word.',
+    found_one: '{{count}} moment found',
+    found_other: '{{count}} moments found',
+    viewLabel: 'How to show moments',
+    views: { grid: 'Photo grid', timeline: 'Timeline' },
     title: 'Our moments',
     tabs: { moments: 'Moments', letters: 'Letters' },
     new: 'New moment',

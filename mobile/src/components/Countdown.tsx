@@ -2,7 +2,9 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Image, Linking, Pressable, Text, View } from 'react-native';
+import { api } from '../lib/api';
+import { usePhotoUrl } from '../lib/usePhotoUrl';
 import { countdownParts, daysUntilVisit, type Encounter } from '../lib/plans';
 import { colors, font, radius, space, type } from '../theme';
 import { Icon } from './Icon';
@@ -94,6 +96,7 @@ export function Countdown({ encounter, onEnded }: { encounter: Encounter | null;
         <Text style={[type.caption, { fontVariant: ['tabular-nums'] }]} importantForAccessibility="no-hide-descendants">
           {`${c.d > 0 ? `${String(c.h).padStart(2, '0')}h ` : ''}${String(c.m).padStart(2, '0')}min ${String(c.s).padStart(2, '0')}s · ${rev.activity}`}
         </Text>
+        <LastTogether />
       </Pressable>
     );
   }
@@ -124,5 +127,24 @@ export function Countdown({ encounter, onEnded }: { encounter: Encounter | null;
         ))}
       </View>
     </Pressable>
+  );
+}
+
+/** Foto da última vez juntos (benchmark visual: Between e Couple Joy põem a foto junto da contagem). */
+function LastTogether() {
+  const { t } = useTranslation();
+  const [path, setPath] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    api.lastTogetherPhoto().then((r) => alive && setPath(r?.media_path ?? null), () => {});
+    return () => { alive = false; };
+  }, []);
+  const photo = usePhotoUrl(path);
+  if (!path || !photo.url) return null;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm, backgroundColor: colors.surface, borderRadius: radius.pill, paddingVertical: 4, paddingLeft: 4, paddingRight: space.md }}>
+      <Image source={{ uri: photo.url }} accessibilityLabel={t('today.countdown.lastTogether')} style={{ width: 40, height: 40, borderRadius: 20 }} />
+      <Text style={type.caption}>{t('today.countdown.lastTogether')}</Text>
+    </View>
   );
 }

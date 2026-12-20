@@ -139,6 +139,13 @@ const ptBR = {
     widths: { 1: 'Traço fino', 2: 'Traço médio', 3: 'Traço grosso' },
   },
   today: {
+    season: {
+      names: { summer: 'Verão', autumn: 'Outono', winter: 'Inverno', spring: 'Primavera' },
+      namesLower: { summer: 'verão', autumn: 'outono', winter: 'inverno', spring: 'primavera' },
+      same: '{{season}} para vocês dois',
+      split: '{{mine}} aqui, {{theirs}} para {{name}}',
+      special: { holidays: 'Boas festas para vocês dois', namorados: 'Feliz Dia dos Namorados', valentines: 'Feliz Dia dos Namorados' },
+    },
     nudge: {
       send: 'Pensando em {{name}}',
       sent: 'Enviado. {{name}} vai saber 💗',
@@ -163,6 +170,7 @@ const ptBR = {
       done: 'Vocês estão em dia hoje.',
     },
     countdown: {
+      lastTogether: 'Da última vez juntos',
       reunion: 'Até o reencontro',
       daysLeft_one: 'dia para o reencontro',
       daysLeft_other: 'dias para o reencontro',
@@ -208,6 +216,8 @@ const ptBR = {
     visitIn_other: 'Faltam {{count}} dias para vocês se verem',
   },
   moment: {
+    reactSticker: 'Reagir com uma figurinha',
+    partnerSticker: '{{name}} reagiu com esta figurinha',
     newTitle: 'Novo momento',
     draftSaved: 'Rascunho salvo',
     addPhoto: 'Adicionar foto',
@@ -265,6 +275,7 @@ const ptBR = {
     days_one: '{{count}} dia', days_other: '{{count}} dias',
   },
   plans: {
+    ideas: { remote: 'Ideias à distância', inPerson: 'Ideias para o reencontro', more: 'Outras ideias', hint: 'Preenche o nome do plano' },
     saveGoogle: 'Salvar no Google Agenda',
     google: { created: 'Salvo no seu Google Agenda.', updated: 'Atualizado no seu Google Agenda.', not_confirmed: 'Só encontros confirmados vão para a agenda.' },
     addToCalendar: 'Adicionar ao calendário',
@@ -354,6 +365,9 @@ const ptBR = {
     },
   },
   question: {
+    remind: 'Lembrar {{name}} de responder',
+    reminded: 'Lembrete enviado. {{name}} recebe um aviso sem a sua resposta.',
+    remindStatus: { already_answered: '{{name}} já respondeu. Puxe para atualizar.', answer_first: 'Responda primeiro.', day_closed: 'Essa pergunta já fechou.' },
     title: 'Pergunta do dia',
     card: {
       answer: 'Responder',
@@ -429,6 +443,15 @@ const ptBR = {
     linkHint: 'Fotolivro para imprimir ou salvar em PDF',
   },
   memories: {
+    search: 'Buscar nos momentos',
+    searchPlaceholder: 'Buscar por uma palavra',
+    searchLetters: 'Buscar nas cartas',
+    searchLettersPlaceholder: 'Buscar no título ou no texto',
+    noResults: 'Nada encontrado com essa palavra.',
+    found_one: '{{count}} momento encontrado',
+    found_other: '{{count}} momentos encontrados',
+    viewLabel: 'Como mostrar os momentos',
+    views: { grid: 'Grade de fotos', timeline: 'Linha do tempo' },
     title: 'Nossos momentos',
     tabs: { moments: 'Momentos', letters: 'Cartas' },
     new: 'Novo momento',

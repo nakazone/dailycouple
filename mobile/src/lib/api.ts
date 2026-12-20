@@ -174,6 +174,12 @@ export const api = {
   deleteMoment: (id: string) => rpc<{ status: string }>('delete_moment', { p_id: id }),
   setReaction: (momentId: string, active: boolean, baseVersion: number) =>
     rpc<SetReactionResult>('set_reaction', { p_moment_id: momentId, p_active: active, p_base_version: baseVersion }),
+  searchMoments: (query: string) => rpc<MomentRow[]>('search_moments', { p_query: query, p_limit: 30 }),
+  remindQuestion: (day: string) => rpc<{ status: string }>('remind_question', { p_day: day }),
+  lastTogetherPhoto: () => rpc<{ media_path: string; published_at: string; moment_id: string } | null>('last_together_photo'),
+  setReactionSticker: (momentId: string, sticker: string | null) => rpc<{ status: string; sticker?: string | null; version?: number }>('set_reaction_sticker', { p_moment_id: momentId, p_sticker: sticker }),
+  momentStickers: (momentId: string) => rpc<{ mine: string | null; partner: string | null } | null>('moment_stickers', { p_moment_id: momentId }),
+  questionReminded: (day: string) => rpc<boolean>('question_reminded', { p_day: day }),
   listMoments: (beforeSeq: number | null, limit = 20) =>
     rpc<MomentRow[]>('list_moments', { p_before_seq: beforeSeq, p_limit: limit }),
 

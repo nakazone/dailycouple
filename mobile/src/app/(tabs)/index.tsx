@@ -30,6 +30,7 @@ import { nextEncounter, planDay, sectionOf } from '../../lib/plans';
 import { Countdown } from '../../components/Countdown';
 import { NudgeButton, NudgeReceived } from '../../components/Nudge';
 import { DoodleCard } from '../../components/Doodle';
+import { SeasonLine } from '../../components/SeasonLine';
 import * as Crypto from 'expo-crypto';
 import { MusicHomeCard } from '../../components/music/MusicHomeCard';
 import { useOutbox } from '../../state/outbox';
@@ -106,6 +107,7 @@ export default function Today() {
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.primary} />}
       >
         <AppHeader me={me.display_name} date={capitalize(formatDay(new Date(), me.time_zone, currentLocale()))} />
+        <SeasonLine myZone={me.time_zone} partnerZone={partner.time_zone} partnerName={partner.display_name} />
 
         <CoupleHero
           me={{ name: me.display_name, zone: me.time_zone, city: me.city_label, avatar: me.avatar_path }}

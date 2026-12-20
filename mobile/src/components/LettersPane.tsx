@@ -10,6 +10,7 @@ import { useActiveSpace } from '../state/session';
 import { colors, radius, space, type } from '../theme';
 import { Icon, type IconName } from './Icon';
 import { EmptyState } from './space/kit';
+import { SearchField } from './SearchField';
 import { Button, Notice } from './ui';
 
 export function LettersPane({ header }: { header: ReactElement }) {
@@ -17,6 +18,7 @@ export function LettersPane({ header }: { header: ReactElement }) {
   const active = useActiveSpace();
   const [data, setData] = useState<Letters | null>(null);
   const [error, setError] = useState(false);
+  const [query, setQuery] = useState('');
   useFocusEffect(
     useCallback(() => {
       spaceApi.listLetters().then((d) => { setData(d); setError(false); }, () => setError(true));
@@ -27,6 +29,12 @@ export function LettersPane({ header }: { header: ReactElement }) {
   const day = (iso: string) => new Intl.DateTimeFormat(currentLocale(), { day: 'numeric', month: 'short' }).format(new Date(iso));
   const open = () => router.push('/space/letters');
   const empty = data && !data.received.length && !data.written.length;
+  // Busca sem acento e sem maiúscula no título, na ocasião e no texto das cartas.
+  const fold = (v: string | null | undefined) => (v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const q = fold(query.trim());
+  const hit = (l: { title: string; body: string; occasion: string | null }) => q.length < 2 || [l.title, l.body, l.occasion].some((x) => fold(x).includes(q));
+  const received = (data?.received ?? []).filter(hit);
+  const written = (data?.written ?? []).filter(hit);
 
   return (
     <ScrollView contentContainerStyle={{ padding: space.lg, paddingTop: space.md, gap: space.md }}>
@@ -34,21 +42,23 @@ export function LettersPane({ header }: { header: ReactElement }) {
       <Button label={t('memories.writeLetter')} icon={<Icon name="pencil" size={20} color={colors.onPrimary} />} onPress={open} />
       {error ? <Notice>{t('common.offline')}</Notice> : null}
       {data?.incoming ? <Notice tone="blush">{t('memories.incoming', { count: data.incoming, name: partner })}</Notice> : null}
-      {empty ? <EmptyState icon="mail" text={t('memories.lettersEmpty', { name: partner })} /> : null}
+      {empty ? <EmptyState icon="mail" sticker="te_amo" text={t('memories.lettersEmpty', { name: partner })} /> : null}
+      {!empty && data ? <SearchField value={query} onChange={setQuery} label={t('memories.searchLetters')} placeholder={t('memories.searchLettersPlaceholder')} /> : null}
+      {q.length >= 2 && data && !received.length && !written.length ? <EmptyState icon="search" text={t('memories.noResults')} /> : null}
 
-      {data?.received.length ? (
+      {received.length ? (
         <View style={{ gap: space.sm }}>
           <Text style={type.overline}>{t('memories.received')}</Text>
-          {data.received.map((l) => (
+          {received.map((l) => (
             <Row key={l.id} icon="mail" tone="blush" title={l.title} sub={l.delivered_at ? t('memories.deliveredOn', { date: day(l.delivered_at) }) : l.occasion ?? ''} onPress={open} />
           ))}
         </View>
       ) : null}
 
-      {data?.written.length ? (
+      {written.length ? (
         <View style={{ gap: space.sm }}>
           <Text style={type.overline}>{t('memories.mine')}</Text>
-          {data.written.map((l) => (
+          {written.map((l) => (
             <Row
               key={l.id}
               icon={l.state === 'delivered' ? 'mail' : 'lock'}

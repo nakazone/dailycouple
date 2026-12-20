@@ -1,15 +1,16 @@
 // S09 - Momento. Resolve pelo id com a permissão atual (mesmo caminho por Hoje ou Memórias).
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { isSticker, STICKERS, Sticker, type StickerKey } from '../../components/Sticker';
 import { HeartButton, HeartIcon, usePhotoUrl } from '../../components/MomentCard';
 import { Button, Notice, Screen } from '../../components/ui';
 import { currentLocale } from '../../i18n';
 import { api, type MomentRow } from '../../lib/api';
 import { useReactions } from '../../state/reactions';
 import { useActiveSpace } from '../../state/session';
-import { radius, space, type } from '../../theme';
+import { colors, radius, space, type } from '../../theme';
 import { confirmAction } from '../../lib/confirm';
 
 type View_ = { kind: 'loading' } | { kind: 'ok'; m: MomentRow } | { kind: 'deleted' } | { kind: 'unavailable' } | { kind: 'error' };
@@ -20,6 +21,7 @@ export default function MomentDetail() {
   const active = useActiveSpace();
   const reactions = useReactions();
   const [view, setView] = useState<View_>({ kind: 'loading' });
+  const [, force] = useReducer((x: number) => x + 1, 0);
 
   useEffect(() => {
     (async () => {
@@ -101,7 +103,62 @@ export default function MomentDetail() {
           <HeartButton momentId={m.id} />
         )}
       </View>
+      <StickerReaction momentId={m.id} mine={mine} partnerName={active.partner.display_name} onReacted={(version) => { reactions.seed(m.id, { active: true, version }); force(); }} />
       {mine ? <Button label={t('moment.delete')} variant="secondary" onPress={confirmDelete} /> : null}
     </Screen>
+  );
+}
+
+/** Reagir com uma figurinha da marca (sem contagem). O autor vê a figurinha do par. */
+function StickerReaction({ momentId, mine, partnerName, onReacted }: { momentId: string; mine: boolean; partnerName: string; onReacted: (version: number) => void }) {
+  const { t } = useTranslation();
+  const [st, setSt] = useState<{ mine: string | null; partner: string | null } | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    api.momentStickers(momentId).then(setSt, () => setSt(null));
+  }, [momentId]);
+  if (!st) return null;
+  if (mine) {
+    return isSticker(st.partner) ? (
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <Sticker k={st.partner} size={72} />
+        <Text style={[type.caption, { flex: 1 }]}>{t('moment.partnerSticker', { name: partnerName })}</Text>
+      </View>
+    ) : null;
+  }
+  async function pick(k: StickerKey) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const r = await api.setReactionSticker(momentId, k);
+      if (r.status === 'ok') {
+        setSt({ ...st!, mine: k });
+        if (typeof r.version === 'number') onReacted(r.version); // o coração acompanha: a figurinha também é reação
+      }
+    } catch {
+      /* sem rede: a figurinha anterior continua */
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <View style={{ gap: space.sm }}>
+      <Text style={type.overline}>{t('moment.reactSticker')}</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingVertical: space.sm, paddingHorizontal: 2 }}>
+        {STICKERS.map((k) => (
+          <Pressable
+            key={k}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: st.mine === k, checked: st.mine === k }}
+            aria-checked={st.mine === k}
+            accessibilityLabel={t(`doodle.stickers.${k}`)}
+            onPress={() => void pick(k)}
+            style={{ padding: 4, borderRadius: 22, borderWidth: 2, borderColor: st.mine === k ? colors.primary : 'transparent' }}
+          >
+            <Sticker k={k} size={60} />
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
   );
 }

@@ -1,11 +1,15 @@
 // S13 - Momentos (referência 02 · 06): grade de momentos paginada pelo servidor (RF07)
 // e, na outra aba, as cartas recebidas e as suas agendadas.
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { DateTime } from 'luxon';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { MemoryTile } from '../../components/MomentCard';
+import { MemoryTile, MomentCard } from '../../components/MomentCard';
+import { SearchField } from '../../components/SearchField';
+import { currentLocale } from '../../i18n';
 import { Button, Notice, Segmented } from '../../components/ui';
 import { AppHeader } from '../../components/AppHeader';
 import { Icon } from '../../components/Icon';
@@ -14,9 +18,10 @@ import { api, type MomentRow } from '../../lib/api';
 import { RecapCard } from '../../components/RecapCard';
 import { EmptyState, LinkRow } from '../../components/space/kit';
 import { useActiveSpace, useSession } from '../../state/session';
-import { colors, space, type } from '../../theme';
+import { colors, font, radius, space, type } from '../../theme';
 
 const PAGE = 20;
+const VIEW_KEY = 'dc.memories.view';
 
 export default function Memories() {
   const { t } = useTranslation();
@@ -28,6 +33,28 @@ export default function Memories() {
   const [loading, setLoading] = useState(false);
   const loadingRef = useRef(false);
   const [tab, setTab] = useState<'moments' | 'letters'>('moments');
+  const [view, setView] = useState<'grid' | 'timeline'>('grid');
+  const [query, setQuery] = useState('');
+  const [found, setFound] = useState<MomentRow[] | null>(null);
+
+  useEffect(() => {
+    AsyncStorage.getItem(VIEW_KEY).then((v) => v === 'timeline' && setView('timeline'), () => {});
+  }, []);
+  function pickView(v: 'grid' | 'timeline') {
+    setView(v);
+    void AsyncStorage.setItem(VIEW_KEY, v).catch(() => {});
+  }
+
+  // Busca no servidor (sem acento, sem maiúscula) a partir de 2 letras, com uma pausa curta.
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) { setFound(null); return; }
+    let alive = true;
+    const h = setTimeout(() => {
+      api.searchMoments(q).then((r) => alive && setFound(r), () => alive && setFound([]));
+    }, 300);
+    return () => { alive = false; clearTimeout(h); };
+  }, [query]);
 
   const loadPage = useCallback(async (reset: boolean) => {
     if (loadingRef.current) return;
@@ -66,6 +93,9 @@ export default function Memories() {
       />
     </View>
   );
+  const searching = query.trim().length >= 2;
+  const list = searching ? (found ?? []) : items;
+  const grid = view === 'grid';
   if (tab === 'letters') {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
@@ -76,29 +106,44 @@ export default function Memories() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <FlatList
-        data={items.length % 2 ? [...items, null] : items}
+        key={view}
+        data={grid ? (list.length % 2 ? [...list, null] : list) : list}
         keyExtractor={(m) => m?.id ?? 'spacer'}
-        numColumns={2}
-        columnWrapperStyle={{ gap: space.md - 4 }}
+        numColumns={grid ? 2 : 1}
+        columnWrapperStyle={grid ? { gap: space.md - 4 } : undefined}
         contentContainerStyle={{ padding: space.lg, paddingTop: space.md, gap: space.md - 4 }}
         ListHeaderComponent={
           <View style={{ gap: space.md, marginBottom: space.sm }}>
             {head}
-            <Button label={t('memories.new')} icon={<Icon name="camera" size={22} color={colors.onPrimary} />} onPress={() => router.push('/moment/new')} />
-            <LinkRow icon="image" title={t('paper.link')} hint={t('paper.linkHint')} onPress={() => router.push('/memories-print')} />
-            <RecapCard
-              zone={active.me.time_zone}
-              since={bond?.status === 'active' ? bond.activated_at : null}
-              partnerName={active.partner.display_name}
-            />
+            {searching ? null : (
+              <>
+                <Button label={t('memories.new')} icon={<Icon name="camera" size={22} color={colors.onPrimary} />} onPress={() => router.push('/moment/new')} />
+                <LinkRow icon="image" title={t('paper.link')} hint={t('paper.linkHint')} onPress={() => router.push('/memories-print')} />
+                <RecapCard
+                  zone={active.me.time_zone}
+                  since={bond?.status === 'active' ? bond.activated_at : null}
+                  partnerName={active.partner.display_name}
+                />
+              </>
+            )}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+              <View style={{ flex: 1 }}>
+                <SearchField value={query} onChange={setQuery} label={t('memories.search')} placeholder={t('memories.searchPlaceholder')} />
+              </View>
+              <ViewToggle value={view} onChange={pickView} />
+            </View>
+            {searching && found ? <Text style={type.caption}>{t('memories.found', { count: found.length })}</Text> : null}
           </View>
         }
-        renderItem={({ item }) => !item ? <View style={{ flex: 1 }} /> : <MemoryTile m={item} myId={active.me.id} partnerName={active.partner.display_name} />}
-        onEndReached={() => !done && !error && void loadPage(false)}
+        renderItem={({ item }) =>
+          !item ? <View style={{ flex: 1 }} />
+          : grid ? <MemoryTile m={item} myId={active.me.id} partnerName={active.partner.display_name} />
+          : <TimelineRow m={item} zone={active.me.time_zone} myId={active.me.id} partnerName={active.partner.display_name} avatarPath={item.author_id === active.me.id ? active.me.avatar_path : active.partner.avatar_path} />}
+        onEndReached={() => !searching && !done && !error && void loadPage(false)}
         onEndReachedThreshold={0.5}
         refreshing={loading && items.length === 0}
         onRefresh={() => loadPage(true)}
-        ListEmptyComponent={!loading && !error ? <EmptyState icon="image" text={t('memories.empty')} /> : undefined}
+        ListEmptyComponent={searching ? (found ? <EmptyState icon="search" text={t('memories.noResults')} /> : undefined) : !loading && !error ? <EmptyState icon="image" sticker="saudade" text={t('memories.empty')} /> : undefined}
         ListFooterComponent={
           error ? (
             <View style={{ gap: space.sm }}>
@@ -109,5 +154,43 @@ export default function Memories() {
         }
       />
     </SafeAreaView>
+  );
+}
+
+function ViewToggle({ value, onChange }: { value: 'grid' | 'timeline'; onChange: (v: 'grid' | 'timeline') => void }) {
+  const { t } = useTranslation();
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={t('memories.viewLabel')} style={{ flexDirection: 'row', backgroundColor: colors.blush, borderRadius: radius.pill, padding: 3 }}>
+      {(['grid', 'timeline'] as const).map((v) => (
+        <Pressable
+          key={v}
+          accessibilityRole="radio"
+          accessibilityState={{ selected: value === v, checked: value === v }}
+          aria-checked={value === v}
+          accessibilityLabel={t(`memories.views.${v}`)}
+          onPress={() => onChange(v)}
+          style={{ width: 44, height: 42, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: value === v ? colors.surface : 'transparent' }}
+        >
+          <Icon name={v} size={18} color={value === v ? colors.primary : colors.textMuted} />
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+/** Linha do tempo: a data na lateral e o momento inteiro ao lado. */
+function TimelineRow({ m, zone, myId, partnerName, avatarPath }: { m: MomentRow; zone: string; myId: string; partnerName: string; avatarPath?: string | null }) {
+  const d = DateTime.fromISO(m.published_at).setZone(zone).setLocale(currentLocale());
+  return (
+    <View style={{ flexDirection: 'row', gap: space.md }}>
+      <View style={{ width: 48, alignItems: 'center', paddingTop: space.sm }}>
+        <Text style={{ fontFamily: font.display, fontSize: 26, lineHeight: 30, color: colors.primaryText }}>{d.day}</Text>
+        <Text style={[type.caption, { textTransform: 'uppercase', letterSpacing: 0.6 }]}>{d.toFormat('LLL').replace('.', '')}</Text>
+        <View style={{ flex: 1, width: 2, backgroundColor: colors.blushStrong, marginTop: space.sm, borderRadius: 1 }} />
+      </View>
+      <View style={{ flex: 1, paddingBottom: space.sm }}>
+        <MomentCard m={m} myId={myId} partnerName={partnerName} avatarPath={avatarPath} />
+      </View>
+    </View>
   );
 }

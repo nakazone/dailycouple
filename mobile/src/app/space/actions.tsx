@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { DateTimeField } from '../../components/DateTimeField';
 import { Icon } from '../../components/Icon';
-import { Card, Chips, ErrorNotice, Header, Row, Section, SmallButton, Toggle, useLoader, EmptyState } from '../../components/space/kit';
+import { Card, Chips, ErrorNotice, Header, Row, Section, SmallButton, TextAction, Toggle, useLoader, EmptyState } from '../../components/space/kit';
 import { Button, Field, Screen, Segmented } from '../../components/ui';
 import { confirmAction } from '../../lib/confirm';
 import { fmtDay, localDay, spaceApi, type Action, type ActionInput, type Visibility } from '../../lib/space';
@@ -256,10 +256,12 @@ function ActionCard({
       </View>
 
       {invited ? (
-        <Row>
-          <SmallButton label={t('space.actions.accept')} onPress={() => run(() => spaceApi.respondParticipation(a.id, me!.revision, true))} />
-          <SmallButton label={t('space.actions.decline')} tone="muted" onPress={() => run(() => spaceApi.respondParticipation(a.id, me!.revision, false))} />
-        </Row>
+        <View style={{ gap: space.xs }}>
+          <Button label={t('space.actions.accept')} onPress={() => run(() => spaceApi.respondParticipation(a.id, me!.revision, true))} />
+          <View style={{ alignItems: 'center' }}>
+            <TextAction label={t('space.actions.decline')} onPress={() => run(() => spaceApi.respondParticipation(a.id, me!.revision, false))} />
+          </View>
+        </View>
       ) : null}
 
       {open && a.kind === 'ritual' && me && !invited && a.state === 'active' && !a.paused ? (
@@ -300,7 +302,11 @@ function ActionCard({
             {a.items.map((i) => (
               <Row key={i.id}>
                 <SmallButton label={`${i.done ? '✓ ' : ''}${i.body}`} tone={i.done ? 'primary' : 'muted'} onPress={() => run(() => spaceApi.setActionItem(i.id, !i.done))} />
-                {i.mine ? <SmallButton label="✕" tone="muted" onPress={() => run(() => spaceApi.setActionItem(i.id, null, true))} /> : null}
+                {i.mine ? (
+                  <Pressable accessibilityRole="button" accessibilityLabel={`${t('space.common.delete')}: ${i.body}`} onPress={() => run(() => spaceApi.setActionItem(i.id, null, true))} hitSlop={4} style={{ width: 44, height: 44, marginLeft: space.md, alignItems: 'center', justifyContent: 'center' }}>
+                    <Icon name="close" size={16} color={colors.textMuted} />
+                  </Pressable>
+                ) : null}
               </Row>
             ))}
             <Row>
@@ -322,13 +328,13 @@ function ActionCard({
           </Section>
           <Text style={type.caption}>{t('space.actions.doneCount', { count: a.done_count })}</Text>
           {a.mine ? (
-            <Row>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: space.xs }}>
               {a.kind === 'ritual' ? (
-                <SmallButton label={a.paused ? t('space.actions.resume') : t('space.actions.pause')} tone="muted" onPress={() => run(() => spaceApi.pauseRitual(a.id, !a.paused))} />
+                <TextAction label={a.paused ? t('space.actions.resume') : t('space.actions.pause')} onPress={() => run(() => spaceApi.pauseRitual(a.id, !a.paused))} />
               ) : null}
-              <SmallButton
+              <TextAction
+                danger
                 label={t('space.actions.cancel')}
-                tone="muted"
                 onPress={() =>
                   confirmAction({
                     title: t('space.actions.cancel'), message: t('space.actions.cancelConfirm'), cancel: t('common.cancel'), confirm: t('space.actions.cancel'),
@@ -336,7 +342,7 @@ function ActionCard({
                   })
                 }
               />
-            </Row>
+            </View>
           ) : null}
         </View>
       ) : null}

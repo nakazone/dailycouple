@@ -77,7 +77,7 @@ export default function Gifts() {
       ) : null}
 
       <Section title={t('space.gifts.preparing')}>
-        {gifts.length === 0 ? <EmptyState icon="gift" text={t('space.gifts.empty')} /> : null}
+        {gifts.length === 0 ? <EmptyState icon="gift" sticker="abraco" text={t('space.gifts.empty')} /> : null}
         {gifts.map((g) => (
           <View key={g.id} style={{ borderRadius: radius.md, borderWidth: 1, borderColor: colors.divider, backgroundColor: colors.surface, padding: space.md, gap: space.sm }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>

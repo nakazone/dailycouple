@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { errorText } from '../../lib/errorText';
 import { colors, font, radius, shadow, space, touch, type } from '../../theme';
+import { Sticker, type StickerKey } from '../Sticker';
 import { Icon, type IconName } from '../Icon';
 import { Button, Notice } from '../ui';
 
@@ -210,6 +211,15 @@ export function SmallButton({ label, onPress, tone = 'primary', disabled }: { la
   );
 }
 
+/** Ação de gerenciamento discreta (editar, arquivar, excluir), longe da ação principal. */
+export function TextAction({ label, onPress, danger }: { label: string; onPress: () => void; danger?: boolean }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} hitSlop={4} style={{ minHeight: 44, justifyContent: 'center' }}>
+      <Text style={[type.label, { color: danger ? colors.danger : colors.textMuted }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={{ gap: space.sm }}>
@@ -261,13 +271,19 @@ export function ErrorNotice({ msg }: { msg: string | null }) {
 }
 
 /** Estado vazio com ícone em círculo colorido, para quando ainda não há nada na área. */
-export function EmptyState({ icon, tint = 'rose', text }: { icon: IconName; tint?: Tint; text: string }) {
+export function EmptyState({ icon, tint = 'rose', text, sticker }: { icon: IconName; tint?: Tint; text: string; sticker?: StickerKey }) {
   const c = colors.tint[tint];
   return (
     <View style={{ alignItems: 'center', gap: space.md, paddingVertical: space.xl, paddingHorizontal: space.lg }}>
-      <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={32} color={c.fg} strokeWidth={1.7} />
-      </View>
+      {sticker ? (
+        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <Sticker k={sticker} size={96} />
+        </View>
+      ) : (
+        <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={icon} size={32} color={c.fg} strokeWidth={1.7} />
+        </View>
+      )}
       <Text style={[type.body, { textAlign: 'center', color: colors.textMuted }]}>{text}</Text>
     </View>
   );
