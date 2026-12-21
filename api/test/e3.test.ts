@@ -80,7 +80,7 @@ describe('avisos', () => {
     expect(await dispatchOnce(db, send)).toBe(1);
     expect(sent).toHaveLength(2);
     const p = JSON.parse(sent[0].payload);
-    expect(p.body).toBe('Your partner shared a new moment.');
+    expect(p.body).toBe('Naka shared a new moment.');
     expect(sent[0].payload).not.toContain('íntimo');
     expect((await rpc(le, 'notification_status')).devices).toBe(1);
     expect(await dispatchOnce(db, send)).toBe(0); // nada repetido
@@ -88,6 +88,10 @@ describe('avisos', () => {
 
   it('textos não citam conteúdo', () => {
     expect(notificationPayload('plan_reminder', 'pt-BR', 'x').body).toBe('Seu encontro começa em 30 minutos.');
+    expect(notificationPayload('plan_proposed', 'pt-BR', 'x', 'Lê').body).toBe('Lê propôs um encontro. Toque para responder.');
+    expect(notificationPayload('nudge', 'pt-BR', 'x', null).body).toBe('Seu par está pensando em você.');
+    expect(notificationPayload('doodle', 'en-US', 'x', '  Ana   Maria ').body).toBe('Ana Maria sent you a note.');
+    expect(notificationPayload('moment', 'pt-BR', 'x', 'M'.repeat(60)).body.startsWith(`${'M'.repeat(29)}… compartilhou`)).toBe(true);
   });
 });
 

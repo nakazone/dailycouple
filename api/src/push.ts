@@ -5,38 +5,49 @@ import type { Db } from './db.js';
 export type PushConfig = { publicKey: string; privateKey: string; subject: string };
 export type Category = 'moment' | 'plan_proposed' | 'plan_confirmed' | 'plan_cancelled' | 'plan_reminder' | 'status' | 'question' | 'action' | 'gift' | 'letter' | 'nudge' | 'doodle';
 
-const TEXT: Record<'pt-BR' | 'en-US', Record<Category, string>> = {
+// Desde 21/12/2026 (Naka): o aviso usa o nome do par como aparece no app e os nomes atuais
+// das telas (Momentos, Encontro, Pequenas ações, Bilhete). Continua sem conteúdo.
+const TEXT: Record<'pt-BR' | 'en-US', Record<Category, (name: string) => string>> = {
   'pt-BR': {
-    moment: 'Chegou um momento novo do seu par.',
-    plan_proposed: 'Seu par propôs um plano. Toque para responder.',
-    plan_confirmed: 'Plano confirmado pelos dois.',
-    plan_cancelled: 'Um plano foi cancelado.',
-    plan_reminder: 'Seu encontro começa em 30 minutos.',
-    status: 'Seu par atualizou o status.',
-    question: 'Novidade na pergunta do dia.',
-    action: 'Há algo novo em Nosso espaço.',
-    gift: 'Seu par tem uma surpresa para você.',
-    letter: 'Chegou uma carta para você.',
-    nudge: 'Seu par está pensando em você.',
-    doodle: 'Seu par te mandou um bilhete.',
+    moment: (n) => `${n} compartilhou um momento novo.`,
+    plan_proposed: (n) => `${n} propôs um encontro. Toque para responder.`,
+    plan_confirmed: () => 'Encontro confirmado pelos dois.',
+    plan_cancelled: () => 'Um encontro foi cancelado.',
+    plan_reminder: () => 'Seu encontro começa em 30 minutos.',
+    status: (n) => `${n} atualizou o status.`,
+    question: (n) => `Novidade de ${n} na pergunta do dia.`,
+    action: (n) => `Novidade de ${n} em Pequenas ações.`,
+    gift: (n) => `${n} tem uma surpresa para você.`,
+    letter: (n) => `Chegou uma carta de ${n}.`,
+    nudge: (n) => `${n} está pensando em você.`,
+    doodle: (n) => `${n} te mandou um bilhete.`,
   },
   'en-US': {
-    moment: 'Your partner shared a new moment.',
-    plan_proposed: 'Your partner proposed a plan. Tap to reply.',
-    plan_confirmed: 'Plan confirmed by both of you.',
-    plan_cancelled: 'A plan was cancelled.',
-    plan_reminder: 'Your date starts in 30 minutes.',
-    status: 'Your partner updated their status.',
-    question: "Something new in today's question.",
-    action: 'Something new in Our space.',
-    gift: 'Your partner has a surprise for you.',
-    letter: 'A letter just arrived for you.',
-    nudge: 'Your partner is thinking of you.',
-    doodle: 'Your partner sent you a note.',
+    moment: (n) => `${n} shared a new moment.`,
+    plan_proposed: (n) => `${n} proposed a date. Tap to reply.`,
+    plan_confirmed: () => 'Date confirmed by both of you.',
+    plan_cancelled: () => 'A date was cancelled.',
+    plan_reminder: () => 'Your date starts in 30 minutes.',
+    status: (n) => `${n} updated their status.`,
+    question: (n) => `${n} added something to today's question.`,
+    action: (n) => `${n} added something to Small actions.`,
+    gift: (n) => `${n} has a surprise for you.`,
+    letter: (n) => `A letter from ${n} just arrived.`,
+    nudge: (n) => `${n} is thinking of you.`,
+    doodle: (n) => `${n} sent you a note.`,
   },
 };
 
-export function notificationPayload(category: Category, locale: string, objectId: string) {
+const FALLBACK = { 'pt-BR': 'Seu par', 'en-US': 'Your partner' } as const;
+
+/** Nome do par como aparece no app (curto o bastante para a notificação). */
+export function partnerLabel(name: string | null | undefined, lang: 'pt-BR' | 'en-US') {
+  const n = (name ?? '').replace(/\s+/g, ' ').trim();
+  if (!n) return FALLBACK[lang];
+  return n.length > 30 ? `${n.slice(0, 29).trimEnd()}…` : n;
+}
+
+export function notificationPayload(category: Category, locale: string, objectId: string, partnerName?: string | null) {
   const lang = locale === 'en-US' ? 'en-US' : 'pt-BR';
   const url =
     category === 'moment' ? `/moment/${objectId}`
@@ -47,7 +58,7 @@ export function notificationPayload(category: Category, locale: string, objectId
     : category === 'letter' ? '/space/letters'
     : `/plan/${objectId}`;
   // Status usa uma etiqueta só: o aviso novo substitui o anterior na tela.
-  return { title: 'DailyCouple', body: TEXT[lang][category], url, tag: category === 'status' || category === 'nudge' ? category : `${category}:${objectId}` };
+  return { title: 'DailyCouple', body: TEXT[lang][category](partnerLabel(partnerName, lang)), url, tag: category === 'status' || category === 'nudge' ? category : `${category}:${objectId}` };
 }
 
 type Sub = { id: string; endpoint: string; p256dh: string; auth_key: string };
@@ -83,7 +94,14 @@ export async function dispatchOnce(db: Db, send: Sender): Promise<number> {
       await db.query(`select public.dc_finish_notification($1, 'skipped')`, [n.intent_id]);
       continue;
     }
-    const payload = JSON.stringify(notificationPayload(n.category, n.locale, n.object_id));
+    const partner = await db.query<{ display_name: string }>(
+      `select p.display_name from public.space_members me
+         join public.space_members o on o.space_id = me.space_id and o.user_id <> me.user_id and o.state = 'active'
+         join public.profiles p on p.id = o.user_id
+        where me.user_id = $1 and me.state = 'active' limit 1`,
+      [n.recipient_id],
+    );
+    const payload = JSON.stringify(notificationPayload(n.category, n.locale, n.object_id, partner.rows[0]?.display_name));
     let delivered = false;
     for (const s of subs) {
       const r = await send(s, payload);

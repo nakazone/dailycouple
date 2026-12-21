@@ -533,7 +533,7 @@ const enUS: Strings = {
     zone: 'Time zone',
     notifications: 'Notifications',
     notifyMoments: 'New moments',
-    notifyPlans: 'Plan proposals and changes',
+    notifyPlans: 'Date proposals and changes',
     notifyReminders: 'Date reminders',
     signOut: 'Sign out',
     endBond: 'End connection',
@@ -576,7 +576,7 @@ const enUS: Strings = {
   },
   pushPrompt: {
     title: 'Want to know when {{name}} shares something?',
-    body: 'We let you know about new moments, plans, and reminders 30 minutes before. The lock screen does not show the content.',
+    body: 'We let you know about new moments, dates, and reminders 30 minutes before. The lock screen does not show the content.',
     enable: 'Turn on notifications',
     later: 'Not now',
   },

@@ -532,7 +532,7 @@ const ptBR = {
     zone: 'Fuso horário',
     notifications: 'Avisos',
     notifyMoments: 'Novos momentos',
-    notifyPlans: 'Propostas e alterações de planos',
+    notifyPlans: 'Propostas e mudanças de encontros',
     notifyReminders: 'Lembretes de encontros',
     signOut: 'Sair da sessão',
     endBond: 'Encerrar vínculo',
@@ -575,7 +575,7 @@ const ptBR = {
   },
   pushPrompt: {
     title: 'Quer saber quando {{name}} compartilhar algo?',
-    body: 'Avisamos de momentos novos, planos e lembretes 30 minutos antes. A tela bloqueada não mostra o conteúdo.',
+    body: 'Avisamos de momentos novos, encontros e lembretes 30 minutos antes. A tela bloqueada não mostra o conteúdo.',
     enable: 'Ativar avisos',
     later: 'Agora não',
   },
