@@ -1,5 +1,5 @@
 // Topo do Hoje (onda 1 dos benchmarks, 19/12/2026): foto de capa do casal (Between, Couple Joy),
-// os dois avatares ligados pelo símbolo de fita da marca (o "fio" do Tethered) e a hora de cada um.
+// a assinatura do casal (21/12/2026) e os dois avatares ligados pelo símbolo de fita da marca (o "fio" do Tethered) e a hora de cada um.
 // Sem capa, o cartão continua blush com o convite para escolher uma foto de vocês.
 import * as Crypto from 'expo-crypto';
 import { useEffect, useState } from 'react';
@@ -14,13 +14,13 @@ import { usePhotoUrl } from '../lib/usePhotoUrl';
 import { useSession } from '../state/session';
 import { colors, font, radius, shadow, space, type } from '../theme';
 import { Avatar } from './Avatar';
-import { HeartSymbol } from './HeartSymbol';
+import { CoupleSignature } from './CoupleSignature';
 import { Icon } from './Icon';
 
 type Person = { name: string; zone: string; city: string | null; avatar?: string | null };
 
 const COVER_H = 176;
-const AVATAR = 64;
+const AVATAR = 56;
 
 export function CoupleHero({ me, partner, hourCycle }: { me: Person; partner: Person; hourCycle: HourCycle }) {
   const { t } = useTranslation();
@@ -88,13 +88,15 @@ export function CoupleHero({ me, partner, hourCycle }: { me: Person; partner: Pe
         </Pressable>
       )}
 
-      <View style={[styles.pair, { marginTop: cover ? -AVATAR / 2 : space.sm }]}>
+      <View style={styles.signature}>
+        <CoupleSignature a={me.name} b={partner.name} maxWidth={320} />
+      </View>
+
+      <View style={styles.pair}>
         <Side person={me} time={c.me.time} />
         <View style={styles.link} accessible={false}>
           <View style={styles.thread} />
-          <View style={styles.knot}>
-            <HeartSymbol size={44} />
-          </View>
+          <View style={styles.knot} />
           <View style={styles.thread} />
         </View>
         <Side person={partner} time={c.partner.time} note={dayNote ? `${dayNote}, ${c.partner.dayLabel}` : null} />
@@ -105,11 +107,11 @@ export function CoupleHero({ me, partner, hourCycle }: { me: Person; partner: Pe
 }
 
 function Side({ person, time, note }: { person: Person; time: string; note?: string | null }) {
-  const label = person.city ? `${person.name} · ${person.city}` : person.name;
+  // O nome já está na assinatura acima; aqui fica só a cidade (o leitor de tela ouve os dois).
   return (
-    <View accessible accessibilityLabel={[label, time, note].filter(Boolean).join(', ')} style={styles.side}>
+    <View accessible accessibilityLabel={[person.name, person.city, time, note].filter(Boolean).join(', ')} style={styles.side}>
       <Avatar name={person.name} path={person.avatar} size={AVATAR} />
-      <Text style={[type.caption, { textAlign: 'center' }]} numberOfLines={1}>{label}</Text>
+      {person.city ? <Text style={[type.caption, { textAlign: 'center' }]} numberOfLines={1}>{person.city}</Text> : null}
       <Text style={styles.time} adjustsFontSizeToFit numberOfLines={1}>{time}</Text>
       {note ? <Text style={[type.caption, { color: colors.primaryText, fontSize: 12 }]} numberOfLines={1}>{note}</Text> : null}
     </View>
@@ -131,6 +133,7 @@ const styles = StyleSheet.create({
   side: { flex: 1, alignItems: 'center', gap: 2 },
   link: { width: 76, flexDirection: 'row', alignItems: 'center', height: AVATAR, marginTop: 0 },
   thread: { flex: 1, height: 2, backgroundColor: colors.pink, borderRadius: 1 },
-  knot: { paddingHorizontal: 2 },
+  knot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.rose, marginHorizontal: 2 },
+  signature: { paddingHorizontal: space.md, paddingTop: space.md, paddingBottom: space.sm, alignItems: 'center' },
   time: { fontFamily: font.display, fontSize: 36, lineHeight: 44, color: colors.text, fontVariant: ['tabular-nums'], marginTop: space.xs },
 });

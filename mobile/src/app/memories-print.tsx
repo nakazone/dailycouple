@@ -1,5 +1,6 @@
 // Memórias em papel (referência 08): monta um fotolivro com os momentos de vocês para imprimir
 // ou salvar em PDF pelo navegador. Nada é enviado para gráfica: a pessoa decide onde imprimir.
+import { CoupleSignature } from '../components/CoupleSignature';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -100,7 +101,7 @@ export default function MemoriesPrint() {
         {/* Capa */}
         <View {...({ dataSet: { page: '1' } } as object)} style={{ alignItems: 'center', justifyContent: 'center', gap: space.md, paddingVertical: 80, borderRadius: radius.lg, backgroundColor: colors.cream }}>
           <Text style={{ fontFamily: font.semibold, fontSize: 40, lineHeight: 48, color: colors.text, textAlign: 'center' }}>{title}</Text>
-          <Text style={[type.heading, { color: colors.primaryText }]}>{`${active.me.display_name} ♡ ${active.partner.display_name}`}</Text>
+          <CoupleSignature a={active.me.display_name} b={active.partner.display_name} maxWidth={360} size={24} />
           {range ? <Text style={type.caption}>{range}</Text> : null}
         </View>
 

@@ -7,7 +7,7 @@ import { SIDEBAR_W } from '../lib/layout';
 import { useSession } from '../state/session';
 import { colors, font, radius, space, type } from '../theme';
 import { Avatar } from './Avatar';
-import { HeartSymbol } from './HeartSymbol';
+import { CoupleSignature } from './CoupleSignature';
 import { Icon, type IconName } from './Icon';
 
 const RATIO = 1200 / 5677;
@@ -41,13 +41,12 @@ export function DesktopSidebar() {
         <Image source={require('../../assets/brand/brand-logo.png')} style={{ width: 196, height: 196 * RATIO }} resizeMode="contain" />
       </Pressable>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.blush, borderRadius: radius.md, padding: space.sm + 2 }}>
-        <Avatar name={profile.display_name} path={profile.avatar_path} size={36} />
-        <HeartSymbol size={22} />
-        <Avatar name={partner.display_name} path={partner.avatar_path} size={36} />
-        <Text numberOfLines={1} style={[type.caption, { flex: 1, color: colors.text, fontFamily: font.semibold }]}>
-          {profile.display_name} & {partner.display_name}
-        </Text>
+      <View style={{ alignItems: 'center', gap: space.sm, backgroundColor: colors.blush, borderRadius: radius.md, padding: space.sm + 2 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }} accessible={false}>
+          <Avatar name={profile.display_name} path={profile.avatar_path} size={32} />
+          <Avatar name={partner.display_name} path={partner.avatar_path} size={32} />
+        </View>
+        <CoupleSignature a={profile.display_name} b={partner.display_name} maxWidth={208} size={18} />
       </View>
 
       <View style={{ gap: 2 }}>
