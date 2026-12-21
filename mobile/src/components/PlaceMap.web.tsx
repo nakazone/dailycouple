@@ -17,7 +17,7 @@ export function pinElement(label: string) {
   return el;
 }
 
-export function PlaceMap({ place, onPick, label, height = 220 }: { place: Place | null; onPick?: (p: Place) => void; label: string; height?: number }) {
+export function PlaceMap({ place, onPick, label, height = 220, zoom = 13 }: { place: Place | null; onPick?: (p: Place) => void; label: string; height?: number; zoom?: number }) {
   const host = useRef<unknown>(null);
   const mapRef = useRef<import('maplibre-gl').Map | null>(null);
   const markerRef = useRef<import('maplibre-gl').Marker | null>(null);
@@ -34,7 +34,7 @@ export function PlaceMap({ place, onPick, label, height = 220 }: { place: Place 
         container: el,
         style: MAP_STYLE,
         center: place ? [place.lng, place.lat] : [-20, 15],
-        zoom: place ? 13 : 1.3,
+        zoom: place ? zoom : 1.3,
         attributionControl: { compact: true },
         cooperativeGestures: !onPick,
       });
@@ -68,8 +68,8 @@ export function PlaceMap({ place, onPick, label, height = 220 }: { place: Place 
         markerRef.current = null;
         if (!place_) return;
         markerRef.current = new maplibregl.Marker({ element: pinElement(label) }).setLngLat([place_.lng, place_.lat]).addTo(map);
-        if (!onPick) map.jumpTo({ center: [place_.lng, place_.lat], zoom: 13 });
-        else if (map.getZoom() < 9) map.easeTo({ center: [place_.lng, place_.lat], zoom: 13, duration: 400 });
+        if (!onPick) map.jumpTo({ center: [place_.lng, place_.lat], zoom });
+        else if (map.getZoom() < 9) map.easeTo({ center: [place_.lng, place_.lat], zoom, duration: 400 });
       });
     };
     apply();

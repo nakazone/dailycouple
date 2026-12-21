@@ -141,6 +141,18 @@ const enUS: Strings = {
     inks: { 0: 'Dark ink', 1: 'Red', 2: 'Rose', 3: 'Light pink', 4: 'Gold' },
     widths: { 1: 'Thin stroke', 2: 'Medium stroke', 3: 'Thick stroke' },
   },
+  homePlace: {
+    title: 'Your city on the map',
+    on: 'Shows on the map behind your names',
+    off: 'Not pinned yet',
+    privacy: 'Only the two of you see it. The point is rounded to about 10 km and never shows your address.',
+    mapLabel: 'Map to pin your city',
+    tapHint: 'Tap the map near your city.',
+    nativeHint: 'Use where you are now to pin it.',
+    here: 'Use where I am',
+    save: 'Save city',
+    remove: 'Remove from the map',
+  },
   today: {
     tiles: {
       reunion: 'Reunion',
@@ -173,6 +185,9 @@ const enUS: Strings = {
       back: 'Send one back',
     },
     hero: {
+      adjustCover: 'Adjust the photo framing',
+      dragHint: 'Drag to frame',
+      markCity: 'Pin your city on the map',
       coverLabel: 'Photo of you two',
       changeCover: 'Change your photo',
       addCover: 'Choose a photo of you two',

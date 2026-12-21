@@ -66,6 +66,8 @@ const RPC: Record<string, { params: string[]; returnsRows?: boolean }> = {
   doodle_summary: { params: [] },
   set_avatar: { params: ['p_media_id'] },
   set_cover: { params: ['p_media_id'] },
+  set_cover_focus: { params: ['p_x', 'p_y'] },
+  set_home_place: { params: ['p_lat', 'p_lng'] },
   reply_question: { params: ['p_id', 'p_day', 'p_body'] },
   question_of_day: { params: ['p_day'] },
   skip_question: { params: ['p_day'] },

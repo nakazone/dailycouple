@@ -140,6 +140,18 @@ const ptBR = {
     inks: { 0: 'Tinta escura', 1: 'Vermelho', 2: 'Rosa', 3: 'Rosa claro', 4: 'Dourado' },
     widths: { 1: 'Traço fino', 2: 'Traço médio', 3: 'Traço grosso' },
   },
+  homePlace: {
+    title: 'Sua cidade no mapa',
+    on: 'Aparece no mapa atrás do nome de vocês',
+    off: 'Ainda não marcada',
+    privacy: 'Só vocês dois veem. O ponto fica arredondado, uns 10 km, e não mostra seu endereço.',
+    mapLabel: 'Mapa para marcar sua cidade',
+    tapHint: 'Toque no mapa perto da sua cidade.',
+    nativeHint: 'Use onde você está agora para marcar.',
+    here: 'Usar onde estou',
+    save: 'Salvar cidade',
+    remove: 'Tirar do mapa',
+  },
   today: {
     tiles: {
       reunion: 'Reencontro',
@@ -172,6 +184,9 @@ const ptBR = {
       back: 'Retribuir',
     },
     hero: {
+      adjustCover: 'Ajustar o enquadramento da foto',
+      dragHint: 'Arraste para enquadrar',
+      markCity: 'Marcar sua cidade no mapa',
       coverLabel: 'Foto de vocês',
       changeCover: 'Trocar a foto de vocês',
       addCover: 'Escolher uma foto de vocês',

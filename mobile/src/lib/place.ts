@@ -29,3 +29,14 @@ export function gpsFromExif(exif: Record<string, unknown> | null | undefined): P
 export function isValidPlace(p: { lat: unknown; lng: unknown } | null | undefined): p is Place {
   return !!p && valid(p.lat, p.lng);
 }
+
+/** Cidade no mapa da capa (perfil): números do Postgres chegam como texto. */
+export function homeOf(p: { home_lat?: number | string | null; home_lng?: number | string | null } | null | undefined): Place | null {
+  if (!p || p.home_lat == null || p.home_lng == null) return null;
+  const lat = Number(p.home_lat);
+  const lng = Number(p.home_lng);
+  return Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
+}
+
+/** Arredonda como a cidade no mapa (0,1 grau, uns 10 km). */
+export const roundHome = (p: Place): Place => ({ lat: Math.round(p.lat * 10) / 10, lng: Math.round(p.lng * 10) / 10 });

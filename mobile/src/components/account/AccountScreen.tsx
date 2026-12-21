@@ -13,6 +13,7 @@ import { AppHeader } from '../AppHeader';
 import { Header, Section } from '../space/kit';
 import { Screen } from '../ui';
 import { useSession } from '../../state/session';
+import { homeOf } from '../../lib/place';
 
 export function AccountScreen({ inTab }: { inTab?: boolean }) {
   const { t } = useTranslation();
@@ -29,6 +30,11 @@ export function AccountScreen({ inTab }: { inTab?: boolean }) {
       </Section>
 
       <Section title={t('account.preferences')}>
+        {sp?.status === 'active' ? (
+          <AccountGroup>
+            <AccountRow first icon="pin" tint="sky" title={t('homePlace.title')} detail={homeOf(profile) ? t('homePlace.on') : t('homePlace.off')} onPress={() => router.push('/account/home-place')} />
+          </AccountGroup>
+        ) : null}
         <DayWindowSection profile={profile} onSaved={setProfile} />
         <AppearanceSection />
       </Section>

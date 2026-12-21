@@ -28,6 +28,8 @@ export type Profile = {
   awake_from: number;
   awake_to: number;
   avatar_path?: string | null;
+  home_lat?: number | string | null;
+  home_lng?: number | string | null;
 };
 
 export type Partner = {
@@ -38,6 +40,9 @@ export type Partner = {
   awake_from?: number;
   awake_to?: number;
   avatar_path?: string | null;
+  /** Cidade no mapa, arredondada a 0,1 grau (opcional). */
+  home_lat?: number | string | null;
+  home_lng?: number | string | null;
 };
 
 export type ExportJob = {
@@ -93,7 +98,7 @@ export type MonthRecap = {
 export type SpaceStatus =
   | { status: 'none' }
   | { status: 'waiting'; space_id: string; space_state: string; invite_expires_at: string | null }
-  | { status: 'active'; space_id: string; activated_at: string; version: number; partner: Partner; cover_path?: string | null };
+  | { status: 'active'; space_id: string; activated_at: string; version: number; partner: Partner; cover_path?: string | null; cover_focus?: { x: number | string; y: number | string } | null };
 
 /** Momento com lugar, para o mapa. O Postgres devolve numeric como texto: normalizamos. */
 export type MapMoment = { id: string; author_id: string; body: string | null; media_path: string | null; published_at: string; lat: number; lng: number; label: string | null };
@@ -243,6 +248,8 @@ export const api = {
     rpc<{ status: 'ok' | 'not_revealed' | 'limit' | 'bond_not_active'; question?: DailyQuestion }>('reply_question', { p_id: id, p_day: day, p_body: body }),
   setCover: (mediaId: string | null) =>
     rpc<{ status: 'ok' | 'media_not_ready' | 'bond_not_active'; cover_path?: string | null }>('set_cover', { p_media_id: mediaId }),
+  setCoverFocus: (x: number, y: number) => rpc<{ status: 'ok' | 'bond_not_active' }>('set_cover_focus', { p_x: x, p_y: y }),
+  setHomePlace: (p: { lat: number; lng: number } | null) => rpc<{ status: 'ok' }>('set_home_place', { p_lat: p?.lat ?? null, p_lng: p?.lng ?? null }),
   sendNudge: (id: string) => rpc<{ status: string }>('send_nudge', { p_id: id }),
   nudgeSummary: () => rpc<NudgeSummary>('nudge_summary'),
   // Traços vão como texto JSON: o driver do Postgres trataria um array como array SQL.
