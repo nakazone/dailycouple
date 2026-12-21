@@ -1,6 +1,7 @@
 // S07 - Hoje (referência 02 + onda 1 dos benchmarks): logo e data, capa do casal com os dois
 // ligados pela fita e a hora de cada um, o passo de hoje, a contagem do reencontro,
 // "Compartilhar momento" como ação principal, momento recente e plano de hoje.
+import { useTabInset } from '../../lib/tabInset';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -39,6 +40,7 @@ import { colors, radius, shadow, space, touch, type } from '../../theme';
 import { PAGE_MAX, useLayout } from '../../lib/layout';
 
 export default function Today() {
+  const tabInset = useTabInset();
   const { t } = useTranslation();
   const layout = useLayout();
   const { refresh } = useSession();
@@ -296,7 +298,7 @@ export default function Today() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScrollView
-        contentContainerStyle={[{ padding: space.lg, paddingTop: space.md, gap: space.md + 4 }, desktop ? { width: '100%', maxWidth: PAGE_MAX, alignSelf: 'center', padding: space.xl } : null]}
+        contentContainerStyle={[{ padding: space.lg, paddingTop: space.md, gap: space.md + 4 }, desktop ? { width: '100%', maxWidth: PAGE_MAX, alignSelf: 'center', padding: space.xl } : null, tabInset ? { paddingBottom: tabInset + space.md } : null]}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.primary} />}
       >
         {top}

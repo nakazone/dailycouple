@@ -1,55 +1,5 @@
-// S14 - Conta e preferências. Redesenho 21/12/2026 (Naka: "desconexa do restante do app"):
-// mesmo cabeçalho das telas de Nós, cartão de perfil e grupos em cartões brancos com
-// ícones em círculo, sem textos de explicação.
-import { router } from 'expo-router';
-import { useTranslation } from 'react-i18next';
-import { AccountGroup, AccountRow } from '../../components/account/AccountRow';
-import { AppearanceSection } from '../../components/AppearanceSection';
-import { DayWindowSection } from '../../components/DayWindowSection';
-import { ExportSection } from '../../components/ExportSection';
-import { NotificationsSection } from '../../components/NotificationsSection';
-import { ProfilePhotoSection } from '../../components/ProfilePhotoSection';
-import { Header, Section } from '../../components/space/kit';
-import { Screen } from '../../components/ui';
-import { useSession } from '../../state/session';
-
+// Conta fora das abas (antes do vínculo e pelos links antigos). Com vínculo, a Conta também é aba (/me).
+import { AccountScreen } from '../../components/account/AccountScreen';
 export default function Account() {
-  const { t } = useTranslation();
-  const { profile, space: sp, signOut, refresh, setProfile } = useSession();
-  if (!profile) return null;
-
-  return (
-    <Screen>
-      <Header title={t('account.title')} back="/" />
-      <ProfilePhotoSection />
-
-      <Section title={t('account.notifications')}>
-        <NotificationsSection profile={profile} onChange={refresh} />
-      </Section>
-
-      <Section title={t('account.preferences')}>
-        <DayWindowSection profile={profile} onSaved={setProfile} />
-        <AppearanceSection />
-      </Section>
-
-      <Section title={t('account.data')}>
-        <AccountGroup>
-          <ExportSection first />
-          {sp?.status === 'active' ? (
-            <AccountRow icon="unlink" tint="sand" title={t('account.endBond')} onPress={() => router.push('/account/end-bond')} />
-          ) : null}
-          <AccountRow
-            icon="logout"
-            tint="sand"
-            title={t('account.signOut')}
-            onPress={async () => {
-              await signOut();
-              router.replace('/welcome');
-            }}
-          />
-          <AccountRow icon="trash" danger title={t('account.deleteAccount')} onPress={() => router.push('/account/delete')} />
-        </AccountGroup>
-      </Section>
-    </Screen>
-  );
+  return <AccountScreen />;
 }

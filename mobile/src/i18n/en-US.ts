@@ -96,7 +96,8 @@ const enUS: Strings = {
     },
   },
   desktop: { nav: 'Main menu', question: 'Question of the day', doodle: 'Note for {{name}}', letters: 'Letters', newMoment: 'New moment', shortcuts: 'Shortcuts', account: 'Account and settings', side: 'Right now' },
-  tabs: { today: 'Today', agenda: 'Agenda', space: 'Us', memories: 'Moments' },
+  tabs: { today: 'Home', agenda: 'Agenda', space: 'Our Space', memories: 'Timeline', map: 'Location', account: 'Account' },
+  map: { title: 'Location', nativeSoon: 'The map comes to the phone app in the next stage. For now, open it in the browser.', partnerLocation: 'Where {{name}} is', addPlace: 'New moment with a place' },
   agenda: {
     title: 'Our week',
     today: 'Today',

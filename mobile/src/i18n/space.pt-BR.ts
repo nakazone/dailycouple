@@ -22,6 +22,7 @@ const spacePt = {
     subtitle: 'Tudo que vocês planejam, sonham e cuidam juntos.',
     groups: { together: 'Encontros e tempo', dreams: 'Sonhos e surpresas', routine: 'Rotina a dois', fun: 'Para curtir juntos', care: 'Cuidado' },
     tiles: {
+      agenda: 'Encontros e semana',
       partners: 'Lojas, hotéis e delivery', purchases: 'Registro manual',
       plans: 'Propor e combinar', week: 'Próximos 7 dias', passage: 'Recado no fuso do par', wishes: 'Lugares, viagens, metas',
       gifts: 'Em segredo até revelar', letters: 'Abrir no dia certo', actions: 'Combinados e hábitos', challenges: 'Metas e prêmios',
@@ -42,6 +43,7 @@ const spacePt = {
     phase: 'Fase de vocês',
     phases: { apart: 'Longe', visiting: 'Visita perto', together: 'Juntos' },
     links: {
+      agenda: 'Agenda',
       partners: 'Presentes e encontros', purchases: 'Minhas compras',
       passage: 'Passagem do dia',
       week: 'Combinar a semana',

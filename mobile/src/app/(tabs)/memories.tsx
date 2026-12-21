@@ -1,5 +1,6 @@
 // S13 - Momentos (referência 02 · 06): grade de momentos paginada pelo servidor (RF07)
 // e, na outra aba, as cartas recebidas e as suas agendadas.
+import { useTabInset } from '../../lib/tabInset';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +15,6 @@ import { currentLocale } from '../../i18n';
 import { Button, Notice, Segmented } from '../../components/ui';
 import { AppHeader } from '../../components/AppHeader';
 import { MomentsMap } from '../../components/MomentsMap';
-import { PLACE_MAP_AVAILABLE } from '../../components/PlaceMap';
 import { Icon } from '../../components/Icon';
 import { LettersPane } from '../../components/LettersPane';
 import { api, type MomentRow } from '../../lib/api';
@@ -27,6 +27,7 @@ const PAGE = 20;
 const VIEW_KEY = 'dc.memories.view';
 
 export default function Memories() {
+  const tabInset = useTabInset();
   const { t } = useTranslation();
   const layout = useLayout();
   const active = useActiveSpace();
@@ -42,7 +43,7 @@ export default function Memories() {
   const [found, setFound] = useState<MomentRow[] | null>(null);
 
   useEffect(() => {
-    AsyncStorage.getItem(VIEW_KEY).then((v) => (v === 'timeline' || (v === 'map' && PLACE_MAP_AVAILABLE)) && setView(v), () => {});
+    AsyncStorage.getItem(VIEW_KEY).then((v) => v === 'timeline' && setView(v), () => {});
   }, []);
   function pickView(v: MemView) {
     setView(v);
@@ -120,7 +121,7 @@ export default function Memories() {
         keyExtractor={(m, i) => m?.id ?? `spacer-${i}`}
         numColumns={cols}
         columnWrapperStyle={grid ? { gap: space.md - 4 } : undefined}
-        contentContainerStyle={[{ padding: space.lg, paddingTop: space.md, gap: space.md - 4 }, frame]}
+        contentContainerStyle={[{ padding: space.lg, paddingTop: space.md, gap: space.md - 4 }, frame, tabInset ? { paddingBottom: tabInset + space.md } : null]}
         ListHeaderComponent={
           <View style={{ gap: space.md, marginBottom: space.sm }}>
             {head}
@@ -176,7 +177,7 @@ export default function Memories() {
 }
 
 type MemView = 'grid' | 'timeline' | 'map';
-const VIEWS: readonly MemView[] = PLACE_MAP_AVAILABLE ? ['grid', 'timeline', 'map'] : ['grid', 'timeline'];
+const VIEWS: readonly MemView[] = ['grid', 'timeline'];
 const VIEW_ICON = { grid: 'grid', timeline: 'timeline', map: 'pin' } as const;
 
 function ViewToggle({ value, onChange }: { value: MemView; onChange: (v: MemView) => void }) {

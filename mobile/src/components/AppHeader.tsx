@@ -9,7 +9,7 @@ import { useLayout } from '../lib/layout';
 
 const RATIO = 1200 / 5677;
 
-export function AppHeader({ me, title, date, desktopTitle }: { me: string; title?: string; date?: string; desktopTitle?: string }) {
+export function AppHeader({ me, title, date, desktopTitle, noAvatar }: { me: string; title?: string; date?: string; desktopTitle?: string; noAvatar?: boolean }) {
   const { profile } = useSession();
   const { desktop } = useLayout();
   // No computador o logo já está no menu lateral; o topo mostra o nome da tela.
@@ -35,7 +35,7 @@ export function AppHeader({ me, title, date, desktopTitle }: { me: string; title
             />
           )}
         </View>
-        <Avatar name={me} path={profile?.avatar_path} onPress={() => router.push('/account')} />
+        {noAvatar ? null : <Avatar name={me} path={profile?.avatar_path} onPress={() => router.navigate('/me')} />}
       </View>
       {date ? <Text style={[type.body, { color: colors.textMuted }]}>{date}</Text> : null}
     </View>

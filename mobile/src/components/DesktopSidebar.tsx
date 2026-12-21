@@ -20,11 +20,12 @@ export function DesktopSidebar() {
   const path = usePathname();
   if (!profile || sp?.status !== 'active') return null;
   const partner = sp.partner;
+  // Mesma ordem da barra de baixo do celular (21/12/2026); a Conta fica no rodapé.
   const main: Item[] = [
     { href: '/', icon: 'home', label: t('tabs.today'), match: (p) => p === '/' },
-    { href: '/agenda', icon: 'calendar', label: t('tabs.agenda'), match: (p) => p.startsWith('/agenda') || p.startsWith('/plan') || p === '/space/plans' || p === '/space/week' },
     { href: '/memories', icon: 'image', label: t('tabs.memories'), match: (p) => p.startsWith('/memories') || p.startsWith('/moment') },
-    { href: '/space', icon: 'users', label: t('tabs.space'), match: (p) => p.startsWith('/space') && p !== '/space/plans' && p !== '/space/week' },
+    { href: '/map', icon: 'pin', label: t('tabs.map'), match: (p) => p === '/map' || p === '/space/location' },
+    { href: '/space', icon: 'users', label: t('tabs.space'), match: (p) => (p.startsWith('/space') && p !== '/space/location') || p.startsWith('/agenda') || p.startsWith('/plan') },
   ];
   const extra: Item[] = [
     { href: '/question', icon: 'question', label: t('desktop.question'), match: (p) => p.startsWith('/question') },
@@ -68,7 +69,7 @@ export function DesktopSidebar() {
       </View>
 
       <View style={{ flex: 1 }} />
-      <NavRow item={{ href: '/account', icon: 'user', label: t('desktop.account'), match: (p) => p.startsWith('/account') }} active={path.startsWith('/account')} small />
+      <NavRow item={{ href: '/me', icon: 'user', label: t('tabs.account'), match: (p) => p === '/me' || p.startsWith('/account') }} active={path === '/me' || path.startsWith('/account')} small />
     </View>
   );
 }

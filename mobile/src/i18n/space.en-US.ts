@@ -27,6 +27,7 @@ const spaceEn: Widen<typeof spacePt> = {
     subtitle: 'Everything you plan, dream and care for together.',
     groups: { together: 'Dates and time', dreams: 'Dreams and surprises', routine: 'Life together', fun: 'Enjoy together', care: 'Care' },
     tiles: {
+      agenda: 'Dates and week',
       partners: 'Shops, stays and delivery', purchases: 'Manual log',
       plans: 'Propose and agree', week: 'Next 7 days', passage: 'A note on their clock', wishes: 'Places, trips, goals',
       gifts: 'Secret until revealed', letters: 'Open on the right day', actions: 'Agreements and habits', challenges: 'Goals and rewards',
@@ -47,6 +48,7 @@ const spaceEn: Widen<typeof spacePt> = {
     phase: 'Your phase',
     phases: { apart: 'Apart', visiting: 'Visit coming', together: 'Together now' },
     links: {
+      agenda: 'Agenda',
       partners: 'Gifts and getting together', purchases: 'My purchases',
       passage: 'Day passage',
       week: 'Plan the week',

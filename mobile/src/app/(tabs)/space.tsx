@@ -15,6 +15,12 @@ import { colors, radius, space, type } from '../../theme';
 
 type Link = { k: string; icon: IconName; tint: keyof typeof colors.tint };
 const GROUPS: { g: string; items: Link[] }[] = [
+  // 21/12/2026: a Agenda saiu da barra de baixo e entra por aqui.
+  { g: 'together', items: [
+    { k: 'agenda', icon: 'calendar', tint: 'rose' },
+    { k: 'week', icon: 'calendarHeart', tint: 'peach' },
+    { k: 'passage', icon: 'sunrise', tint: 'sand' },
+  ] },
   { g: 'dreams', items: [
     { k: 'wishes', icon: 'sparkles', tint: 'lilac' },
     { k: 'gifts', icon: 'gift', tint: 'rose' },
@@ -128,7 +134,7 @@ export default function SpaceHub() {
                 tint={l.tint}
                 title={t(`space.hub.links.${l.k}`)}
                 hint={t(`space.hub.tiles.${l.k}`)}
-                onPress={() => router.push(`/space/${l.k}` as never)}
+                onPress={() => router.push((l.k === 'agenda' ? '/agenda' : `/space/${l.k}`) as never)}
               />
             ))}
           </View>

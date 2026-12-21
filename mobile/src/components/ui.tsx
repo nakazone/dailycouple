@@ -8,15 +8,17 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, radius, shadow, space, touch, type } from '../theme';
 import { PAGE_MAX, READ_MAX, useLayout } from '../lib/layout';
+import { useTabInset } from '../lib/tabInset';
 
 export function Screen({ children, scroll = true, style, width = 'read' }: { children: ReactNode; scroll?: boolean; style?: StyleProp<ViewStyle>; width?: 'read' | 'page' }) {
   const { wide, desktop } = useLayout();
+  const tabInset = useTabInset();
   // No computador o conteúdo fica centralizado numa coluna confortável de ler.
   const frame: ViewStyle | null = wide ? { width: '100%', maxWidth: width === 'page' ? PAGE_MAX : READ_MAX, alignSelf: 'center', paddingHorizontal: desktop ? space.xl : space.lg, paddingTop: desktop ? space.xl : space.lg } : null;
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       {scroll ? (
-        <ScrollView contentContainerStyle={[styles.content, frame, style]} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.content, frame, style, tabInset ? { paddingBottom: tabInset + space.md } : null]} keyboardShouldPersistTaps="handled">
           {children}
         </ScrollView>
       ) : (

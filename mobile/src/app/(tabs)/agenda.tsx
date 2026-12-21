@@ -1,5 +1,6 @@
 // Agenda (referência 03 · Nossa semana): semana de segunda a domingo, os dois relógios,
 // o reencontro presencial, os planos do dia escolhido e os próximos, e "Combinar horário".
+import { useTabInset } from '../../lib/tabInset';
 import { router, useFocusEffect } from 'expo-router';
 import { DateTime } from 'luxon';
 import { useCallback, useState } from 'react';
@@ -20,6 +21,7 @@ import { colors, font, radius, space, type } from '../../theme';
 import { useFrame } from '../../lib/layout';
 
 export default function Agenda() {
+  const tabInset = useTabInset();
   const frame = useFrame();
   const { t } = useTranslation();
   // Tela estreita (texto ampliado ou celular pequeno): o layout se reorganiza em vez de espremer.
@@ -62,7 +64,7 @@ export default function Agenda() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScrollView
-        contentContainerStyle={[{ padding: space.lg, paddingTop: space.md, gap: space.lg }, frame]}
+        contentContainerStyle={[{ padding: space.lg, paddingTop: space.md, gap: space.lg }, frame, tabInset ? { paddingBottom: tabInset + space.md } : null]}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.primary} />}
       >
         <AppHeader me={me.display_name} />

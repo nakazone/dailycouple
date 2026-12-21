@@ -95,7 +95,8 @@ const ptBR = {
     },
   },
   desktop: { nav: 'Menu principal', question: 'Pergunta do dia', doodle: 'Bilhete para {{name}}', letters: 'Cartas', newMoment: 'Novo momento', shortcuts: 'Atalhos', account: 'Conta e preferências', side: 'Agora' },
-  tabs: { today: 'Hoje', agenda: 'Agenda', space: 'Nós', memories: 'Momentos' },
+  tabs: { today: 'Hoje', agenda: 'Agenda', space: 'Nós', memories: 'Momentos', map: 'Mapa', account: 'Conta' },
+  map: { title: 'Mapa', nativeSoon: 'O mapa chega no app do celular na próxima etapa. Por enquanto, abra pelo navegador.', partnerLocation: 'Onde {{name}} está', addPlace: 'Novo momento com lugar' },
   agenda: {
     title: 'Nossa semana',
     today: 'Hoje',
