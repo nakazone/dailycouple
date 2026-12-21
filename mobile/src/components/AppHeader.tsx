@@ -1,16 +1,13 @@
 // Topo das abas (referências de 17/12/2026): logo DailyCouple ou título à esquerda,
-// avatar redondo à direita (abre a conta) e, opcionalmente, a data de hoje logo abaixo.
-import { router } from 'expo-router';
+// e, opcionalmente, a data de hoje logo abaixo. Sem avatar: a Conta fica na barra inferior
+// (Naka, 21/12/2026).
 import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
-import { useSession } from '../state/session';
 import { colors, space, type } from '../theme';
-import { Avatar } from './Avatar';
 import { useLayout } from '../lib/layout';
 
 const RATIO = 1200 / 5677;
 
-export function AppHeader({ me, title, date, desktopTitle, noAvatar }: { me: string; title?: string; date?: string; desktopTitle?: string; noAvatar?: boolean }) {
-  const { profile } = useSession();
+export function AppHeader({ title, date, desktopTitle }: { me?: string; title?: string; date?: string; desktopTitle?: string; noAvatar?: boolean }) {
   const { desktop } = useLayout();
   // No computador o logo já está no menu lateral; o topo mostra o nome da tela.
   if (desktop && !title) title = desktopTitle;
@@ -35,7 +32,6 @@ export function AppHeader({ me, title, date, desktopTitle, noAvatar }: { me: str
             />
           )}
         </View>
-        {noAvatar ? null : <Avatar name={me} path={profile?.avatar_path} onPress={() => router.navigate('/me')} />}
       </View>
       {date ? <Text style={[type.body, { color: colors.textMuted }]}>{date}</Text> : null}
     </View>

@@ -142,6 +142,21 @@ const enUS: Strings = {
     widths: { 1: 'Thin stroke', 2: 'Medium stroke', 3: 'Thick stroke' },
   },
   today: {
+    tiles: {
+      reunion: 'Reunion',
+      noneValue: 'No date',
+      days_one: 'day',
+      days_other: 'days',
+      soon: 'almost there',
+      bestTime: 'Best time',
+      now: 'Now',
+      until: 'good until {{end}}',
+      todayUntil: 'today, until {{end}}',
+      tomorrowUntil: 'tomorrow, until {{end}}',
+      bestNone: 'Set your hours in Account',
+      statusNone: 'No status',
+      nudgeHint: 'Tap to let them know',
+    },
     season: {
       names: { summer: 'Summer', autumn: 'Autumn', winter: 'Winter', spring: 'Spring' },
       namesLower: { summer: 'summer', autumn: 'autumn', winter: 'winter', spring: 'spring' },

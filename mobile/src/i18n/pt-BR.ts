@@ -141,6 +141,21 @@ const ptBR = {
     widths: { 1: 'Traço fino', 2: 'Traço médio', 3: 'Traço grosso' },
   },
   today: {
+    tiles: {
+      reunion: 'Reencontro',
+      noneValue: 'Sem data',
+      days_one: 'dia',
+      days_other: 'dias',
+      soon: 'quase lá',
+      bestTime: 'Melhor hora',
+      now: 'Agora',
+      until: 'boa hora até {{end}}',
+      todayUntil: 'hoje, até {{end}}',
+      tomorrowUntil: 'amanhã, até {{end}}',
+      bestNone: 'Ajuste o horário em Conta',
+      statusNone: 'Sem status',
+      nudgeHint: 'Toque para avisar',
+    },
     season: {
       names: { summer: 'Verão', autumn: 'Outono', winter: 'Inverno', spring: 'Primavera' },
       namesLower: { summer: 'verão', autumn: 'outono', winter: 'inverno', spring: 'primavera' },

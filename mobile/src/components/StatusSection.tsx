@@ -66,7 +66,15 @@ export function StatusSection({
         <Text style={[type.label, { color: colors.primaryText }]}>{open ? t('status.close') : mine ? t('status.change') : '＋'}</Text>
       </Pressable>
 
-      {open ? (
+      {open ? <StatusPicker mine={mine} busy={busy} onChoose={(k) => { onChoose(k); setOpen(false); }} /> : null}
+    </View>
+  );
+}
+
+/** Os status para escolher (usado no cartão e no bloco da Home). */
+export function StatusPicker({ mine, busy, onChoose }: { mine: StatusKey | null; busy: boolean; onChoose: (k: StatusKey | null) => void }) {
+  const { t } = useTranslation();
+  return (
         <View style={{ gap: space.sm }}>
           <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {STATUS_KEYS.map((k) => {
@@ -80,7 +88,6 @@ export function StatusSection({
                   disabled={busy}
                   onPress={() => {
                     onChoose(selected ? null : k);
-                    setOpen(false);
                   }}
                   style={{
                     minHeight: 40, paddingHorizontal: space.md, justifyContent: 'center', borderRadius: radius.pill,
@@ -97,7 +104,5 @@ export function StatusSection({
           </View>
           <Text style={type.caption}>{t('status.expires')}</Text>
         </View>
-      ) : null}
-    </View>
   );
 }

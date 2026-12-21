@@ -11,7 +11,7 @@ import { Icon } from './Icon';
 
 const native = Platform.OS !== 'web';
 
-export function NudgeButton({ partnerName, onSent }: { partnerName: string; onSent?: () => void }) {
+export function NudgeButton({ partnerName, onSent, tile }: { partnerName: string; onSent?: () => void; tile?: boolean }) {
   const { t } = useTranslation();
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -46,25 +46,59 @@ export function NudgeButton({ partnerName, onSent }: { partnerName: string; onSe
     }
   }
 
+  const burstLayer = (
+      <>
+      {hearts.map((h, i) => (
+        <Animated.View
+          key={i}
+          pointerEvents="none"
+          style={{
+            position: 'absolute', left: '50%', top: 0, marginLeft: -9 + (i - 2) * 16,
+            opacity: h.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 1, 0] }),
+            transform: [
+              { translateY: h.interpolate({ inputRange: [0, 1], outputRange: [8, -70 - i * 8] }) },
+              { scale: h.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1.2] }) },
+            ],
+          }}
+        >
+          <Text style={{ fontSize: 18 }}>💗</Text>
+        </Animated.View>
+      ))}
+      </>
+  );
+
+  // Bloco da Home (21/12/2026): mesmo toque, em formato de cartão quadrado.
+  if (tile) {
+    return (
+      <Animated.View style={{ flex: 1, flexBasis: 0, minWidth: 0, transform: [{ scale }] }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('today.nudge.send', { name: partnerName })}
+          onPress={send}
+          style={({ pressed }) => ({
+            flex: 1, minHeight: 128, borderRadius: radius.md, padding: space.md, gap: space.sm, justifyContent: 'space-between',
+            backgroundColor: pressed ? colors.primaryPressed : colors.primary,
+          })}
+        >
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}>
+            {burstLayer}
+            <Icon name="heart" size={22} color={colors.onPrimary} strokeWidth={2.4} />
+          </View>
+          <View style={{ gap: 2 }}>
+            <Text style={{ fontFamily: font.semibold, fontSize: 16, lineHeight: 21, color: colors.onPrimary }} numberOfLines={2}>{t('today.nudge.send', { name: partnerName })}</Text>
+            <Text accessibilityLiveRegion="polite" style={{ fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.onPrimary, opacity: 0.9 }} numberOfLines={2}>
+              {msg ?? t('today.tiles.nudgeHint')}
+            </Text>
+          </View>
+        </Pressable>
+      </Animated.View>
+    );
+  }
+
   return (
     <View style={{ alignItems: 'center', gap: space.xs }}>
       <View>
-        {hearts.map((h, i) => (
-          <Animated.View
-            key={i}
-            pointerEvents="none"
-            style={{
-              position: 'absolute', left: '50%', top: 0, marginLeft: -9 + (i - 2) * 16,
-              opacity: h.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 1, 0] }),
-              transform: [
-                { translateY: h.interpolate({ inputRange: [0, 1], outputRange: [8, -70 - i * 8] }) },
-                { scale: h.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1.2] }) },
-              ],
-            }}
-          >
-            <Text style={{ fontSize: 18 }}>💗</Text>
-          </Animated.View>
-        ))}
+        {burstLayer}
         <Animated.View style={{ transform: [{ scale }] }}>
           <Pressable
             accessibilityRole="button"

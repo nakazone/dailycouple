@@ -65,7 +65,7 @@ export function CoupleHero({ me, partner, hourCycle }: { me: Person; partner: Pe
       {cover ? (
         <View style={{ height: COVER_H, backgroundColor: colors.blushStrong }}>
           {url ? (
-            <Image source={{ uri: url }} accessibilityLabel={t('today.hero.coverLabel')} style={StyleSheet.absoluteFill} resizeMode="cover" />
+            <Image source={{ uri: url }} accessibilityRole="image" accessibilityLabel={t('today.hero.coverLabel')} style={StyleSheet.absoluteFill} resizeMode="cover" />
           ) : null}
           <Pressable
             accessibilityRole="button"
