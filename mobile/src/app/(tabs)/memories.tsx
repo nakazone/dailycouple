@@ -13,6 +13,8 @@ import { PAGE_MAX, READ_MAX, useLayout } from '../../lib/layout';
 import { currentLocale } from '../../i18n';
 import { Button, Notice, Segmented } from '../../components/ui';
 import { AppHeader } from '../../components/AppHeader';
+import { MomentsMap } from '../../components/MomentsMap';
+import { PLACE_MAP_AVAILABLE } from '../../components/PlaceMap';
 import { Icon } from '../../components/Icon';
 import { LettersPane } from '../../components/LettersPane';
 import { api, type MomentRow } from '../../lib/api';
@@ -35,14 +37,14 @@ export default function Memories() {
   const [loading, setLoading] = useState(false);
   const loadingRef = useRef(false);
   const [tab, setTab] = useState<'moments' | 'letters'>('moments');
-  const [view, setView] = useState<'grid' | 'timeline'>('grid');
+  const [view, setView] = useState<MemView>('grid');
   const [query, setQuery] = useState('');
   const [found, setFound] = useState<MomentRow[] | null>(null);
 
   useEffect(() => {
-    AsyncStorage.getItem(VIEW_KEY).then((v) => v === 'timeline' && setView('timeline'), () => {});
+    AsyncStorage.getItem(VIEW_KEY).then((v) => (v === 'timeline' || (v === 'map' && PLACE_MAP_AVAILABLE)) && setView(v), () => {});
   }, []);
-  function pickView(v: 'grid' | 'timeline') {
+  function pickView(v: MemView) {
     setView(v);
     void AsyncStorage.setItem(VIEW_KEY, v).catch(() => {});
   }
@@ -96,12 +98,13 @@ export default function Memories() {
     </View>
   );
   const searching = query.trim().length >= 2;
-  const list = searching ? (found ?? []) : items;
+  const onMap = view === 'map' && !searching;
+  const list = onMap ? [] : searching ? (found ?? []) : items;
   const grid = view === 'grid';
   // Computador: mais colunas na grade e conteúdo centralizado.
   const cols = grid ? (layout.content >= 1240 ? 4 : layout.wide ? 3 : 2) : 1;
   const pad = grid && list.length % cols ? Array(cols - (list.length % cols)).fill(null) : [];
-  const frame = layout.wide ? { width: '100%' as const, maxWidth: grid ? PAGE_MAX : READ_MAX, alignSelf: 'center' as const, padding: layout.desktop ? space.xl : space.lg } : null;
+  const frame = layout.wide ? { width: '100%' as const, maxWidth: grid || onMap ? PAGE_MAX : READ_MAX, alignSelf: 'center' as const, padding: layout.desktop ? space.xl : space.lg } : null;
   if (tab === 'letters') {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
@@ -131,11 +134,13 @@ export default function Memories() {
                     <LinkRow icon="image" title={t('paper.link')} hint={t('paper.linkHint')} onPress={() => router.push('/memories-print')} />
                   </View>
                 </View>
-                <RecapCard
-                  zone={active.me.time_zone}
-                  since={bond?.status === 'active' ? bond.activated_at : null}
-                  partnerName={active.partner.display_name}
-                />
+                {onMap ? null : (
+                  <RecapCard
+                    zone={active.me.time_zone}
+                    since={bond?.status === 'active' ? bond.activated_at : null}
+                    partnerName={active.partner.display_name}
+                  />
+                )}
               </>
             )}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
@@ -145,17 +150,18 @@ export default function Memories() {
               <ViewToggle value={view} onChange={pickView} />
             </View>
             {searching && found ? <Text style={type.caption}>{t('memories.found', { count: found.length })}</Text> : null}
+            {onMap ? <MomentsMap myId={active.me.id} partnerName={active.partner.display_name} you={t('today.you')} /> : null}
           </View>
         }
         renderItem={({ item }) =>
           !item ? <View style={{ flex: 1 }} />
           : grid ? <MemoryTile m={item} myId={active.me.id} partnerName={active.partner.display_name} />
           : <TimelineRow m={item} zone={active.me.time_zone} myId={active.me.id} partnerName={active.partner.display_name} avatarPath={item.author_id === active.me.id ? active.me.avatar_path : active.partner.avatar_path} />}
-        onEndReached={() => !searching && !done && !error && void loadPage(false)}
+        onEndReached={() => !onMap && !searching && !done && !error && void loadPage(false)}
         onEndReachedThreshold={0.5}
         refreshing={loading && items.length === 0}
         onRefresh={() => loadPage(true)}
-        ListEmptyComponent={searching ? (found ? <EmptyState icon="search" text={t('memories.noResults')} /> : undefined) : !loading && !error ? <EmptyState icon="image" sticker="saudade" text={t('memories.empty')} /> : undefined}
+        ListEmptyComponent={onMap ? undefined : searching ? (found ? <EmptyState icon="search" text={t('memories.noResults')} /> : undefined) : !loading && !error ? <EmptyState icon="image" sticker="saudade" text={t('memories.empty')} /> : undefined}
         ListFooterComponent={
           error ? (
             <View style={{ gap: space.sm }}>
@@ -169,11 +175,15 @@ export default function Memories() {
   );
 }
 
-function ViewToggle({ value, onChange }: { value: 'grid' | 'timeline'; onChange: (v: 'grid' | 'timeline') => void }) {
+type MemView = 'grid' | 'timeline' | 'map';
+const VIEWS: readonly MemView[] = PLACE_MAP_AVAILABLE ? ['grid', 'timeline', 'map'] : ['grid', 'timeline'];
+const VIEW_ICON = { grid: 'grid', timeline: 'timeline', map: 'pin' } as const;
+
+function ViewToggle({ value, onChange }: { value: MemView; onChange: (v: MemView) => void }) {
   const { t } = useTranslation();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={t('memories.viewLabel')} style={{ flexDirection: 'row', backgroundColor: colors.blush, borderRadius: radius.pill, padding: 3 }}>
-      {(['grid', 'timeline'] as const).map((v) => (
+      {VIEWS.map((v) => (
         <Pressable
           key={v}
           accessibilityRole="radio"
@@ -183,7 +193,7 @@ function ViewToggle({ value, onChange }: { value: 'grid' | 'timeline'; onChange:
           onPress={() => onChange(v)}
           style={{ width: 44, height: 42, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: value === v ? colors.surface : 'transparent' }}
         >
-          <Icon name={v} size={18} color={value === v ? colors.primary : colors.textMuted} />
+          <Icon name={VIEW_ICON[v]} size={18} color={value === v ? colors.primary : colors.textMuted} />
         </Pressable>
       ))}
     </View>

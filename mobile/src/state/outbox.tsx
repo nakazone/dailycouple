@@ -3,6 +3,7 @@ import * as Crypto from 'expo-crypto';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { api } from '../lib/api';
+import type { Place } from '../lib/place';
 import { canEdit, enqueue, newDraft, processItem, withPhoto, type OutboxDeps, type OutboxItem } from '../lib/outbox';
 import { loadOutbox, saveOutbox } from '../lib/outboxStore';
 import { useSession } from './session';
@@ -12,14 +13,19 @@ const deps: OutboxDeps = {
   now: () => Date.now(),
   registerMedia: api.registerMedia,
   upload: api.uploadPhoto,
-  publish: api.publishMoment,
+  // O lugar vai logo depois da publicação; se falhar, o momento continua publicado sem lugar.
+  publish: async (id, spaceId, body, mediaId, place) => {
+    const r = await api.publishMoment(id, spaceId, body, mediaId);
+    if (r.status === 'published' && place) await api.setMomentPlace(id, place).catch(() => undefined);
+    return r;
+  },
 };
 
 type Ctx = {
   items: OutboxItem[];
   /** Rascunho em edição (cria um se não houver). */
   currentDraft: () => OutboxItem;
-  updateDraft: (id: string, patch: { body?: string; photoUri?: string | null }) => void;
+  updateDraft: (id: string, patch: { body?: string; photoUri?: string | null; photoGps?: Place | null; place?: Place | null }) => void;
   publish: (id: string) => Promise<OutboxItem | null>;
   retryAll: () => Promise<void>;
   discard: (id: string) => void;
@@ -68,13 +74,14 @@ export function OutboxProvider({ children }: { children: ReactNode }) {
   }, [commit, ownerId]);
 
   const updateDraft = useCallback(
-    (id: string, patch: { body?: string; photoUri?: string | null }) => {
+    (id: string, patch: { body?: string; photoUri?: string | null; photoGps?: Place | null; place?: Place | null }) => {
       const cur = itemsRef.current.find((i) => i.id === id);
       if (!cur || !canEdit(cur)) return;
       let next: OutboxItem = { ...cur, updatedAt: Date.now() };
       if (patch.body !== undefined) next.body = patch.body;
       if (patch.photoUri === null) next.photo = null;
-      else if (patch.photoUri) next = withPhoto(next, patch.photoUri, deps);
+      else if (patch.photoUri) next = withPhoto(next, patch.photoUri, deps, patch.photoGps ?? null);
+      if (patch.place !== undefined) next.place = patch.place;
       replace(id, next);
     },
     [replace],

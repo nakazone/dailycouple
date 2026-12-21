@@ -88,3 +88,21 @@ describe('fila de envio (RF03, AC05-AC10)', () => {
     expect(() => enqueue(newDraft('naka', deps), 'S1', deps)).toThrow('empty_moment');
   });
 });
+
+describe('lugar do momento', () => {
+  it('o lugar escolhido segue junto com a publicação; sem escolha vai nulo', async () => {
+    const seen: unknown[] = [];
+    const { deps } = fakeDeps({ publish: async (_id, _s, _b, _m, place) => { seen.push(place); return { status: 'published' }; } });
+    const a = enqueue({ ...newDraft('naka', deps), body: 'praia', place: { lat: -22.989, lng: -43.193, label: 'Arpoador' } }, 'S1', deps);
+    await processItem(a, 'S1', deps);
+    const b = enqueue({ ...newDraft('naka', deps), body: 'sem lugar' }, 'S1', deps);
+    await processItem(b, 'S1', deps);
+    expect(seen).toEqual([{ lat: -22.989, lng: -43.193, label: 'Arpoador' }, null]);
+  });
+  it('a foto guarda o GPS só como sugestão', () => {
+    const { deps } = fakeDeps();
+    const d = withPhoto(newDraft('naka', deps), 'file://a.jpg', deps, { lat: 1, lng: 2 });
+    expect(d.photo?.gps).toEqual({ lat: 1, lng: 2 });
+    expect(d.place).toBeUndefined();
+  });
+});

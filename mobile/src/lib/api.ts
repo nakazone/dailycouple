@@ -3,6 +3,7 @@ import { NetworkError, type PublishResult, type RegisterResult } from './outbox'
 import type { SetReactionResult } from './reactions';
 import type { AppLocale, HourCycle } from './time';
 import type { Plan } from './plans';
+import type { Place } from './place';
 import { ApiError, http } from './http';
 
 export { ApiError };
@@ -94,6 +95,11 @@ export type SpaceStatus =
   | { status: 'waiting'; space_id: string; space_state: string; invite_expires_at: string | null }
   | { status: 'active'; space_id: string; activated_at: string; version: number; partner: Partner; cover_path?: string | null };
 
+/** Momento com lugar, para o mapa. O Postgres devolve numeric como texto: normalizamos. */
+export type MapMoment = { id: string; author_id: string; body: string | null; media_path: string | null; published_at: string; lat: number; lng: number; label: string | null };
+const toPlace = (p: { lat: unknown; lng: unknown; label?: unknown } | null): Place | null =>
+  p ? { lat: Number(p.lat), lng: Number(p.lng), label: (p.label as string | null) ?? null } : null;
+
 export type MomentRow = {
   id: string;
   author_id: string;
@@ -171,6 +177,13 @@ export const api = {
   },
   publishMoment: (id: string, spaceId: string, body: string, mediaId: string | null) =>
     rpc<PublishResult>('publish_moment', { p_id: id, p_space_id: spaceId, p_body: body, p_media_id: mediaId }),
+  setMomentPlace: async (momentId: string, place: Place | null) => {
+    const r = await rpc<{ status: 'ok'; place: Place | null }>('set_moment_place', { p_moment_id: momentId, p_lat: place?.lat ?? null, p_lng: place?.lng ?? null, p_label: place?.label ?? null });
+    return { ...r, place: toPlace(r.place) };
+  },
+  momentPlace: async (momentId: string) => toPlace(await rpc<Place | null>('moment_place', { p_moment_id: momentId })),
+  momentPlacesMap: async () =>
+    (await rpc<MapMoment[]>('moment_places_map', { p_limit: 300 })).map((m) => ({ ...m, lat: Number(m.lat), lng: Number(m.lng) })),
   deleteMoment: (id: string) => rpc<{ status: string }>('delete_moment', { p_id: id }),
   setReaction: (momentId: string, active: boolean, baseVersion: number) =>
     rpc<SetReactionResult>('set_reaction', { p_moment_id: momentId, p_active: active, p_base_version: baseVersion }),

@@ -5,7 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { isSticker, STICKERS, Sticker, type StickerKey } from '../../components/Sticker';
 import { HeartButton, HeartIcon, usePhotoUrl } from '../../components/MomentCard';
+import { Icon } from '../../components/Icon';
+import { PlaceMap } from '../../components/PlaceMap';
+import { PlacePicker } from '../../components/PlacePicker';
+import { SmallButton } from '../../components/space/kit';
 import { Button, Notice, Screen } from '../../components/ui';
+import { errorText } from '../../lib/errorText';
+import type { Place } from '../../lib/place';
 import { currentLocale } from '../../i18n';
 import { api, type MomentRow } from '../../lib/api';
 import { useReactions } from '../../state/reactions';
@@ -91,6 +97,7 @@ export default function MomentDetail() {
         ) : photo.error ? <Notice>{t('moment.mediaError')}</Notice> : null
       ) : null}
       {m.body ? <Text selectable style={type.body}>{m.body}</Text> : null}
+      <MomentPlace momentId={m.id} mine={mine} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         {mine ? (
           m.partner_reacted ? (
@@ -159,6 +166,64 @@ function StickerReaction({ momentId, mine, partnerName, onReacted }: { momentId:
           </Pressable>
         ))}
       </ScrollView>
+    </View>
+  );
+}
+
+/** Lugar do momento: linha com o nome e mapa pequeno; quem publicou pode marcar ou mudar. */
+function MomentPlace({ momentId, mine }: { momentId: string; mine: boolean }) {
+  const { t } = useTranslation();
+  const [place, setPlace] = useState<Place | null | undefined>(undefined);
+  const [draft, setDraft] = useState<Place | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  useEffect(() => {
+    api.momentPlace(momentId).then(setPlace, () => setPlace(null));
+  }, [momentId]);
+  if (place === undefined) return null;
+
+  async function save() {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await api.setMomentPlace(momentId, draft);
+      setPlace(r.place);
+      setEditing(false);
+    } catch (e) {
+      setMsg(errorText(t, e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (editing) {
+    return (
+      <View style={{ gap: space.sm }}>
+        <PlacePicker place={draft} onChange={setDraft} disabled={busy} />
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
+          <SmallButton label={busy ? t('account.saving') : t('moment.place.save')} disabled={busy} onPress={save} />
+          <SmallButton label={t('common.cancel')} tone="muted" disabled={busy} onPress={() => setEditing(false)} />
+        </View>
+        {msg ? <Text accessibilityLiveRegion="polite" style={[type.caption, { color: colors.danger }]}>{msg}</Text> : null}
+      </View>
+    );
+  }
+  if (!place) {
+    return mine ? (
+      <View style={{ flexDirection: 'row' }}>
+        <SmallButton label={t('moment.place.add')} onPress={() => { setDraft(null); setEditing(true); }} />
+      </View>
+    ) : null;
+  }
+  return (
+    <View style={{ gap: space.sm }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <Icon name="pin" size={18} color={colors.primary} />
+        <Text style={[type.label, { flex: 1 }]}>{place.label || t('moment.place.marked')}</Text>
+        {mine ? <SmallButton label={t('moment.place.edit')} tone="muted" onPress={() => { setDraft(place); setEditing(true); }} /> : null}
+      </View>
+      <PlaceMap place={place} label={place.label || t('moment.place.marked')} height={180} />
     </View>
   );
 }

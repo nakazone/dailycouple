@@ -8,6 +8,8 @@
 //    Se o vínculo mudou, o item volta a rascunho privado, sem espaço: nunca é redirecionado.
 //  * "published" só depois da confirmação do servidor, nunca só porque o upload terminou.
 
+import type { Place } from './place';
+
 export type OutboxState = 'draft' | 'queued' | 'uploading' | 'awaiting_confirmation' | 'published' | 'failed';
 
 export type OutboxFailure = 'network' | 'conflict' | 'quota' | 'media_rejected' | 'unknown';
@@ -17,7 +19,9 @@ export type OutboxItem = {
   ownerId: string;
   spaceId: string | null;
   body: string;
-  photo: { uri: string; mediaId: string; uploaded: boolean } | null;
+  photo: { uri: string; mediaId: string; uploaded: boolean; gps?: Place | null } | null;
+  /** Lugar escolhido por quem publica (opcional). */
+  place?: Place | null;
   state: OutboxState;
   failure?: OutboxFailure;
   /** Motivo de ter voltado a rascunho (ex.: vínculo encerrado). */
@@ -37,7 +41,7 @@ export type RegisterResult = { status: 'ok'; path: string } | { status: 'bond_no
 export interface OutboxDeps {
   registerMedia(mediaId: string, spaceId: string): Promise<RegisterResult>;
   upload(path: string, uri: string): Promise<void>;
-  publish(id: string, spaceId: string, body: string, mediaId: string | null): Promise<PublishResult>;
+  publish(id: string, spaceId: string, body: string, mediaId: string | null, place?: Place | null): Promise<PublishResult>;
   newId(): string;
   now(): number;
 }
@@ -48,9 +52,9 @@ export function newDraft(ownerId: string, deps: Pick<OutboxDeps, 'newId' | 'now'
   return { id: deps.newId(), ownerId, spaceId: null, body: '', photo: null, state: 'draft', updatedAt: deps.now() };
 }
 
-export function withPhoto(item: OutboxItem, uri: string, deps: Pick<OutboxDeps, 'newId' | 'now'>): OutboxItem {
+export function withPhoto(item: OutboxItem, uri: string, deps: Pick<OutboxDeps, 'newId' | 'now'>, gps: Place | null = null): OutboxItem {
   // Trocar a foto gera outra mídia; a identidade do momento continua a mesma enquanto não foi enviado.
-  return { ...item, photo: { uri, mediaId: deps.newId(), uploaded: false }, updatedAt: deps.now() };
+  return { ...item, photo: { uri, mediaId: deps.newId(), uploaded: false, gps }, updatedAt: deps.now() };
 }
 
 export function canEdit(item: OutboxItem): boolean {
@@ -116,7 +120,7 @@ export async function processItem(
 
     cur = { ...cur, state: 'awaiting_confirmation', updatedAt: deps.now() };
     onStep(cur);
-    const res = await deps.publish(cur.id, spaceId, cur.body, cur.photo?.mediaId ?? null);
+    const res = await deps.publish(cur.id, spaceId, cur.body, cur.photo?.mediaId ?? null, cur.place ?? null);
     switch (res.status) {
       case 'published':
         return { ...cur, state: 'published', updatedAt: deps.now() };

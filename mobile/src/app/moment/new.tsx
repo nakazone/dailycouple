@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, Text, View } from 'react-native';
+import { PlacePicker } from '../../components/PlacePicker';
 import { Button, Field, Notice, Screen } from '../../components/ui';
 import { pickPhoto } from '../../lib/photo';
 import { graphemeCount, MOMENT_TEXT_MAX } from '../../lib/text';
@@ -31,7 +32,7 @@ export default function NewMoment() {
 
   async function choosePhoto() {
     const r = await pickPhoto();
-    if (r.kind === 'ok') updateDraft(item!.id, { photoUri: r.uri });
+    if (r.kind === 'ok') updateDraft(item!.id, { photoUri: r.uri, photoGps: r.gps });
     else if (r.kind === 'denied') setNotice(t('moment.photoPermission'));
     else if (r.kind === 'too_large' || r.kind === 'failed') setNotice(t('moment.failure.media_rejected'));
   }
@@ -83,6 +84,13 @@ export default function NewMoment() {
         editable={!sending}
         error={tooLong ? t('moment.tooLong', { max: MOMENT_TEXT_MAX }) : null}
         hint={t('moment.counter', { count, max: MOMENT_TEXT_MAX })}
+      />
+
+      <PlacePicker
+        place={item.place ?? null}
+        photoGps={item.photo?.gps ?? null}
+        onChange={(place) => updateDraft(item.id, { place })}
+        disabled={sending}
       />
 
       <Notice>{active ? t('moment.sharedWith', { name: active.partner.display_name }) : t('moment.privateDraft')}</Notice>
