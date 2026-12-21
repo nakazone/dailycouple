@@ -79,7 +79,7 @@ export default function DedicateSong() {
 
   return (
     <Screen>
-      <Header title={t('space.music.new.title')} subtitle={t('space.music.new.subtitle', { name: partner })} />
+      <Header title={t('space.music.new.title')} />
 
       {chosen ? (
         <View style={[{ backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.md, gap: space.md, alignItems: 'center' }, shadow]}>

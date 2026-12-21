@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text } from 'react-native';
 import { PartnerMap } from '../../components/PartnerMap';
-import { Card, Chips, ErrorNotice, Header, Row, SmallButton, useLoader } from '../../components/space/kit';
+import { Card, Chips, ErrorNotice, Header, SmallButton, useLoader } from '../../components/space/kit';
 import { Button, Notice, Screen } from '../../components/ui';
 import { spaceApi, straightLineMeters, type PartnerLocation } from '../../lib/space';
 import { useActiveSpace } from '../../state/session';
@@ -135,7 +135,7 @@ export default function LocationScreen() {
 
   return (
     <Screen>
-      <Header title={t('space.location.title')} subtitle={t('space.location.subtitle', { name: partner })} />
+      <Header title={t('space.location.title')} />
       {denied ? <Notice tone="danger">{t('space.location.denied')}</Notice> : null}
       <ErrorNotice msg={data.msg} />
 
@@ -176,7 +176,6 @@ export default function LocationScreen() {
         <>
           <Card>
             <Text style={type.label}>{t('space.location.checkinTitle')}</Text>
-            <Text style={type.caption}>{t('space.location.checkinHint')}</Text>
             <Chips value={checkinMin} onChange={setCheckinMin} options={([15, 30, 60] as const).map((m) => ({ value: m, label: t('plans.minutes', { count: m }) }))} />
             <SmallButton label={t('space.location.checkin')} disabled={data.busy} onPress={checkin} />
           </Card>
@@ -188,9 +187,6 @@ export default function LocationScreen() {
           </Card>
         </>
       )}
-      <Row>
-        <Text style={type.caption}>{t('space.location.footer')}</Text>
-      </Row>
     </Screen>
   );
 }

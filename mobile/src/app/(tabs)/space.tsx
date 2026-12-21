@@ -51,7 +51,6 @@ export default function SpaceHub() {
   return (
     <Screen width="page">
       <AppHeader me={active.me.display_name} title={t('space.hub.title')} />
-      <Text style={[type.caption, { marginTop: -space.sm }]}>{t('space.hub.subtitle')}</Text>
 
       <Card>
         <Text style={type.overline}>{t('space.hub.contextTitle')}</Text>

@@ -40,7 +40,7 @@ export default function Watch() {
 
   return (
     <Screen>
-      <Header title={t('space.watch.title')} subtitle={t('space.watch.subtitle')} />
+      <Header title={t('space.watch.title')} />
       {!adding ? <Button label={t('space.watch.add')} onPress={() => setAdding(true)} /> : (
         <Card tone="blush">
           {tmdb ? (
@@ -97,7 +97,6 @@ export default function Watch() {
       {(list.data ?? []).map((e) => (
         <Entry key={e.id} e={e} run={list.run} partner={active.partner.display_name} trakt={integ.trakt === 'connected'} />
       ))}
-      <Text style={type.caption}>{t('space.watch.footer')}</Text>
     </Screen>
   );
 }

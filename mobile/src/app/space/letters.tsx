@@ -43,7 +43,7 @@ export default function Letters() {
 
   return (
     <Screen>
-      <Header title={t('space.letters.title')} subtitle={t('space.letters.subtitle', { name: partner })} />
+      <Header title={t('space.letters.title')} />
       {d?.incoming ? <Notice tone="blush">{t('space.letters.incoming', { count: d.incoming, name: partner })}</Notice> : null}
 
       {!writing ? <Button label={t('space.letters.write')} onPress={() => setWriting(true)} /> : (
@@ -74,7 +74,6 @@ export default function Letters() {
           <Text style={type.label}>{t('space.letters.scheduleTitle', { title: scheduling.title })}</Text>
           <DateTimeField label={t('plans.dateLabel')} mode="date" value={date} onChange={setDate} minimumDate={new Date()} is24Hour={active.me.hour_cycle === 'h23'} />
           <DateTimeField label={t('plans.timeLabel')} mode="time" value={time} onChange={setTime} is24Hour={active.me.hour_cycle === 'h23'} />
-          <Text style={type.caption}>{t('space.letters.scheduleHint', { name: partner })}</Text>
           <Button
             label={t('space.letters.schedule')}
             loading={list.busy}

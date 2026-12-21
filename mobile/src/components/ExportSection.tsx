@@ -1,15 +1,16 @@
 // Cópia dos dados (RF09): pedido assíncrono, arquivo pronto por 24 h.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { ActivityIndicator, Text } from 'react-native';
 import { currentLocale } from '../i18n';
 import { api, type ExportJob } from '../lib/api';
 import { openDownload } from '../lib/download';
 import { errorText } from '../lib/errorText';
-import { space, type } from '../theme';
-import { Button, Notice } from './ui';
+import { colors, type } from '../theme';
+import { AccountRow } from './account/AccountRow';
+import { SmallButton } from './space/kit';
 
-export function ExportSection() {
+export function ExportSection({ first }: { first?: boolean }) {
   const { t } = useTranslation();
   const [job, setJob] = useState<ExportJob | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -72,22 +73,17 @@ export function ExportSection() {
     new Intl.DateTimeFormat(currentLocale(), { weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
   const working = job && (job.state === 'requested' || job.state === 'processing');
 
+  const detail = working ? t('account.exportPreparing')
+    : job?.state === 'ready' && job.expires_at ? t('account.exportReady', { when: when(job.expires_at) })
+    : job?.state === 'failed' ? t('account.exportFailed')
+    : t('account.exportShort');
+  const right = working ? <ActivityIndicator color={colors.primary} />
+    : job?.state === 'ready' ? <SmallButton label={t('account.exportDownloadShort')} disabled={busy} onPress={download} />
+    : <SmallButton label={t('account.exportRequestShort')} disabled={busy} onPress={request} />;
+
   return (
-    <View style={{ gap: space.sm }}>
-      <Text style={type.label}>{t('account.exportTitle')}</Text>
-      <Text style={type.caption}>{t('account.exportInfo')}</Text>
-      {working ? <Notice>{t('account.exportPreparing')}</Notice> : null}
-      {job?.state === 'ready' && job.expires_at ? (
-        <>
-          <Notice tone="blush">{t('account.exportReady', { when: when(job.expires_at) })}</Notice>
-          <Button label={t('account.exportDownload')} onPress={download} loading={busy} />
-        </>
-      ) : null}
-      {job?.state === 'failed' ? <Notice tone="danger">{t('account.exportFailed')}</Notice> : null}
-      {!working && job?.state !== 'ready' ? (
-        <Button label={t('account.exportRequest')} variant="secondary" onPress={request} loading={busy} />
-      ) : null}
-      {msg ? <Notice tone="danger">{msg}</Notice> : null}
-    </View>
+    <AccountRow first={first} icon="download" tint="sky" title={t('account.exportTitle')} detail={detail} right={right}>
+      {msg ? <Text accessibilityLiveRegion="polite" style={[type.caption, { color: colors.danger }]}>{msg}</Text> : null}
+    </AccountRow>
   );
 }

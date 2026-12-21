@@ -2,8 +2,9 @@
 // navegador e o app recarrega para aplicar; no app nativo, segue o sistema.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Text, View } from 'react-native';
-import { APPEARANCE_KEY, colors, radius, space, storedAppearance, type, type AppearancePref } from '../theme';
+import { Platform } from 'react-native';
+import { APPEARANCE_KEY, storedAppearance, type AppearancePref } from '../theme';
+import { AccountGroup, AccountRow } from './account/AccountRow';
 import { Segmented } from './ui';
 
 export function AppearanceSection() {
@@ -17,20 +18,20 @@ export function AppearanceSection() {
     window.location.reload();
   }
   return (
-    <View style={{ gap: space.sm, backgroundColor: colors.surface, borderRadius: radius.md, padding: space.md, borderWidth: 1, borderColor: colors.divider }}>
-      <Text accessibilityRole="header" style={type.label}>{t('account.appearance.title')}</Text>
-      <Segmented<AppearancePref>
-        hideLabel
-        label={t('account.appearance.title')}
-        value={value}
-        onChange={choose}
-        options={[
-          { value: 'system', label: t('account.appearance.system') },
-          { value: 'light', label: t('account.appearance.light') },
-          { value: 'dark', label: t('account.appearance.dark') },
-        ]}
-      />
-      <Text style={type.caption}>{t('account.appearance.hint')}</Text>
-    </View>
+    <AccountGroup>
+      <AccountRow first icon="moon" tint="lilac" title={t('account.appearance.title')}>
+        <Segmented<AppearancePref>
+          hideLabel
+          label={t('account.appearance.title')}
+          value={value}
+          onChange={choose}
+          options={[
+            { value: 'system', label: t('account.appearance.system') },
+            { value: 'light', label: t('account.appearance.light') },
+            { value: 'dark', label: t('account.appearance.dark') },
+          ]}
+        />
+      </AccountRow>
+    </AccountGroup>
   );
 }

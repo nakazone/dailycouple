@@ -5,7 +5,8 @@ import { Switch, Text, View } from 'react-native';
 import { api, type Profile } from '../lib/api';
 import { enablePush, pushSupport } from '../lib/push';
 import { colors, space, type } from '../theme';
-import { Button, Notice } from './ui';
+import { AccountGroup, AccountRow } from './account/AccountRow';
+import { SmallButton } from './space/kit';
 
 export function NotificationsSection({ profile, onChange }: { profile: Profile; onChange: () => Promise<void> }) {
   const { t } = useTranslation();
@@ -44,32 +45,36 @@ export function NotificationsSection({ profile, onChange }: { profile: Profile; 
     else setMsg(t(r === 'needs_install' ? 'account.deviceNeedsInstall' : r === 'denied' ? 'account.deviceDenied' : r === 'error' ? 'account.deviceError' : 'account.deviceUnsupported'));
   }
 
+  const deviceDetail =
+    support === 'needs_install' ? t('account.deviceNeedsInstall')
+    : support === 'unsupported' ? t('account.deviceUnsupported')
+    : support === 'denied' ? t('account.deviceDenied')
+    : devices && devices > 0 ? t('account.deviceOnShort')
+    : t('account.deviceOffShort');
+  const canEnable = support !== 'needs_install' && support !== 'unsupported' && support !== 'denied' && !(devices && devices > 0);
+
   const row = (label: string, k: keyof typeof prefs) => (
-    <View key={k} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
+    <View key={k} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, borderTopWidth: 1, borderTopColor: colors.divider, paddingHorizontal: space.md }}>
       <Text style={[type.body, { flex: 1 }]}>{label}</Text>
       <Switch accessibilityLabel={label} value={prefs[k]} onValueChange={(v) => toggle(k, v)} trackColor={{ true: colors.primary, false: colors.border }} thumbColor={colors.onPrimary} {...({ activeThumbColor: colors.onPrimary } as object)} />
     </View>
   );
 
   return (
-    <View style={{ gap: space.sm }}>
-      <Text style={type.label}>{t('account.notifications')}</Text>
-      {support === 'needs_install' ? (
-        <Notice tone="blush">{t('account.deviceNeedsInstall')}</Notice>
-      ) : support === 'unsupported' ? (
-        <Notice>{t('account.deviceUnsupported')}</Notice>
-      ) : support === 'denied' ? (
-        <Notice tone="danger">{t('account.deviceDenied')}</Notice>
-      ) : devices && devices > 0 ? (
-        <Notice tone="blush">{t('account.deviceOn')}</Notice>
-      ) : (
-        <Button label={t('account.deviceEnable')} variant="secondary" onPress={enable} loading={busy} />
-      )}
-      {msg ? <Notice tone="danger">{msg}</Notice> : null}
+    <AccountGroup>
+      <AccountRow
+        first
+        icon="bell"
+        tint="rose"
+        title={t('account.device')}
+        detail={deviceDetail}
+        right={canEnable ? <SmallButton label={busy ? t('account.saving') : t('account.deviceEnableShort')} disabled={busy} onPress={enable} /> : <View />}
+      >
+        {msg ? <Text accessibilityLiveRegion="polite" style={[type.caption, { color: colors.danger }]}>{msg}</Text> : null}
+      </AccountRow>
       {row(t('account.notifyMoments'), 'moments')}
       {row(t('account.notifyPlans'), 'plans')}
       {row(t('account.notifyReminders'), 'reminders')}
-      <Text style={type.caption}>{t('account.quietInfo')}</Text>
-    </View>
+    </AccountGroup>
   );
 }

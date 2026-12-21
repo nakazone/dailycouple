@@ -36,7 +36,7 @@ export default function Passage() {
 
   return (
     <Screen>
-      <Header title={t('space.passage.title')} subtitle={t('space.passage.subtitle', { name: partner.display_name })} />
+      <Header title={t('space.passage.title')} />
       <Card tone="blush">
         <Field label={t('space.passage.body')} placeholder={t('space.passage.placeholder')} value={body} onChangeText={setBody} multiline maxLength={2000} />
         <Chips label={t('space.passage.at', { name: partner.display_name })} value={time} onChange={setTime} options={TIMES.map((x) => ({ value: x, label: x }))} />

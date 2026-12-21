@@ -36,7 +36,7 @@ export default function CareSharing() {
 
   return (
     <Screen>
-      <Header title={t('space.careShare.title')} subtitle={t('space.careShare.subtitle', { name: partner })} />
+      <Header title={t('space.careShare.title')} />
       <ErrorNotice msg={data.msg} />
 
       <View style={{ backgroundColor: colors.blush, borderRadius: radius.md, padding: space.md, gap: space.sm }}>

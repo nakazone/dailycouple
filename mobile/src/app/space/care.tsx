@@ -27,7 +27,7 @@ export default function CareScreen() {
 
   return (
     <Screen>
-      <Header title={t('space.care.title')} subtitle={t('space.care.subtitle')} />
+      <Header title={t('space.care.title')} />
       <CycleCard data={cycle.data ?? null} run={cycle.run} partnerName={active.partner.display_name} />
       <ErrorNotice msg={cycle.msg} />
       <Card tone="blush">

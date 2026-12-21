@@ -46,7 +46,7 @@ export default function Challenges() {
 
   return (
     <Screen>
-      <Header title={t('space.challenges.title')} subtitle={t('space.challenges.subtitle')} />
+      <Header title={t('space.challenges.title')} />
       <ErrorNotice msg={data.msg} />
 
       <Section title={t('space.challenges.challenges')}>
@@ -127,7 +127,6 @@ export default function Challenges() {
       </Section>
 
       <Section title={t('space.challenges.rewards')}>
-        <Text style={type.caption}>{t('space.challenges.rewardsHint')}</Text>
         {!rForm ? <Button label={t('space.challenges.newReward')} variant="secondary" onPress={() => setRForm(true)} /> : (
           <Card tone="blush">
             <Field label={t('space.challenges.rewardLabel')} placeholder={t('space.challenges.rewardPlaceholder')} value={rTitle} onChangeText={setRTitle} maxLength={100} />

@@ -28,10 +28,10 @@ export function BackButton({ fallback = '/space' }: { fallback?: string }) {
   );
 }
 
-export function Header({ title, subtitle, noBack, icon }: { title: string; subtitle?: string; noBack?: boolean; icon?: IconName }) {
+export function Header({ title, subtitle, noBack, icon, back }: { title: string; subtitle?: string; noBack?: boolean; icon?: IconName; back?: string }) {
   return (
     <View style={{ gap: space.sm }}>
-      {noBack ? null : <BackButton />}
+      {noBack ? null : <BackButton fallback={back} />}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <Text accessibilityRole="header" style={[type.title, { flexShrink: 1 }]}>{title}</Text>
         {icon ? <Icon name={icon} size={24} color={colors.primary} /> : null}

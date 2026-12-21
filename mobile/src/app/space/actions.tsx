@@ -73,7 +73,7 @@ export default function Actions() {
 
   return (
     <Screen>
-      <Header title={t('space.actions.title')} subtitle={t('space.actions.subtitle')} />
+      <Header title={t('space.actions.title')} />
       <Segmented
         label=""
         value={kind}

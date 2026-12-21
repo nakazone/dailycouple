@@ -143,7 +143,7 @@ function Page({ m, off, onToggle, author, date }: { m: MomentRow; off: boolean; 
     <View {...({ dataSet: off ? { noprint: '1' } : { page: '1' } } as object)} style={{ width: '48%', minWidth: 240, flexGrow: 1, gap: space.sm, opacity: off ? 0.35 : 1 }}>
       {m.media_path ? (
         photo.url ? (
-          <Image source={{ uri: photo.url }} style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: radius.sm }} resizeMode="cover" accessibilityLabel={t('moment.photoAlt', { name: author })} />
+          <Image source={{ uri: photo.url }} style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: radius.sm }} resizeMode="cover" accessibilityRole="image" accessibilityLabel={t('moment.photoAlt', { name: author })} />
         ) : (
           <View style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: radius.sm, backgroundColor: colors.beige }} />
         )

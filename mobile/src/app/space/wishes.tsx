@@ -64,7 +64,7 @@ export default function Wishes() {
 
   return (
     <Screen>
-      <Header title={t('space.wishes.title')} subtitle={t('space.wishes.subtitle')} />
+      <Header title={t('space.wishes.title')} />
       <Segmented
         label={t('space.wishes.title')}
         value={view}
@@ -103,7 +103,6 @@ export default function Wishes() {
               { value: 'in_person', label: t('plans.inPerson') },
             ]}
           />
-          <Text style={type.caption}>{t('space.wishes.quickHint')}</Text>
         </Card>
       ) : null}
 
@@ -279,7 +278,6 @@ export default function Wishes() {
       {view !== 'quick' && !form ? (
         <Button label={t('space.wishes.new')} icon={<Icon name="plus" size={22} color={colors.onPrimary} />} onPress={() => setForm({ ...emptyForm(), visibility: view === 'mine' ? 'private' : 'shared' })} />
       ) : null}
-      <Text style={[type.caption, { marginTop: space.sm }]}>{t('space.wishes.footer')}</Text>
     </Screen>
   );
 }

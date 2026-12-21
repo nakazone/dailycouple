@@ -30,7 +30,7 @@ export default function Purchases() {
 
   return (
     <Screen>
-      <Header title={t('space.purchases.title')} subtitle={t('space.purchases.subtitle')} />
+      <Header title={t('space.purchases.title')} />
       <ErrorNotice msg={list.msg} />
       {items.length === 0 && !form ? <EmptyState icon="gift" text={t('space.purchases.empty')} /> : null}
       {items.map((p) => {
@@ -99,7 +99,6 @@ export default function Purchases() {
         <Button label={t('space.purchases.add')} icon={<Icon name="plus" size={22} color={colors.onPrimary} />} onPress={() => setForm(true)} />
       )}
       <Button label={t('space.purchases.findPartners')} variant="secondary" onPress={() => router.push('/space/partners')} />
-      <Text style={type.caption}>{t('space.purchases.footer')}</Text>
     </Screen>
   );
 }

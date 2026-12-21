@@ -19,7 +19,7 @@ export default function Integrations() {
 
   return (
     <Screen>
-      <Header title={t('space.integrations.title')} subtitle={t('space.integrations.subtitle')} />
+      <Header title={t('space.integrations.title')} />
       {provider && result ? (
         <Notice tone={result === 'connected' ? 'blush' : 'danger'}>
           {t(`space.integrations.results.${result}`, { name: name(provider), defaultValue: t('space.integrations.results.failed', { name: name(provider) }) })}

@@ -1,15 +1,17 @@
-// S14 - Conta e preferências.
+// S14 - Conta e preferências. Redesenho 21/12/2026 (Naka: "desconexa do restante do app"):
+// mesmo cabeçalho das telas de Nós, cartão de perfil e grupos em cartões brancos com
+// ícones em círculo, sem textos de explicação.
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { AccountGroup, AccountRow } from '../../components/account/AccountRow';
+import { AppearanceSection } from '../../components/AppearanceSection';
 import { DayWindowSection } from '../../components/DayWindowSection';
 import { ExportSection } from '../../components/ExportSection';
 import { NotificationsSection } from '../../components/NotificationsSection';
 import { ProfilePhotoSection } from '../../components/ProfilePhotoSection';
-import { AppearanceSection } from '../../components/AppearanceSection';
-import { Button, Screen } from '../../components/ui';
+import { Header, Section } from '../../components/space/kit';
+import { Screen } from '../../components/ui';
 import { useSession } from '../../state/session';
-import { space, type } from '../../theme';
 
 export default function Account() {
   const { t } = useTranslation();
@@ -18,37 +20,36 @@ export default function Account() {
 
   return (
     <Screen>
-      <Button label={t('common.back')} variant="text" onPress={() => router.back()} />
-      <Text accessibilityRole="header" style={type.title}>{t('account.title')}</Text>
-      <View style={{ gap: space.xs }}>
-        <Text style={type.label}>{profile.display_name}</Text>
-        <Text style={type.caption}>
-          {sp?.status === 'active' ? t('account.partner', { name: sp.partner.display_name }) : t('account.noPartner')}
-        </Text>
-        <Text style={type.caption}>{`${t('account.zone')}: ${profile.time_zone}`}</Text>
-      </View>
+      <Header title={t('account.title')} back="/" />
       <ProfilePhotoSection />
-      <Button label={t('profile.title')} variant="secondary" onPress={() => router.push('/profile-setup')} />
 
-      <NotificationsSection profile={profile} onChange={refresh} />
-      <AppearanceSection />
-      <DayWindowSection profile={profile} onSaved={setProfile} />
+      <Section title={t('account.notifications')}>
+        <NotificationsSection profile={profile} onChange={refresh} />
+      </Section>
 
-      <Text style={type.label}>{t('account.data')}</Text>
-      <ExportSection />
+      <Section title={t('account.preferences')}>
+        <DayWindowSection profile={profile} onSaved={setProfile} />
+        <AppearanceSection />
+      </Section>
 
-      {sp?.status === 'active' ? (
-        <Button label={t('account.endBond')} variant="secondary" onPress={() => router.push('/account/end-bond')} />
-      ) : null}
-      <Button label={t('account.deleteAccount')} variant="text" onPress={() => router.push('/account/delete')} />
-      <Button
-        label={t('account.signOut')}
-        variant="text"
-        onPress={async () => {
-          await signOut();
-          router.replace('/welcome');
-        }}
-      />
+      <Section title={t('account.data')}>
+        <AccountGroup>
+          <ExportSection first />
+          {sp?.status === 'active' ? (
+            <AccountRow icon="unlink" tint="sand" title={t('account.endBond')} onPress={() => router.push('/account/end-bond')} />
+          ) : null}
+          <AccountRow
+            icon="logout"
+            tint="sand"
+            title={t('account.signOut')}
+            onPress={async () => {
+              await signOut();
+              router.replace('/welcome');
+            }}
+          />
+          <AccountRow icon="trash" danger title={t('account.deleteAccount')} onPress={() => router.push('/account/delete')} />
+        </AccountGroup>
+      </Section>
     </Screen>
   );
 }

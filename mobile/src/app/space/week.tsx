@@ -62,7 +62,7 @@ export default function Week() {
 
   return (
     <Screen>
-      <Header title={t('week.title')} subtitle={t('week.subtitle')} />
+      <Header title={t('week.title')} />
       <BestTimeCard
         me={{ zone, from: me.awake_from ?? 480, to: me.awake_to ?? 1380 }}
         partner={{ zone: partner.time_zone, from: partner.awake_from ?? 480, to: partner.awake_to ?? 1380 }}

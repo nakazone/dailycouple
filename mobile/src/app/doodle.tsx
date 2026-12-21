@@ -57,7 +57,6 @@ export default function DoodleScreen() {
     <Screen>
       <Button label={t('common.back')} variant="text" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       <Text accessibilityRole="header" style={type.title}>{t('doodle.title', { name: partnerName })}</Text>
-      <Text style={type.caption}>{t('doodle.hint')}</Text>
 
       <View style={{ gap: space.sm }}>
         <Text style={type.label}>{t('doodle.stickerLabel')}</Text>
@@ -75,7 +74,6 @@ export default function DoodleScreen() {
             </Pressable>
           ))}
         </View>
-        <Text style={type.caption}>{t('doodle.stickerHint')}</Text>
       </View>
 
       <View style={{ alignItems: 'center', gap: space.md }}>
@@ -127,7 +125,6 @@ export default function DoodleScreen() {
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {sent ? <Notice tone="blush">{t('doodle.sent', { name: partnerName })}</Notice> : null}
       <Button label={t('doodle.send', { name: partnerName })} onPress={send} loading={busy} disabled={(!strokes.length && !sticker) || tooLong || sent} />
-      <Text style={[type.caption, { textAlign: 'center' }]}>{t('doodle.privacy')}</Text>
     </Screen>
   );
 }

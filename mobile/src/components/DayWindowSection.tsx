@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { api, type Profile } from '../lib/api';
 import { errorText } from '../lib/errorText';
-import { space, type } from '../theme';
+import { colors, space, type } from '../theme';
+import { AccountGroup, AccountRow } from './account/AccountRow';
 import { DateTimeField } from './DateTimeField';
-import { Button, Notice } from './ui';
+import { SmallButton } from './space/kit';
 
 const toDate = (m: number) => {
   const d = new Date();
@@ -37,13 +38,21 @@ export function DayWindowSection({ profile, onSaved }: { profile: Profile; onSav
   }
 
   return (
-    <View style={{ gap: space.sm }}>
-      <Text style={type.label}>{t('account.dayWindow')}</Text>
-      <Text style={type.caption}>{t('account.dayWindowHint')}</Text>
-      <DateTimeField label={t('account.wakeUp')} mode="time" value={from} onChange={setFrom} is24Hour={is24} />
-      <DateTimeField label={t('account.sleep')} mode="time" value={to} onChange={setTo} is24Hour={is24} />
-      <Button label={t('account.saveWindow')} variant="secondary" onPress={save} loading={busy} />
-      {msg ? <Notice tone={msg.ok ? 'blush' : 'danger'}>{msg.text}</Notice> : null}
-    </View>
+    <AccountGroup>
+      <AccountRow first icon="sunrise" tint="peach" title={t('account.dayWindow')}>
+        <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+          <View style={{ flex: 1, minWidth: 140 }}>
+            <DateTimeField label={t('account.wakeUp')} mode="time" value={from} onChange={setFrom} is24Hour={is24} />
+          </View>
+          <View style={{ flex: 1, minWidth: 140 }}>
+            <DateTimeField label={t('account.sleep')} mode="time" value={to} onChange={setTo} is24Hour={is24} />
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
+          <SmallButton label={busy ? t('account.saving') : t('account.saveWindow')} disabled={busy} onPress={save} />
+          {msg ? <Text accessibilityLiveRegion="polite" style={[type.caption, { color: msg.ok ? colors.primaryText : colors.danger, flexShrink: 1 }]}>{msg.text}</Text> : null}
+        </View>
+      </AccountRow>
+    </AccountGroup>
   );
 }

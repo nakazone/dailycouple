@@ -71,7 +71,7 @@ export default function Partners() {
 
   return (
     <Screen>
-      <Header title={t(`space.partners.titles.${tab}`)} subtitle={t('space.partners.subtitle')} />
+      <Header title={t(`space.partners.titles.${tab}`)} />
       <Segmented
         hideLabel
         label={t('space.partners.title')}
@@ -116,10 +116,6 @@ export default function Partners() {
         </>
       ) : null}
 
-      <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' }}>
-        <Icon name="question" size={18} color={colors.textMuted} />
-        <Text style={[type.caption, { flex: 1 }]}>{t('space.partners.footer')}</Text>
-      </View>
       <Button label={t('space.partners.logPurchase')} variant="text" onPress={() => router.push('/space/purchases')} />
     </Screen>
   );

@@ -74,14 +74,11 @@ export default function Progress() {
 
           <Button label={t('space.progress.chooseReward')} icon={<Icon name="gift" size={22} color={colors.onPrimary} />} onPress={() => router.push('/space/challenges')} />
 
-          {game ? <Text style={type.caption}>{t('space.progress.rule', { xp: p.policy.xp_per_occurrence, cap: p.policy.daily_cap, today: p.slots_today })}</Text> : null}
           <Toggle
             label={t('space.progress.showGame')}
-            hint={t('space.progress.showGameHint')}
             value={game}
             onChange={(v) => data.run(() => spaceApi.setShowGame(v).then(() => undefined))}
           />
-          <Text style={type.caption}>{t('space.progress.footer')}</Text>
         </>
       ) : null}
     </Screen>

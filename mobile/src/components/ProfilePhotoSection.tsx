@@ -1,15 +1,18 @@
+// Cartão do perfil na Conta (21/12/2026): foto (toque para trocar), nome, par e cidade.
 // Foto de perfil (decisão de Naka, 17/12/2026): aparece no topo das abas e nos momentos.
 // Mesmo caminho das fotos dos momentos: otimiza no aparelho (sem metadados), sobe por URL
 // assinada para o bucket privado e só o par do vínculo ativo consegue ler.
 import * as Crypto from 'expo-crypto';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { api } from '../lib/api';
 import { errorText } from '../lib/errorText';
 import { pickPhoto } from '../lib/photo';
 import { useSession } from '../state/session';
-import { colors, space, type } from '../theme';
+import { colors, font, radius, shadow, space, type } from '../theme';
+import { Icon } from './Icon';
 import { Avatar } from './Avatar';
 import { SmallButton } from './space/kit';
 
@@ -55,21 +58,31 @@ export function ProfilePhotoSection() {
     }
   }
 
+  const partner = sp?.status === 'active' ? sp.partner.display_name : null;
+  const detail = [partner ? t('account.partner', { name: partner }) : t('account.noPartner'), profile.city_label].filter(Boolean).join(' · ');
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.blush, borderRadius: 18, padding: space.md }}>
-      <Avatar name={profile.display_name} path={profile.avatar_path} size={72} />
-      <View style={{ flex: 1, gap: space.sm }}>
-        <Text style={type.label}>{t('account.photo.title')}</Text>
+    <View style={[{ backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, alignItems: 'center', gap: space.sm }, shadow]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={profile.avatar_path ? t('account.photo.change') : t('account.photo.choose')}
+        disabled={!active || busy}
+        onPress={choose}
+        style={{ width: 96, height: 96 }}
+      >
+        <Avatar name={profile.display_name} path={profile.avatar_path} size={96} />
         {active ? (
-          <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
-            <SmallButton label={busy ? t('account.photo.sending') : profile.avatar_path ? t('account.photo.change') : t('account.photo.choose')} disabled={busy} onPress={choose} />
-            {profile.avatar_path ? <SmallButton label={t('account.photo.remove')} tone="muted" disabled={busy} onPress={remove} /> : null}
+          <View style={{ position: 'absolute', right: -2, bottom: -2, width: 34, height: 34, borderRadius: 17, backgroundColor: colors.primary, borderWidth: 3, borderColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}>
+            {busy ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Icon name="camera" size={16} color={colors.onPrimary} />}
           </View>
-        ) : (
-          <Text style={type.caption}>{t('account.photo.needsBond')}</Text>
-        )}
-        {msg ? <Text accessibilityLiveRegion="polite" style={[type.caption, { color: colors.danger }]}>{msg}</Text> : null}
+        ) : null}
+      </Pressable>
+      <Text style={{ fontFamily: font.display, fontSize: 26, lineHeight: 32, color: colors.text, textAlign: 'center' }}>{profile.display_name}</Text>
+      <Text style={[type.caption, { textAlign: 'center' }]}>{detail}</Text>
+      <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap', justifyContent: 'center', marginTop: space.xs }}>
+        <SmallButton label={t('account.editProfile')} onPress={() => router.push('/profile-setup')} />
+        {profile.avatar_path ? <SmallButton label={t('account.photo.remove')} tone="muted" disabled={busy} onPress={remove} /> : null}
       </View>
+      {msg ? <Text accessibilityLiveRegion="polite" style={[type.caption, { color: colors.danger, textAlign: 'center' }]}>{msg}</Text> : null}
     </View>
   );
 }
