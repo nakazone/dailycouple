@@ -38,6 +38,38 @@ const TEXT: Record<'pt-BR' | 'en-US', Record<Category, (name: string) => string>
   },
 };
 
+// Títulos fofos por tipo de aviso (Naka, 21/12/2026). Também sem conteúdo.
+const TITLE: Record<'pt-BR' | 'en-US', Record<Category, string>> = {
+  'pt-BR': {
+    moment: 'Um momento pra você 📸',
+    plan_proposed: 'Bora se ver? 💌',
+    plan_confirmed: 'Tá marcado! 🥰',
+    plan_cancelled: 'Mudança de planos 🫶',
+    plan_reminder: 'Tá quase na hora 💞',
+    status: 'Notícias do seu amor ✨',
+    question: 'Pergunta do dia 💭',
+    action: 'Pequenas ações 🌱',
+    gift: 'Psiu, tem surpresa 🎁',
+    letter: 'Correio do coração 💌',
+    nudge: 'Tum tum 💓',
+    doodle: 'Bilhetinho 💗',
+  },
+  'en-US': {
+    moment: 'A moment for you 📸',
+    plan_proposed: 'Want to meet up? 💌',
+    plan_confirmed: "It's a date! 🥰",
+    plan_cancelled: 'Change of plans 🫶',
+    plan_reminder: 'Almost time 💞',
+    status: 'News from your love ✨',
+    question: "Today's question 💭",
+    action: 'Small actions 🌱',
+    gift: 'Psst, a surprise 🎁',
+    letter: 'Love mail 💌',
+    nudge: 'Ba-dum 💓',
+    doodle: 'A little note 💗',
+  },
+};
+
 const FALLBACK = { 'pt-BR': 'Seu par', 'en-US': 'Your partner' } as const;
 
 /** Nome do par como aparece no app (curto o bastante para a notificação). */
@@ -58,7 +90,7 @@ export function notificationPayload(category: Category, locale: string, objectId
     : category === 'letter' ? '/space/letters'
     : `/plan/${objectId}`;
   // Status usa uma etiqueta só: o aviso novo substitui o anterior na tela.
-  return { title: 'DailyCouple', body: TEXT[lang][category](partnerLabel(partnerName, lang)), url, tag: category === 'status' || category === 'nudge' ? category : `${category}:${objectId}` };
+  return { title: TITLE[lang][category], body: TEXT[lang][category](partnerLabel(partnerName, lang)), url, tag: category === 'status' || category === 'nudge' ? category : `${category}:${objectId}` };
 }
 
 type Sub = { id: string; endpoint: string; p256dh: string; auth_key: string };
