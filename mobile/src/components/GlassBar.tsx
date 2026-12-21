@@ -3,8 +3,8 @@
 // sem desfoque até a etapa nativa (expo-blur/glass entram com o build nativo).
 import { useEffect, useRef } from 'react';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, font, scheme } from '../theme';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { colors, scheme } from '../theme';
 
 export const GLASS = scheme === 'dark'
   ? { bg: 'rgba(39,30,35,0.62)', border: 'rgba(255,255,255,0.10)', active: 'rgba(240,122,142,0.16)' }
@@ -23,7 +23,8 @@ export function GlassBar() {
 }
 
 /**
- * Barra de abas flutuante de vidro, desenhada sob medida: ícone + nome, aba ativa com uma
+ * Barra de abas flutuante de vidro, desenhada sob medida: só ícones (Naka, 21/12/2026; o nome
+ * fica para o leitor de tela), aba ativa com uma
  * pílula suave. Abas sem botão (href: null, como a Agenda) não aparecem.
  */
 export function GlassTabBar({ state, descriptors, emitter, navigateToTab, bottom, height }: BottomTabBarProps & { bottom: number; height: number }) {
@@ -59,8 +60,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, bottom
                 backgroundColor: focused ? GLASS.active : pressed ? GLASS.active : 'transparent',
               })}
             >
-              {options.tabBarIcon?.({ focused, color, size: 23 })}
-              <Text numberOfLines={1} style={{ fontFamily: font.semibold, fontSize: 11, lineHeight: 14, color }}>{label}</Text>
+              {options.tabBarIcon?.({ focused, color, size: 24 })}
             </Pressable>
           );
         })}

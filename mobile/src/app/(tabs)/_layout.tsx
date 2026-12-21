@@ -13,10 +13,10 @@ import { useSession } from '../../state/session';
 import { colors } from '../../theme';
 
 const icon = (name: IconName) => ({ color, focused }: { color: unknown; focused: boolean }) => (
-  <Icon name={name} size={23} color={String(color)} strokeWidth={focused ? 2.4 : 1.8} />
+  <Icon name={name} size={24} color={String(color)} strokeWidth={focused ? 2.4 : 1.8} />
 );
 
-const BAR_H = 66;
+const BAR_H = 60;
 
 export default function TabsLayout() {
   const { t } = useTranslation();
