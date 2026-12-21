@@ -4,7 +4,7 @@ import type { SetReactionResult } from './reactions';
 import type { AppLocale, HourCycle } from './time';
 import type { Plan } from './plans';
 import type { Place } from './place';
-import { ApiError, http } from './http';
+import { ApiError, base, getToken, http } from './http';
 
 export { ApiError };
 
@@ -100,6 +100,22 @@ export type MapMoment = { id: string; author_id: string; body: string | null; me
 const toPlace = (p: { lat: unknown; lng: unknown; label?: unknown } | null): Place | null =>
   p ? { lat: Number(p.lat), lng: Number(p.lng), label: (p.label as string | null) ?? null } : null;
 
+async function uploadViaApi(path: string, blob: Blob) {
+  const t = await getToken();
+  let res: Response;
+  try {
+    res = await fetch(`${base}/v1/media/upload?path=${encodeURIComponent(path)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'image/jpeg', ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+      body: blob,
+    });
+  } catch (e) {
+    throw new NetworkError(String(e));
+  }
+  if (res.status === 413 || res.status === 415) throw new Error('media_invalid');
+  if (!res.ok) throw new NetworkError(`upload ${res.status}`);
+}
+
 export type MomentRow = {
   id: string;
   author_id: string;
@@ -163,12 +179,19 @@ export const api = {
   async uploadPhoto(path: string, uri: string) {
     const url = uploadUrls.get(path);
     if (!url) throw new NetworkError('upload_url_missing');
+    let blob: Blob;
     try {
-      const blob = await (await fetch(uri)).blob();
-      const put = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
-      if (!put.ok) throw new Error(`put ${put.status}`);
+      blob = await (await fetch(uri)).blob();
     } catch (e) {
       throw new NetworkError(String(e));
+    }
+    try {
+      const put = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+      if (!put.ok) throw new Error(`put ${put.status}`);
+    } catch {
+      // O navegador pode ser barrado pelo CORS do bucket (21/12/2026: "You're offline" ao
+      // escolher foto). Segunda via: a própria API recebe o arquivo e grava no bucket.
+      await uploadViaApi(path, blob);
     }
     const done = (await http<{ status: string }>('/v1/media/complete', { body: { path } })).data;
     if (done.status === 'media_invalid') throw new Error('media_invalid');

@@ -21,6 +21,7 @@ const storage: Storage = {
   presignPut: async (p) => `mem://put/${p}`,
   presignGet: async (p) => `mem://get/${p}`,
   head: async (p) => bucket.get(p) ?? null,
+  put: async (p, body, contentType) => { bucket.set(p, { size: body.byteLength, contentType }); },
 };
 
 async function req(path: string, opts: { token?: string; body?: unknown; method?: string } = {}) {
@@ -120,6 +121,15 @@ describe('API', () => {
     const reg = (await req('/v1/media', { token: naka, body: { media_id: mediaId, space_id: spaceId } })).json;
     expect(reg.upload_url).toBe(`mem://put/${reg.path}`);
     expect((await req('/v1/media/complete', { token: naka, body: { path: reg.path } })).json.status).toBe('media_missing');
+    // Segunda via de envio, pela API: só o dono, só JPEG.
+    const up = (token: string, body: Uint8Array, type = 'image/jpeg') =>
+      app.request(`/v1/media/upload?path=${encodeURIComponent(reg.path)}`, { method: 'PUT', headers: { 'content-type': type, authorization: `Bearer ${token}` }, body });
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+    expect((await up(le, jpeg)).status).toBe(403);
+    expect((await up(naka, new Uint8Array([1, 2, 3]))).status).toBe(415);
+    expect((await up(naka, jpeg, 'image/png')).status).toBe(415);
+    expect((await up(naka, jpeg)).status).toBe(200);
+    expect(bucket.get(reg.path)?.size).toBe(7);
     bucket.set(reg.path, { size: 300_000, contentType: 'image/jpeg' });
     expect((await req('/v1/media/complete', { token: le, body: { path: reg.path } })).status).toBe(403);
     expect((await req('/v1/media/complete', { token: naka, body: { path: reg.path } })).json.status).toBe('ok');

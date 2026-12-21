@@ -309,6 +309,24 @@ export function createApp(deps: AppDeps) {
     return c.json({ ...reg, upload_url: await deps.storage!.presignPut(reg.path!, 'image/jpeg') });
   });
 
+  // Foto, passo 1b (21/12/2026): envio pela própria API, para quando o navegador não consegue
+  // mandar direto ao bucket (CORS do bucket). Mesmas regras: só o dono, só caminho reservado,
+  // só JPEG, até 6 MB. O passo 2 continua igual.
+  app.put('/v1/media/upload', async (c) => {
+    const path = c.req.query('path') ?? '';
+    if (!path || !deps.storage?.put) return c.json({ status: 'unavailable' }, 503);
+    const can = await asUser(deps.db, c.get('userId'), (cl) => call(cl, 'dc_can_upload_object', [path]));
+    if (!can) return c.json({ status: 'forbidden' }, 403);
+    if (!(c.req.header('content-type') ?? '').startsWith('image/jpeg')) return c.json({ status: 'media_invalid' }, 415);
+    const len = Number(c.req.header('content-length') ?? '0');
+    if (len > UPLOAD_PROXY_MAX) return c.json({ status: 'media_invalid' }, 413);
+    const body = new Uint8Array(await c.req.arrayBuffer());
+    if (body.byteLength === 0 || body.byteLength > UPLOAD_PROXY_MAX) return c.json({ status: 'media_invalid' }, 413);
+    if (body[0] !== 0xff || body[1] !== 0xd8) return c.json({ status: 'media_invalid' }, 415);
+    await deps.storage.put(path, body, 'image/jpeg');
+    return c.json({ status: 'ok' });
+  });
+
   // Foto, passo 2: confere o objeto no bucket e marca como enviado.
   app.post('/v1/media/complete', async (c) => {
     const { path } = (await c.req.json()) as { path: string };
@@ -333,3 +351,4 @@ export function createApp(deps: AppDeps) {
 }
 
 export const newId = randomUUID;
+export const UPLOAD_PROXY_MAX = 6 * 1024 * 1024;
