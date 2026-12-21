@@ -1,9 +1,12 @@
-// Foto (seção 9): até 20 MB na entrada; versão otimizada até 2048 px e 5 MB.
+// Foto (seção 9): até 60 MB na entrada (21/12/2026: fotos grandes de câmera passavam de 20 MB
+// e eram recusadas, mesmo virando ~1 MB depois); versão otimizada até 2048 px e 5 MB.
+// HEIC no navegador é convertido antes (lib/heic.web.ts).
 // Re-codificar em JPEG aplica a orientação e descarta metadados (inclusive localização).
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { heicToJpegUri } from './heic';
 
-const INPUT_MAX_BYTES = 20 * 1024 * 1024;
+const INPUT_MAX_BYTES = 60 * 1024 * 1024;
 const MAX_SIDE = 2048;
 const OUTPUT_MAX_BYTES = 5 * 1024 * 1024;
 
@@ -24,6 +27,13 @@ export async function pickPhoto(): Promise<PickResult> {
   try {
     return { kind: 'ok', uri: await optimize(asset.uri) };
   } catch {
+    // Formato que o navegador não abre (HEIC): converte e tenta de novo.
+    try {
+      const jpeg = await heicToJpegUri(asset.uri, asset.mimeType);
+      if (jpeg) return { kind: 'ok', uri: await optimize(jpeg) };
+    } catch {
+      // segue para 'failed'
+    }
     return { kind: 'failed' };
   }
 }
