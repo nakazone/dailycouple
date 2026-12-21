@@ -8,6 +8,7 @@
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Image, Text, View, type ImageSourcePropType } from 'react-native';
+import { matchArtwork, SIGNATURE_MATCH, textSignatureLayout } from '../lib/signature';
 import { colors, font } from '../theme';
 import { HeartSymbol } from './HeartSymbol';
 
@@ -30,22 +31,13 @@ export const ARTWORKS: readonly SignatureArtwork[] = [
     pixelWidth: 1280,
     pixelHeight: 311,
     names: ['Naka', 'Leticia'],
-    match: [['naka'], ['leticia', 'le']],
+    match: SIGNATURE_MATCH.nakaLeticia,
   },
 ];
 
-const norm = (s: string) =>
-  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().split(/\s+/)[0] ?? '';
-
 /** A arte do casal, se houver; a ordem dos dois perfis não importa. */
 export function findArtwork(a: string, b: string): SignatureArtwork | null {
-  const x = norm(a);
-  const y = norm(b);
-  for (const art of ARTWORKS) {
-    const [l, r] = art.match;
-    if ((l.includes(x) && r.includes(y)) || (l.includes(y) && r.includes(x))) return art;
-  }
-  return null;
+  return matchArtwork(ARTWORKS, a, b);
 }
 
 type Props = {
@@ -79,16 +71,23 @@ export function CoupleSignature({ a, b, maxWidth = 320, size = 26 }: Props) {
       </View>
     );
   }
+  // Sem arte: nomes completos, sem reticências. Em linha quando cabem; senão empilhados
+  // (nome / símbolo / nome), cada um podendo quebrar entre palavras.
+  const { size: fs, stacked } = textSignatureLayout(a, b, Math.min(avail, maxWidth), size);
+  const nameStyle = { fontFamily: font.display, fontSize: fs, lineHeight: Math.round(fs * 1.25), color: colors.primaryText, textAlign: 'center' as const };
   return (
     <View
       accessible
       accessibilityRole="text"
       accessibilityLabel={t('today.signatureLabel', { a, b })}
-      style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', columnGap: 6, maxWidth, alignSelf: 'center' }}
+      onLayout={(e) => setAvail(e.nativeEvent.layout.width || maxWidth)}
+      style={{ width: '100%', maxWidth, alignSelf: 'center', alignItems: 'center' }}
     >
-      <Text numberOfLines={1} style={{ fontFamily: font.display, fontSize: size, lineHeight: size * 1.25, color: colors.primaryText, flexShrink: 1 }}>{a}</Text>
-      <HeartSymbol size={Math.round(size * 1.5)} />
-      <Text numberOfLines={1} style={{ fontFamily: font.display, fontSize: size, lineHeight: size * 1.25, color: colors.primaryText, flexShrink: 1 }}>{b}</Text>
+      <View style={stacked ? { alignItems: 'center', gap: 2, maxWidth: '100%' } : { flexDirection: 'row', alignItems: 'center', columnGap: 6 }}>
+        <Text style={nameStyle}>{a}</Text>
+        <HeartSymbol size={Math.round(fs * (stacked ? 1.2 : 1.5))} />
+        <Text style={nameStyle}>{b}</Text>
+      </View>
     </View>
   );
 }
