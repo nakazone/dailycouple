@@ -1,7 +1,9 @@
 import type { Strings } from './pt-BR';
 import spaceEn, { spaceErrorsEn, spaceStatusEn } from './space.en-US';
+import supportEn from './support.en-US';
 
 const enUS: Strings = {
+  support: supportEn,
   common: {
     continue: 'Continue',
     cancel: 'Cancel',

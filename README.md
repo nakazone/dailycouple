@@ -102,3 +102,17 @@ autoral, exclusão da conta, retenção da seção 9.
 
 **Decisões ainda abertas**: D01 (assinatura dos nomes para qualquer casal; o app usa o
 fallback em texto + símbolo), D03 (limites), D05 (revisão das strings).
+
+## Apoio voluntário e preparação comercial
+
+Conta → DailyCouple → **Apoiar o DailyCouple** abre a nova seção em PT-BR/EN-US,
+com gratuidade, finalidade do apoio e dúvidas frequentes. Também está acessível em
+`/account/support`, sem exigir um vínculo ativo. Nenhuma cobrança está disponível.
+
+`GET /v1/support` exige sessão e informa indisponibilidade sem preços ou dados pessoais.
+`POST /v1/support/checkout` permanece bloqueado no servidor com HTTP 503. Não existe
+adaptador de pagamento nesta etapa; uma flag ou URL enviada pelo cliente não o habilita.
+
+O [plano de implementação](docs/monetizacao/PLANO-DE-IMPLEMENTACAO.md) separa recursos
+próprios, aprovações, configuração e ativação por parceiro/canal. O [estado da entrega](docs/monetizacao/ESTADO-DA-ENTREGA.md)
+registra verificações e dependências externas. Testes do bloqueio: `cd api && npm test -- test/support.test.ts`.

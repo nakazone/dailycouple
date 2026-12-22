@@ -1,0 +1,16 @@
+id,fase,prioridade,entrega,dependencias,criterio_de_aceite,ativacao_externa,status
+IM01,I0,P0,Inventariar app API navegação e testes,Acesso ao código,Estado real e arquitetura registrados sem reescrita indevida,Nenhuma,Inventário local concluído
+IM02,I1,P0,Criar entrada e tela Apoiar PT e EN,IM01,Rota abre pelo menu com gratuidade e estado indisponível,Nenhuma para tela informativa,Implementado e verificado localmente
+IM03,I1,P0,Bloquear pagamento quando não configurado,IM02,UI e chamada direta não cobram nem apresentam confirmação falsa,Recebedor e canal permanecem pendentes,Implementado e verificado localmente
+IM04,I2,P0,Modelar capacidades independentes no backend,IM01,Provedor modo canal mercado storefront e contrato isolados,Aprovação não equivale a configuração,Proposto
+IM05,I2,P0,Aplicar guardas e resposta pública mínima,IM04,Ausência escopo errado suspensão e estado desconhecido bloqueados,Liberação protegida desligada por padrão,Proposto
+IM06,I3,P1,Implementar desejos e preparo privado,Núcleo e IM01,Desejo útil sem afiliado e URL original preservada,Link comercial só após autorização própria,Código existente; revisão funcional pendente
+IM07,I3,P1,Implementar reencontro e referências de viagem,Agenda e IM01,Destino datas e checklist úteis sem reserva fictícia,Parceiro de hospedagem independente,Código existente; revisão funcional pendente
+IM08,I3,P1,Implementar seleção e prévia de memórias físicas,Momentos e IM01,Mídia autoral selecionada sem envio automático ao fornecedor,Venda e produção ainda desligadas,Código existente; revisão funcional pendente
+IM09,I4,P1,Criar adaptadores por modo e fixtures só desenvolvimento,IM04 e contratos,Simulado não causa efeito externo e não entra em produção,Acesso API real pode exigir ajustes posteriores,Proposto
+IM10,I4,P0,Preparar domínio privado de apoio e conciliação,IM03 e IM05,Estados pendente cancelado confirmado incerto e reembolso sem benefícios,Nenhum provedor fingido,Proposto
+IM11,I4,P0,Cobrir acesso concorrência privacidade e idiomas,IM02 a IM10 conforme fatia,Critérios documentados com evidências reais e pendências explícitas,Mocks não fecham prova externa,Parcial: tela e bloqueio verificados
+IM12,I5,P1,Ativar um link afiliado por canal e mercado,Aprovação configuração validação e liberação,Formato origem identificação e saída externa corretos,Exige evidência comercial própria,Bloqueado por dependência externa
+IM13,I5,P1,Ativar apoio por canal autorizado,Recebedor produtos canal e testes reais,Pagamento privado confirmado por provedor e reembolso correto,iOS Android e web independentes,Bloqueado por dependência externa
+IM14,I5,P2,Ativar produto físico ou pedido API específico,Contrato capacidade operação e provas,Vendedor preço consentimento suporte e falhas reais verificados,Não herda aprovação de afiliado,Bloqueado por dependência externa
+IM15,I6,P1,Executar piloto e controlar suspensão,Canal individual ativado,Recebido líquido custos estornos reclamações e pós-compra rastreados,Ampliar só com evidência observada,Proposto

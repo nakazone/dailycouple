@@ -9,6 +9,7 @@ import type pg from 'pg';
 import { asUser, type Db } from './db.js';
 import type { Storage } from './storage.js';
 import { deleteAccount, recordTombstone } from './tombstones.js';
+import { supportRoutes } from './support.js';
 
 /** Funções que o app pode chamar, com a ordem dos parâmetros. Nada fora desta lista. */
 const RPC: Record<string, { params: string[]; returnsRows?: boolean }> = {
@@ -235,6 +236,7 @@ export function createApp(deps: AppDeps) {
   };
 
   app.route('/v1', integrationRoutes(deps.db, deps.integrations ?? { secret: 'unset', apiBase: '', appBase: '' }));
+  app.route('/v1', supportRoutes());
 
   app.post('/v1/rpc/:fn', async (c) => {
     const fn = c.req.param('fn');

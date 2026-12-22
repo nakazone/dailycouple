@@ -1,0 +1,38 @@
+import type supportPt from './support.pt-BR';
+
+const supportEn: { [K in keyof typeof supportPt]: string } = {
+  section: 'DailyCouple',
+  title: 'Support DailyCouple',
+  entry: 'Voluntary support, no subscription',
+  headline: 'A little support.\nMore moments together.',
+  intro: 'DailyCouple is free. If it is part of your day, you will be able to help keep this space going with a one-time, voluntary contribution.',
+  free: 'Every feature stays free, with or without your support.',
+  helps: 'Your support helps us',
+  upkeep: 'Keep the app running',
+  upkeepDetail: 'Infrastructure for your moments together.',
+  improvements: 'Improve the experience',
+  improvementsDetail: 'More care in every detail of the app.',
+  principles: 'Your choice',
+  oneTime: 'One contribution at a time',
+  oneTimeDetail: 'No subscription or automatic renewal.',
+  noBenefits: 'The same experience for everyone',
+  noBenefitsDetail: 'No exclusive features, badges or points for contributing.',
+  private: 'A choice of your own',
+  privateDetail: 'Your partner cannot see contributions, amounts or declined invitations.',
+  unavailable: 'Support is coming soon',
+  unavailableDetail: 'We are not accepting contributions yet. In the meantime, enjoy everything DailyCouple has to offer.',
+  noCharge: 'You will not be charged on this screen.',
+  loading: 'Checking availability…',
+  error: 'We could not check support availability. You have not been charged.',
+  retry: 'Try again',
+  return: 'Back to the app',
+  questions: 'Questions about support',
+  requiredQuestion: 'Do I need to contribute to use the app?',
+  requiredAnswer: 'No. Every feature stays available to everyone.',
+  recurrenceQuestion: 'Will I be charged every month?',
+  recurrenceAnswer: 'No. Support is intended as a one-time contribution. Contributing again will always be a new choice.',
+  useQuestion: 'How will the money be used?',
+  useAnswer: 'Support will help maintain and improve DailyCouple. When payments become available, you will see the amount and terms before confirming.',
+};
+
+export default supportEn;

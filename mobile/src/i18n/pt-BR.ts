@@ -1,6 +1,8 @@
 // Strings PT-BR. Frases inteiras com interpolação: nada de concatenar pedaços (seção 10).
 import spacePt, { spaceErrorsPt, spaceStatusPt } from './space.pt-BR';
+import supportPt from './support.pt-BR';
 const ptBR = {
+  support: supportPt,
   common: {
     continue: 'Continuar',
     cancel: 'Cancelar',

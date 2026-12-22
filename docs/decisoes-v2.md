@@ -16,5 +16,9 @@
    conteúdo, e revalidam o objeto antes do envio. Surpresa e carta nunca vazam antes da revelação.
 6. **Tudo grátis (Naka, 17/12/2026).** Não há planos de assinatura, preços, paywall nem compras.
    Nenhuma tela ou regra de cobrança deve ser criada.
+   Atualização (Naka, 22/12/2026, plano de monetização v4): todas as funções continuam grátis, mas
+   entra a seção **Apoiar o DailyCouple** (Conta), para um apoio único e voluntário, sem assinatura,
+   benefício ou visibilidade para o par. Por enquanto ela só informa que o apoio ainda não está
+   disponível; o servidor recusa qualquer cobrança (ver docs/monetizacao/).
 
 - 18/12/2026: Google Fotos e Google Meet não serão integrados (casais já compartilham fotos e usam WhatsApp/FaceTime). Saíram da lista de integrações. O mapa da localização é embutido (OpenFreeMap, sem chave).

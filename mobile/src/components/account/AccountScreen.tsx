@@ -39,6 +39,12 @@ export function AccountScreen({ inTab }: { inTab?: boolean }) {
         <AppearanceSection />
       </Section>
 
+      <Section title={t('support.section')}>
+        <AccountGroup>
+          <AccountRow first icon="heart" title={t('support.title')} detail={t('support.entry')} onPress={() => router.push('/account/support')} />
+        </AccountGroup>
+      </Section>
+
       <Section title={t('account.data')}>
         <AccountGroup>
           <ExportSection first />
