@@ -1,6 +1,7 @@
 // Mapa pequeno de um lugar (momento): mostra o ponto e, com onPick, deixa escolher tocando.
 // Mesmo mapa da Localização: maplibre + OpenFreeMap (sem chave), carregado só quando aparece.
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { applyBrandTheme } from '../lib/mapTheme';
 import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { roundPlace, type Place } from '../lib/place';
@@ -39,6 +40,7 @@ export function PlaceMap({ place, onPick, label, height = 220, zoom = 13 }: { pl
         cooperativeGestures: !onPick,
       });
       mapRef.current = map;
+      map.on('style.load', () => applyBrandTheme(map, 'soft'));
       if (onPick) {
         map.getCanvas().style.cursor = 'crosshair';
         map.on('click', (e) => pickRef.current?.(roundPlace({ lat: e.lngLat.lat, lng: e.lngLat.lng })));

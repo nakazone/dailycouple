@@ -1,7 +1,8 @@
 // Topo do Hoje (onda 1 dos benchmarks, 19/12/2026): foto de capa do casal (Between, Couple Joy),
 // a assinatura do casal (21/12/2026) e os dois avatares ligados pelo símbolo de fita da marca (o "fio" do Tethered) e a hora de cada um.
 // Sem capa, o cartão continua blush com o convite para escolher uma foto de vocês.
-// 21/12/2026 (Naka): atrás do nome do casal, um mapa com a cidade de cada um (quando marcada)
+// 21/12/2026 (Naka): atrás do nome do casal, um mapa com a cidade de cada um (quando marcada),
+// com a foto de cada um na cidade e o símbolo de fita ligando os dois (22/12/2026),
 // e a foto de vocês pode ser enquadrada arrastando.
 import * as Crypto from 'expo-crypto';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -125,7 +126,7 @@ export function CoupleHero({ me, partner, hourCycle }: { me: Person; partner: Pe
       <View style={styles.names}>
         {showMap ? (
           <>
-            <CoupleMap me={myHome} partner={partnerHome} />
+            <CoupleMap me={myHome} partner={partnerHome} meWho={{ name: me.name, avatar: me.avatar }} partnerWho={{ name: partner.name, avatar: partner.avatar }} />
             <View pointerEvents="none" style={styles.veil} />
           </>
         ) : null}
@@ -133,14 +134,18 @@ export function CoupleHero({ me, partner, hourCycle }: { me: Person; partner: Pe
           <CoupleSignature a={me.name} b={partner.name} maxWidth={320} />
         </View>
 
+        {showMap ? <View style={{ height: 150 }} /> : null}
+
         <View style={styles.pair}>
-          <Side person={me} time={c.me.time} />
-          <View style={styles.link} accessible={false}>
-            <View style={styles.thread} />
-            <View style={styles.knot} />
-            <View style={styles.thread} />
-          </View>
-          <Side person={partner} time={c.partner.time} note={dayNote ? `${dayNote}, ${c.partner.dayLabel}` : null} />
+          <Side person={me} time={c.me.time} noAvatar={showMap} />
+          {showMap ? <View style={{ width: 76 }} /> : (
+            <View style={styles.link} accessible={false}>
+              <View style={styles.thread} />
+              <View style={styles.knot} />
+              <View style={styles.thread} />
+            </View>
+          )}
+          <Side person={partner} time={c.partner.time} note={dayNote ? `${dayNote}, ${c.partner.dayLabel}` : null} noAvatar={showMap} />
         </View>
         {COUPLE_MAP_AVAILABLE && !myHome ? (
           <Pressable accessibilityRole="button" onPress={() => router.push('/account/home-place')} hitSlop={6} style={styles.markCity}>
@@ -239,11 +244,11 @@ function FramedCover({ url, focus, adjusting, label, onDone }: {
   );
 }
 
-function Side({ person, time, note }: { person: Person; time: string; note?: string | null }) {
+function Side({ person, time, note, noAvatar }: { person: Person; time: string; note?: string | null; noAvatar?: boolean }) {
   // O nome já está na assinatura acima; aqui fica só a cidade (o leitor de tela ouve os dois).
   return (
     <View accessible accessibilityLabel={[person.name, person.city, time, note].filter(Boolean).join(', ')} style={styles.side}>
-      <Avatar name={person.name} path={person.avatar} size={AVATAR} />
+      {noAvatar ? null : <Avatar name={person.name} path={person.avatar} size={AVATAR} />}
       {person.city ? <Text style={[type.caption, { textAlign: 'center' }]} numberOfLines={1}>{person.city}</Text> : null}
       <Text style={styles.time} adjustsFontSizeToFit numberOfLines={1}>{time}</Text>
       {note ? <Text style={[type.caption, { color: colors.primaryText, fontSize: 12 }]} numberOfLines={1}>{note}</Text> : null}
@@ -254,7 +259,7 @@ function Side({ person, time, note }: { person: Person; time: string; note?: str
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.blush, borderRadius: radius.lg, overflow: 'hidden' },
   names: { position: 'relative', paddingBottom: space.md, overflow: 'hidden' },
-  veil: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.blush, opacity: scheme === 'dark' ? 0.78 : 0.4 },
+  veil: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.blush, opacity: scheme === 'dark' ? 0.25 : 0.15 },
   markCity: {
     flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'center', marginTop: space.sm,
     paddingHorizontal: space.md, minHeight: 32, borderRadius: radius.pill, backgroundColor: colors.surface,

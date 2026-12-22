@@ -2,6 +2,7 @@
 // Tiles do OpenFreeMap (gratuito, sem chave, uso comercial permitido); a área aproximada é um
 // círculo do tamanho da precisão informada, e o mapa não deixa dar zoom além do bairro.
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { applyBrandTheme } from '../lib/mapTheme';
 import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { colors, radius } from '../theme';
@@ -36,6 +37,7 @@ export function PartnerMap({ lat, lon, accuracy, label }: { lat: number; lon: nu
         attributionControl: { compact: true },
         cooperativeGestures: true,
       });
+      map.on('style.load', () => map && applyBrandTheme(map, 'soft'));
       map.on('load', () => {
         if (!map) return;
         map.addSource('area', { type: 'geojson', data: circle(lat, lon, r) });

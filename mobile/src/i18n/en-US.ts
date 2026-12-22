@@ -185,6 +185,7 @@ const enUS: Strings = {
       back: 'Send one back',
     },
     hero: {
+      distance: 'Distance between you: {{distance}}',
       adjustCover: 'Adjust the photo framing',
       dragHint: 'Drag to frame',
       markCity: 'Pin your city on the map',

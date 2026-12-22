@@ -2,6 +2,7 @@
 // foto no ponto onde foi marcado. Vários no mesmo ponto viram uma pilha com contador; tocar
 // abre o momento (ou a lista do ponto). Lugares são sempre escolha de quem publicou.
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { applyBrandTheme } from '../lib/mapTheme';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -54,6 +55,7 @@ export function MomentsMap({ myId, partnerName, you }: { myId: string; partnerNa
       if (cancelled) return;
       const urlOf = new Map(list.map((m, i) => [m.id, urls[i]]));
       map = new maplibregl.Map({ container: el, style: MAP_STYLE, center: [gs[0].lng, gs[0].lat], zoom: 3, attributionControl: { compact: true }, cooperativeGestures: !layout.desktop });
+      map.on('style.load', () => map && applyBrandTheme(map, 'soft'));
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
       for (const g of gs) {

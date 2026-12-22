@@ -184,6 +184,7 @@ const ptBR = {
       back: 'Retribuir',
     },
     hero: {
+      distance: 'Distância entre vocês: {{distance}}',
       adjustCover: 'Ajustar o enquadramento da foto',
       dragHint: 'Arraste para enquadrar',
       markCity: 'Marcar sua cidade no mapa',
