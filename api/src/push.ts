@@ -19,7 +19,7 @@ const TEXT: Record<'pt-BR' | 'en-US', Record<Category, (name: string) => string>
     action: (n) => `Novidade de ${n} em Pequenas ações.`,
     gift: (n) => `${n} tem uma surpresa para você.`,
     letter: (n) => `Chegou uma carta de ${n}.`,
-    nudge: (n) => `${n} está pensando em você.`,
+    nudge: (n) => `${n} mandou um carinho. Toque para retribuir.`,
     doodle: (n) => `${n} te mandou um bilhete.`,
   },
   'en-US': {
@@ -33,7 +33,7 @@ const TEXT: Record<'pt-BR' | 'en-US', Record<Category, (name: string) => string>
     action: (n) => `${n} added something to Small actions.`,
     gift: (n) => `${n} has a surprise for you.`,
     letter: (n) => `A letter from ${n} just arrived.`,
-    nudge: (n) => `${n} is thinking of you.`,
+    nudge: (n) => `${n} sent you some love. Tap to send it back.`,
     doodle: (n) => `${n} sent you a note.`,
   },
 };
@@ -51,7 +51,7 @@ const TITLE: Record<'pt-BR' | 'en-US', Record<Category, string>> = {
     action: 'Pequenas ações 🌱',
     gift: 'Psiu, tem surpresa 🎁',
     letter: 'Correio do coração 💌',
-    nudge: 'Tum tum 💓',
+    nudge: 'Pensando em você 💓',
     doodle: 'Bilhetinho 💗',
   },
   'en-US': {
@@ -65,7 +65,7 @@ const TITLE: Record<'pt-BR' | 'en-US', Record<Category, string>> = {
     action: 'Small actions 🌱',
     gift: 'Psst, a surprise 🎁',
     letter: 'Love mail 💌',
-    nudge: 'Ba-dum 💓',
+    nudge: 'Thinking of you 💓',
     doodle: 'A little note 💗',
   },
 };
