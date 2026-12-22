@@ -151,18 +151,16 @@ export default function Today() {
             <Cell>{plans ? <ReunionTile encounter={encounter} onEnded={load} /> : null}</Cell>
             <Cell><BestTimeTile best={best} /></Cell>
           </View>
-          <View style={{ flexDirection: 'row', gap: space.sm + 4 }}>
-            <Cell><StatusTile status={status} partnerName={partner.display_name} open={statusOpen} onToggle={() => setStatusOpen((o) => !o)} /></Cell>
-            <Cell><NudgeButton tile partnerName={partner.display_name} /></Cell>
-          </View>
+          <StatusTile status={status} partnerName={partner.display_name} open={statusOpen} onToggle={() => setStatusOpen((o) => !o)} />
         </View>
         {statusOpen ? (
           <View style={[{ backgroundColor: colors.surface, borderRadius: radius.md, padding: space.md, gap: space.sm }, shadow]}>
-            <Text style={type.label}>{t('status.setMine')}</Text>
+            <Text style={type.label}>{t('status.choose')}</Text>
             <StatusPicker mine={status?.mine?.key ?? null} busy={statusBusy} onChoose={chooseStatus} />
           </View>
         ) : null}
         {statusError ? <Notice tone="danger">{statusError}</Notice> : null}
+        <NudgeButton tile partnerName={partner.display_name} />
 </>;
   const shared = ctx?.partner ? (
     <Pressable

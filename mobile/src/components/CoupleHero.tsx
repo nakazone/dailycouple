@@ -13,11 +13,10 @@ import { currentLocale } from '../i18n';
 import { api } from '../lib/api';
 import { errorText } from '../lib/errorText';
 import { pickPhoto } from '../lib/photo';
-import { dualClock, type HourCycle } from '../lib/time';
+import { dualClock, formatGap, isNight, zoneGapMinutes, type HourCycle } from '../lib/time';
 import { usePhotoUrl } from '../lib/usePhotoUrl';
 import { useSession } from '../state/session';
 import { colors, font, radius, scheme, shadow, space, type } from '../theme';
-import { Avatar } from './Avatar';
 import { COUPLE_MAP_AVAILABLE, CoupleMap } from './CoupleMap';
 import { homeOf } from '../lib/place';
 import { Icon } from './Icon';
@@ -25,7 +24,6 @@ import { Icon } from './Icon';
 type Person = { name: string; zone: string; city: string | null; avatar?: string | null; home?: { lat: number; lng: number } | null };
 
 const COVER_H = 176;
-const AVATAR = 56;
 
 export function CoupleHero({ me, partner, hourCycle }: { me: Person; partner: Person; hourCycle: HourCycle }) {
   const { t } = useTranslation();
@@ -47,6 +45,7 @@ export function CoupleHero({ me, partner, hourCycle }: { me: Person; partner: Pe
   }, []);
   const c = dualClock(now, { zone: me.zone }, { zone: partner.zone }, currentLocale(), hourCycle);
   const dayNote = c.partner.dayOffset === 1 ? t('today.tomorrow') : c.partner.dayOffset === -1 ? t('today.yesterday') : null;
+  const gap = formatGap(zoneGapMinutes(now, me.zone, partner.zone));
 
   async function chooseCover() {
     if (!spaceId || busy) return;
@@ -132,18 +131,18 @@ export function CoupleHero({ me, partner, hourCycle }: { me: Person; partner: Pe
             </Pressable>
           </>
         ) : null}
-        {showMap ? <View style={{ height: 190 }} /> : <View style={{ height: space.md }} />}
+        {showMap ? <View style={{ height: 206 }} /> : <View style={{ height: space.md }} />}
 
         <View style={styles.pair}>
-          <Side person={me} time={c.me.time} noAvatar={showMap} />
-          {showMap ? <View style={{ width: 76 }} /> : (
-            <View style={styles.link} accessible={false}>
-              <View style={styles.thread} />
-              <View style={styles.knot} />
-              <View style={styles.thread} />
+          <Clock person={me} time={c.me.time} night={isNight(now, me.zone)} glass={showMap} />
+          <View style={styles.gapCol} accessible accessibilityLabel={gap ? t('today.hero.gap', { gap }) : t('today.hero.sameTime')}>
+            {showMap ? null : <View style={styles.thread} />}
+            <View style={styles.gapChip}>
+              <Text style={styles.gapText} numberOfLines={1}>{gap ?? '='}</Text>
             </View>
-          )}
-          <Side person={partner} time={c.partner.time} note={dayNote ? `${dayNote}, ${c.partner.dayLabel}` : null} noAvatar={showMap} />
+            {showMap ? null : <View style={styles.thread} />}
+          </View>
+          <Clock person={partner} time={c.partner.time} night={isNight(now, partner.zone)} note={dayNote} glass={showMap} />
         </View>
         {COUPLE_MAP_AVAILABLE && !myHome ? (
           <Pressable accessibilityRole="button" onPress={() => router.push('/account/home-place')} hitSlop={6} style={styles.markCity}>
@@ -242,14 +241,17 @@ function FramedCover({ url, focus, adjusting, label, onDone }: {
   );
 }
 
-function Side({ person, time, note, noAvatar }: { person: Person; time: string; note?: string | null; noAvatar?: boolean }) {
-  // O nome já está na assinatura acima; aqui fica só a cidade (o leitor de tela ouve os dois).
+/** Relógio de cada um: cidade com sol ou lua, hora grande e, se for o caso, "amanhã"/"ontem". */
+function Clock({ person, time, night, note, glass }: { person: Person; time: string; night: boolean; note?: string | null; glass: boolean }) {
+  const place = person.city || person.name;
   return (
-    <View accessible accessibilityLabel={[person.name, person.city, time, note].filter(Boolean).join(', ')} style={styles.side}>
-      {noAvatar ? null : <Avatar name={person.name} path={person.avatar} size={AVATAR} />}
-      {person.city ? <Text style={[type.caption, { textAlign: 'center' }]} numberOfLines={1}>{person.city}</Text> : null}
+    <View accessible accessibilityLabel={[person.name, person.city, time, note].filter(Boolean).join(', ')} style={[styles.clock, glass && styles.clockGlass]}>
+      <View style={styles.clockTop}>
+        <Icon name={night ? 'moon' : 'sun'} size={13} color={night ? colors.tint.lilac.fg : colors.tint.peach.fg} strokeWidth={2.3} />
+        <Text style={styles.clockCity} numberOfLines={1}>{place}</Text>
+      </View>
       <Text style={styles.time} adjustsFontSizeToFit numberOfLines={1}>{time}</Text>
-      {note ? <Text style={[type.caption, { color: colors.primaryText, fontSize: 12 }]} numberOfLines={1}>{note}</Text> : null}
+      {note ? <Text style={styles.clockNote} numberOfLines={1}>{note}</Text> : null}
     </View>
   );
 }
@@ -277,11 +279,19 @@ const styles = StyleSheet.create({
     alignSelf: 'center', marginTop: space.md, paddingHorizontal: space.md, minHeight: 36, borderRadius: radius.pill,
     borderWidth: 1, borderColor: colors.blushStrong, backgroundColor: colors.surface,
   },
-  pair: { flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: space.sm },
-  side: { flex: 1, alignItems: 'center', gap: 2 },
-  link: { width: 76, flexDirection: 'row', alignItems: 'center', height: AVATAR, marginTop: 0 },
+  pair: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm + 4, gap: space.xs },
+  clock: { flex: 1, minWidth: 0, maxWidth: 220, alignItems: 'center', paddingVertical: space.sm, paddingHorizontal: space.sm, borderRadius: radius.md },
+  clockGlass: {
+    backgroundColor: scheme === 'dark' ? 'rgba(43,33,38,0.82)' : 'rgba(255,255,255,0.86)',
+    backdropFilter: 'blur(10px)', borderWidth: 1, borderColor: scheme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.9)',
+  } as object,
+  clockTop: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%' },
+  clockCity: { fontFamily: font.semibold, fontSize: 12, lineHeight: 16, color: colors.textMuted, flexShrink: 1 },
+  clockNote: { fontFamily: font.semibold, fontSize: 11, lineHeight: 14, color: colors.primaryText },
+  gapCol: { flexDirection: 'row', alignItems: 'center', width: 64, justifyContent: 'center' },
+  gapChip: { paddingHorizontal: 8, minHeight: 24, borderRadius: 12, justifyContent: 'center', backgroundColor: colors.primary },
+  gapText: { fontFamily: font.semibold, fontSize: 12, color: colors.onPrimary, fontVariant: ['tabular-nums'] },
   thread: { flex: 1, height: 2, backgroundColor: colors.pink, borderRadius: 1 },
-  knot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.rose, marginHorizontal: 2 },
   signature: { paddingHorizontal: space.md, paddingTop: space.md, paddingBottom: space.sm, alignItems: 'center' },
-  time: { fontFamily: font.display, fontSize: 36, lineHeight: 44, color: colors.text, fontVariant: ['tabular-nums'], marginTop: space.xs },
+  time: { fontFamily: font.display, fontSize: 30, lineHeight: 36, color: colors.text, fontVariant: ['tabular-nums'], marginTop: 2 },
 });

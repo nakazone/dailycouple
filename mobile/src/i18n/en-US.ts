@@ -156,6 +156,7 @@ const enUS: Strings = {
   },
   today: {
     tiles: {
+      live: 'Happening now',
       reunion: 'Reunion',
       noneValue: 'No date',
       days_one: 'day',
@@ -186,6 +187,8 @@ const enUS: Strings = {
       back: 'Send one back',
     },
     hero: {
+      gap: 'Time difference: {{gap}}',
+      sameTime: 'Same time',
       distance: 'Distance between you: {{distance}}',
       adjustCover: 'Adjust the photo framing',
       dragHint: 'Drag to frame',
@@ -407,6 +410,10 @@ const enUS: Strings = {
     openLink: 'Open link',
   },
   status: {
+    notYet: 'Not set yet',
+    tapToSet: 'Tap to set yours',
+    tapToChange: 'Tap to change',
+    choose: 'How are you?',
     partnerNow: '{{name}} now',
     you: 'You',
     setMine: 'Set how you are',

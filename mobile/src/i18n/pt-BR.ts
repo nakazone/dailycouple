@@ -155,6 +155,7 @@ const ptBR = {
   },
   today: {
     tiles: {
+      live: 'Acontecendo',
       reunion: 'Reencontro',
       noneValue: 'Sem data',
       days_one: 'dia',
@@ -185,6 +186,8 @@ const ptBR = {
       back: 'Retribuir',
     },
     hero: {
+      gap: 'Diferença de fuso: {{gap}}',
+      sameTime: 'Mesmo horário',
       distance: 'Distância entre vocês: {{distance}}',
       adjustCover: 'Ajustar o enquadramento da foto',
       dragHint: 'Arraste para enquadrar',
@@ -406,6 +409,10 @@ const ptBR = {
     openLink: 'Abrir link',
   },
   status: {
+    notYet: 'Ainda não marcou',
+    tapToSet: 'Toque para marcar',
+    tapToChange: 'Toque para trocar',
+    choose: 'Como você está?',
     partnerNow: '{{name}} agora',
     you: 'Você',
     setMine: 'Marcar como você está',

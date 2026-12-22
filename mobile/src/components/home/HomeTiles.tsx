@@ -77,7 +77,10 @@ export function ReunionTile({ encounter, onEnded }: { encounter: Encounter | nul
   const rev = encounter.plan.confirmed!;
   const open = () => router.push({ pathname: '/plan/[id]', params: { id: encounter.plan.id } });
   if (encounter.live) {
-    return <Tile tone="sky" icon="calendarHeart" label={t('today.countdown.live')} value={rev.activity} valueSize={20} a11y={`${t('today.countdown.live')}: ${rev.activity}`} onPress={open} />;
+    return (
+      <Tile tone="sky" icon="calendarHeart" label={t('today.tiles.live')} a11y={`${t('today.countdown.live')}: ${rev.activity}`} onPress={open}
+        value={<Text style={{ fontFamily: font.display, fontSize: 20, lineHeight: 25, color: colors.text }} numberOfLines={3}>{rev.activity}</Text>} />
+    );
   }
   const c = countdownParts(encounter.target, now);
   const visit = rev.kind === 'in_person';
@@ -115,27 +118,58 @@ export function BestTimeTile({ best }: { best: BestTime }) {
   );
 }
 
-/** Como o par está agora; tocar abre a escolha do seu status logo abaixo da grade. */
+/**
+ * Status dos dois lado a lado (Naka, 22/12/2026: "muito ruim a exibição"): à esquerda como o par está,
+ * à direita o seu. Tocar abre a escolha do seu status logo abaixo.
+ */
 export function StatusTile({ status, partnerName, open, onToggle }: { status: CoupleStatus | null; partnerName: string; open: boolean; onToggle: () => void }) {
   const { t } = useTranslation();
-  const p = status?.partner;
-  const mine = status?.mine?.key ?? null;
-  const value = p ? t(`status.keys.${p.key}`) : t('today.tiles.statusNone');
-  const caption = mine ? `${t('status.you')}: ${STATUS_EMOJI[mine]} ${t(`status.keys.${mine}`)}` : t('status.setMine');
+  const p = status?.partner ?? null;
+  const mine = status?.mine ?? null;
+  const now = new Date();
+  const partnerValue = p ? t(`status.keys.${p.key}`) : t('status.notYet');
+  const mineValue = mine ? t(`status.keys.${mine.key}`) : t('status.tapToSet');
+  const c = colors.tint.peach;
   return (
-    <Tile
-      tone="peach" icon="sparkles" label={t('status.partnerNow', { name: partnerName })}
-      value={
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 }}>
-          <Text style={{ fontSize: 24 }}>{p ? STATUS_EMOJI[p.key] : '💭'}</Text>
-          <Text style={[type.heading, { flex: 1, fontSize: 17 }]} numberOfLines={1}>{value}</Text>
-        </View>
-      }
-      caption={p ? `${relativeFrom(new Date(p.set_at), new Date(), currentLocale())} · ${caption}` : caption}
-      a11y={`${t('status.partnerNow', { name: partnerName })}: ${value}. ${caption}`}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ expanded: open }}
+      accessibilityLabel={`${partnerName}: ${partnerValue}. ${t('status.you')}: ${mineValue}`}
+      accessibilityHint={mine ? t('status.tapToChange') : undefined}
       onPress={onToggle}
-      expanded={open}
-    />
+      style={({ pressed }) => ({ flex: 1, flexDirection: 'row', borderRadius: radius.md, backgroundColor: c.bg, padding: space.md, gap: space.md, opacity: pressed ? 0.85 : 1 })}
+    >
+      <StatusHalf who={partnerName} emoji={p ? STATUS_EMOJI[p.key] : null} value={partnerValue} muted={!p}
+        caption={p ? relativeFrom(new Date(p.set_at), now, currentLocale()) : null} />
+      <View style={{ width: 1, backgroundColor: c.fg, opacity: 0.18 }} />
+      <StatusHalf who={t('status.you')} emoji={mine ? STATUS_EMOJI[mine.key] : null} value={mineValue} action={!mine}
+        caption={mine ? t('status.tapToChange') : null} open={open} />
+    </Pressable>
+  );
+}
+
+function StatusHalf({ who, emoji, value, caption, muted, action, open }: {
+  who: string; emoji: string | null; value: string; caption: string | null; muted?: boolean; action?: boolean; open?: boolean;
+}) {
+  return (
+    <View style={{ flex: 1, minWidth: 0, gap: space.sm }} importantForAccessibility="no-hide-descendants">
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <View style={{
+          width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: emoji ? colors.surface : 'transparent',
+          borderWidth: emoji ? 0 : 1.5, borderStyle: 'dashed', borderColor: colors.tint.peach.fg,
+        }}>
+          {emoji ? <Text style={{ fontSize: 24 }}>{emoji}</Text> : <Icon name={action ? 'plus' : 'clock'} size={18} color={colors.tint.peach.fg} strokeWidth={2.2} />}
+        </View>
+        <Text style={[type.overline, { flex: 1, fontSize: 11, letterSpacing: 0.6, color: colors.text }]} numberOfLines={1}>{who}</Text>
+        {open ? <Icon name="close" size={16} color={colors.textMuted} /> : null}
+      </View>
+      <View style={{ gap: 1 }}>
+        <Text style={{ fontFamily: font.semibold, fontSize: 16, lineHeight: 21, color: action ? colors.primaryText : muted ? colors.textMuted : colors.text }} numberOfLines={2}>
+          {value}
+        </Text>
+        {caption ? <Text style={[type.caption, { fontSize: 12, lineHeight: 16 }]} numberOfLines={1}>{caption}</Text> : null}
+      </View>
+    </View>
   );
 }
 

@@ -119,3 +119,25 @@ export function relativeFrom(instant: Date, now: Date, locale: AppLocale): strin
   if (Math.abs(diffH) < 24) return rtf.format(diffH, 'hour');
   return rtf.format(Math.round(diffH / 24), 'day');
 }
+
+/** Diferença de fuso da outra pessoa em relação a mim, em minutos (positivo: ela está à frente). */
+export function zoneGapMinutes(instant: Date, myZone: string, otherZone: string): number {
+  const at = DateTime.fromJSDate(instant);
+  return at.setZone(otherZone).offset - at.setZone(myZone).offset;
+}
+
+/** "+3 h", "−2 h 30" ou null quando é o mesmo horário. */
+export function formatGap(minutes: number): string | null {
+  if (minutes === 0) return null;
+  const sign = minutes > 0 ? '+' : '−';
+  const a = Math.abs(minutes);
+  const h = Math.floor(a / 60);
+  const m = a % 60;
+  return `${sign}${h} h${m ? ` ${String(m).padStart(2, '0')}` : ''}`;
+}
+
+/** Noite local (19h às 6h), para o ícone de lua ou sol ao lado do relógio. */
+export function isNight(instant: Date, zone: string): boolean {
+  const h = DateTime.fromJSDate(instant).setZone(zone).hour;
+  return h < 6 || h >= 19;
+}

@@ -6,7 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { currentLocale } from '../i18n';
 import { STATUS_KEYS, type CoupleStatus, type StatusKey } from '../lib/api';
 import { relativeFrom } from '../lib/time';
-import { colors, radius, shadow, space, type } from '../theme';
+import { colors, font, radius, shadow, space, type } from '../theme';
 
 export const STATUS_EMOJI: Record<StatusKey, string> = {
   home: '🏠', awake: '☀️', sleeping: '😴', working: '💼', out: '🚶', busy: '⏳', free: '🙌', missing_you: '🥺', love: '❤️',
@@ -83,20 +83,24 @@ export function StatusPicker({ mine, busy, onChoose }: { mine: StatusKey | null;
                 <Pressable
                   key={k}
                   accessibilityRole="radio"
+                  accessibilityLabel={t(`status.keys.${k}`)}
                   accessibilityState={{ selected, checked: selected, disabled: busy }} aria-checked={selected}
                   accessibilityHint={selected ? t('status.clearHint') : undefined}
                   disabled={busy}
                   onPress={() => {
                     onChoose(selected ? null : k);
                   }}
-                  style={{
-                    minHeight: 40, paddingHorizontal: space.md, justifyContent: 'center', borderRadius: radius.pill,
-                    borderWidth: 1, borderColor: selected ? colors.primary : colors.border,
-                    backgroundColor: selected ? colors.primary : colors.surface, opacity: busy ? 0.6 : 1,
-                  }}
+                  style={({ pressed }) => ({
+                    flexBasis: '30%', flexGrow: 1, minHeight: 76, alignItems: 'center', justifyContent: 'center', gap: 4, padding: space.xs,
+                    borderRadius: radius.md, borderWidth: 1.5,
+                    borderColor: selected ? colors.primary : 'transparent',
+                    backgroundColor: selected ? colors.blush : pressed ? colors.blushStrong : colors.background,
+                    opacity: busy ? 0.6 : 1,
+                  })}
                 >
-                  <Text style={[type.label, { color: selected ? colors.onPrimary : colors.text }]}>
-                    {STATUS_EMOJI[k]} {t(`status.keys.${k}`)}
+                  <Text style={{ fontSize: 26, lineHeight: 32 }}>{STATUS_EMOJI[k]}</Text>
+                  <Text style={[type.caption, { fontSize: 12, lineHeight: 15, textAlign: 'center', color: selected ? colors.primaryText : colors.text, fontFamily: font.semibold }]} numberOfLines={2}>
+                    {t(`status.keys.${k}`)}
                   </Text>
                 </Pressable>
               );

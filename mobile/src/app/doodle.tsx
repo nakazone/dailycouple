@@ -60,7 +60,7 @@ export default function DoodleScreen() {
 
       <View style={{ gap: space.sm }}>
         <Text style={type.label}>{t('doodle.stickerLabel')}</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.sm }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: space.sm }}>
           {STICKERS.map((k) => (
             <Pressable
               key={k}
@@ -68,9 +68,9 @@ export default function DoodleScreen() {
               accessibilityState={{ selected: sticker === k, checked: sticker === k }} aria-checked={sticker === k}
               accessibilityLabel={t(`doodle.stickers.${k}`)}
               onPress={() => setSticker(sticker === k ? null : k)}
-              style={{ padding: 6, borderRadius: 26, borderWidth: 2, borderColor: sticker === k ? colors.primary : 'transparent' }}
+              style={{ width: '33.33%', height: 86, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, borderWidth: 2, borderColor: sticker === k ? colors.primary : 'transparent', backgroundColor: sticker === k ? colors.blush : 'transparent' }}
             >
-              <Sticker k={k} size={64} />
+              <Sticker k={k} size={68} />
             </Pressable>
           ))}
         </View>

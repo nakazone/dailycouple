@@ -67,16 +67,16 @@ export function NudgeButton({ partnerName, onSent, tile }: { partnerName: string
       </>
   );
 
-  // Bloco da Home (21/12/2026): mesmo toque, em formato de cartão quadrado.
+  // Bloco da Home: mesmo toque, num cartão largo abaixo do status (22/12/2026).
   if (tile) {
     return (
-      <Animated.View style={{ flex: 1, flexBasis: 0, minWidth: 0, transform: [{ scale }] }}>
+      <Animated.View style={{ transform: [{ scale }] }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('today.nudge.send', { name: partnerName })}
           onPress={send}
           style={({ pressed }) => ({
-            flex: 1, minHeight: 128, borderRadius: radius.md, padding: space.md, gap: space.sm, justifyContent: 'space-between',
+            flexDirection: 'row', alignItems: 'center', minHeight: 76, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm + 4, gap: space.md,
             backgroundColor: pressed ? colors.primaryPressed : colors.primary,
           })}
         >
@@ -84,7 +84,7 @@ export function NudgeButton({ partnerName, onSent, tile }: { partnerName: string
             {burstLayer}
             <Icon name="heart" size={22} color={colors.onPrimary} strokeWidth={2.4} />
           </View>
-          <View style={{ gap: 2 }}>
+          <View style={{ gap: 2, flex: 1, minWidth: 0 }}>
             <Text style={{ fontFamily: font.semibold, fontSize: 16, lineHeight: 21, color: colors.onPrimary }} numberOfLines={2}>{t('today.nudge.send', { name: partnerName })}</Text>
             <Text accessibilityLiveRegion="polite" style={{ fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.onPrimary, opacity: 0.9 }} numberOfLines={2}>
               {msg ?? t('today.tiles.nudgeHint')}
