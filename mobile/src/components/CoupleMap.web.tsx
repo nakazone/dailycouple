@@ -85,13 +85,13 @@ export function CoupleMap({ me, partner, meWho, partnerWho, interactive }: { me:
         if (list.length === 2) {
           const b = new maplibregl.LngLatBounds([list[0].lng, list[0].lat], [list[0].lng, list[0].lat]);
           b.extend([list[1].lng, list[1].lat]);
-          // A faixa do meio do cartão, entre a assinatura e os relógios, recebe os dois pontos.
+          // A faixa de cima do cartão, acima dos relógios, recebe os dois pontos.
           const wide = w / Math.max(1, h) > 2.2;
           const padding = interactive
             ? { top: h * 0.25, bottom: h * 0.25, left: w * 0.15, right: w * 0.15 }
             : wide
-            ? { top: h * 0.34, bottom: h * 0.34, left: w * 0.3, right: w * 0.3 }
-            : { top: h * 0.36, bottom: h * 0.38, left: w * 0.16, right: w * 0.16 };
+            ? { top: h * 0.16, bottom: h * 0.4, left: w * 0.3, right: w * 0.3 }
+            : { top: h * 0.16, bottom: h * 0.38, left: w * 0.16, right: w * 0.16 };
           map.fitBounds(b, { padding, maxZoom: 9, duration: 0 });
         } else map.jumpTo({ center: [list[0].lng, list[0].lat], zoom: 5 });
         project();

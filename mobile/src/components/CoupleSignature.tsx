@@ -43,13 +43,16 @@ export function findArtwork(a: string, b: string): SignatureArtwork | null {
 type Props = {
   a: string;
   b: string;
+  /** Alinhamento no espaço disponível (topo do app: à esquerda). */
+  align?: 'center' | 'left';
   /** Largura máxima em pontos; o contêiner pode ser menor. */
   maxWidth?: number;
   /** Tamanho do texto no modo sem arte. */
   size?: number;
 };
 
-export function CoupleSignature({ a, b, maxWidth = 320, size = 26 }: Props) {
+export function CoupleSignature({ a, b, maxWidth = 320, size = 26, align = 'center' }: Props) {
+  const ai = align === 'left' ? 'flex-start' as const : 'center' as const;
   const { t } = useTranslation();
   const art = findArtwork(a, b);
   const [avail, setAvail] = useState(maxWidth);
@@ -59,7 +62,7 @@ export function CoupleSignature({ a, b, maxWidth = 320, size = 26 }: Props) {
       // Tamanho calculado a partir da largura disponível: largura = min(espaço, maxWidth) e
       // altura pela proporção real do arquivo. Fica igual no web e no celular (o web media
       // mal uma <Image> só com width 100% + aspectRatio).
-      <View style={{ width: '100%', alignItems: 'center' }} onLayout={(e) => setAvail(e.nativeEvent.layout.width)}>
+      <View style={{ width: '100%', alignItems: ai }} onLayout={(e) => setAvail(e.nativeEvent.layout.width)}>
         <Image
           source={art.source}
           resizeMode="contain"
@@ -81,7 +84,7 @@ export function CoupleSignature({ a, b, maxWidth = 320, size = 26 }: Props) {
       accessibilityRole="text"
       accessibilityLabel={t('today.signatureLabel', { a, b })}
       onLayout={(e) => setAvail(e.nativeEvent.layout.width || maxWidth)}
-      style={{ width: '100%', maxWidth, alignSelf: 'center', alignItems: 'center' }}
+      style={{ width: '100%', maxWidth, alignSelf: ai, alignItems: ai }}
     >
       <View style={stacked ? { alignItems: 'center', gap: 2, maxWidth: '100%' } : { flexDirection: 'row', alignItems: 'center', columnGap: 6 }}>
         <Text style={nameStyle}>{a}</Text>

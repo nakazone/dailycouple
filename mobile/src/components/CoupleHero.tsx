@@ -1,5 +1,5 @@
 // Topo do Hoje (onda 1 dos benchmarks, 19/12/2026): foto de capa do casal (Between, Couple Joy),
-// a assinatura do casal (21/12/2026) e os dois avatares ligados pelo símbolo de fita da marca (o "fio" do Tethered) e a hora de cada um.
+// (a assinatura do casal foi para o topo do app em 22/12/2026) e os dois avatares ligados pelo símbolo de fita da marca (o "fio" do Tethered) e a hora de cada um.
 // Sem capa, o cartão continua blush com o convite para escolher uma foto de vocês.
 // 21/12/2026 (Naka): atrás do nome do casal, um mapa com a cidade de cada um (quando marcada),
 // com a foto de cada um na cidade e o símbolo de fita ligando os dois (22/12/2026),
@@ -18,7 +18,6 @@ import { usePhotoUrl } from '../lib/usePhotoUrl';
 import { useSession } from '../state/session';
 import { colors, font, radius, scheme, shadow, space, type } from '../theme';
 import { Avatar } from './Avatar';
-import { CoupleSignature } from './CoupleSignature';
 import { COUPLE_MAP_AVAILABLE, CoupleMap } from './CoupleMap';
 import { homeOf } from '../lib/place';
 import { Icon } from './Icon';
@@ -133,11 +132,7 @@ export function CoupleHero({ me, partner, hourCycle }: { me: Person; partner: Pe
             </Pressable>
           </>
         ) : null}
-        <View style={styles.signature}>
-          <CoupleSignature a={me.name} b={partner.name} maxWidth={320} />
-        </View>
-
-        {showMap ? <View style={{ height: 150 }} /> : null}
+        {showMap ? <View style={{ height: 190 }} /> : <View style={{ height: space.md }} />}
 
         <View style={styles.pair}>
           <Side person={me} time={c.me.time} noAvatar={showMap} />

@@ -12,6 +12,7 @@ import { HeartSymbol } from '../../components/HeartSymbol';
 import { AppHeader } from '../../components/AppHeader';
 import { Avatar } from '../../components/Avatar';
 import { CoupleHero } from '../../components/CoupleHero';
+import { CoupleSignature } from '../../components/CoupleSignature';
 import { pickStep, TodayStep } from '../../components/TodayStep';
 import { useBestTime } from '../../components/BestTimeCard';
 import { BestTimeTile, QuickActions, ReunionTile, SectionTitle, StatusTile } from '../../components/home/HomeTiles';
@@ -115,7 +116,10 @@ export default function Today() {
   );
 
   const top = <>
-        <AppHeader desktopTitle={t('tabs.today')} date={capitalize(formatDay(new Date(), me.time_zone, currentLocale()))} />
+        <AppHeader
+          desktopTitle={t('tabs.today')}
+          brand={<CoupleSignature a={me.display_name} b={partner.display_name} maxWidth={Math.min(280, layout.width - 48)} align="left" />}
+          date={capitalize(formatDay(new Date(), me.time_zone, currentLocale()))} />
         <SeasonLine myZone={me.time_zone} partnerZone={partner.time_zone} partnerName={partner.display_name} />
         <CoupleHero
           me={{ name: me.display_name, zone: me.time_zone, city: me.city_label, avatar: me.avatar_path }}
