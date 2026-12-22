@@ -128,6 +128,9 @@ export function CoupleHero({ me, partner, hourCycle }: { me: Person; partner: Pe
           <>
             <CoupleMap me={myHome} partner={partnerHome} meWho={{ name: me.name, avatar: me.avatar }} partnerWho={{ name: partner.name, avatar: partner.avatar }} />
             <View pointerEvents="none" style={styles.veil} />
+            <Pressable accessibilityRole="button" accessibilityLabel={t('coupleMap.open')} onPress={() => router.push('/couple-map')} hitSlop={8} style={styles.openMap}>
+              <Icon name="expand" size={16} color={colors.primary} />
+            </Pressable>
           </>
         ) : null}
         <View style={styles.signature}>
@@ -259,11 +262,12 @@ function Side({ person, time, note, noAvatar }: { person: Person; time: string; 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.blush, borderRadius: radius.lg, overflow: 'hidden' },
   names: { position: 'relative', paddingBottom: space.md, overflow: 'hidden' },
-  veil: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.blush, opacity: scheme === 'dark' ? 0.25 : 0.15 },
+  veil: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.blush, opacity: scheme === 'dark' ? 0.18 : 0.08 },
   markCity: {
     flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'center', marginTop: space.sm,
     paddingHorizontal: space.md, minHeight: 32, borderRadius: radius.pill, backgroundColor: colors.surface,
   },
+  openMap: { position: 'absolute', top: space.sm, right: space.sm, zIndex: 2, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' },
   coverButtons: { position: 'absolute', top: space.sm, right: space.sm, flexDirection: 'row', gap: space.sm },
   dragArea: { cursor: 'grab', userSelect: 'none', touchAction: 'none', backgroundColor: 'rgba(0,0,0,0.12)', alignItems: 'center', justifyContent: 'center' } as object,
   dragHint: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: 'rgba(53,42,48,0.7)' },

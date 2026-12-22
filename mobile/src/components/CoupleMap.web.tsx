@@ -46,7 +46,7 @@ function distanceText(km: number, locale: string) {
   return `${rounded.toLocaleString(locale)} ${miles ? 'mi' : 'km'}`;
 }
 
-export function CoupleMap({ me, partner, meWho, partnerWho }: { me: Place | null; partner: Place | null; meWho?: Who; partnerWho?: Who }) {
+export function CoupleMap({ me, partner, meWho, partnerWho, interactive }: { me: Place | null; partner: Place | null; meWho?: Who; partnerWho?: Who; interactive?: boolean }) {
   const { t } = useTranslation();
   const host = useRef<unknown>(null);
   const [pts, setPts] = useState<{ a: Pt | null; b: Pt | null; w: number } | null>(null);
@@ -65,11 +65,19 @@ export function CoupleMap({ me, partner, meWho, partnerWho }: { me: Place | null
         style: MAP_STYLE,
         center: [list[0].lng, list[0].lat],
         zoom: 3,
-        interactive: false,
-        attributionControl: false,
+        interactive: !!interactive,
+        attributionControl: interactive ? { compact: true } : false,
+        maxZoom: 12,
         fadeDuration: 0,
         renderWorldCopies: false,
       });
+      const project = () => {
+        if (!map) return;
+        const pr = (p: Place | null) => (p ? map!.project([p.lng, p.lat]) : null);
+        const a = pr(me);
+        const bb = pr(partner);
+        setPts({ a: a ? { x: a.x, y: a.y } : null, b: bb ? { x: bb.x, y: bb.y } : null, w: el.clientWidth });
+      };
       const place = () => {
         if (!map) return;
         const w = el.clientWidth;
@@ -79,19 +87,22 @@ export function CoupleMap({ me, partner, meWho, partnerWho }: { me: Place | null
           b.extend([list[1].lng, list[1].lat]);
           // A faixa do meio do cartão, entre a assinatura e os relógios, recebe os dois pontos.
           const wide = w / Math.max(1, h) > 2.2;
-          const padding = wide
+          const padding = interactive
+            ? { top: h * 0.25, bottom: h * 0.25, left: w * 0.15, right: w * 0.15 }
+            : wide
             ? { top: h * 0.34, bottom: h * 0.34, left: w * 0.3, right: w * 0.3 }
             : { top: h * 0.36, bottom: h * 0.38, left: w * 0.16, right: w * 0.16 };
           map.fitBounds(b, { padding, maxZoom: 9, duration: 0 });
         } else map.jumpTo({ center: [list[0].lng, list[0].lat], zoom: 5 });
-        const pr = (p: Place | null) => (p ? map!.project([p.lng, p.lat]) : null);
-        const a = pr(me);
-        const bb = pr(partner);
-        setPts({ a: a ? { x: a.x, y: a.y } : null, b: bb ? { x: bb.x, y: bb.y } : null, w });
+        project();
       };
       map.on('style.load', () => map && applyBrandTheme(map, 'clean'));
       place();
-      map.on('resize', place);
+      if (interactive) {
+        map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+        map.on('move', project);
+        map.on('resize', project);
+      } else map.on('resize', place);
     });
     return () => {
       cancelled = true;
@@ -105,8 +116,8 @@ export function CoupleMap({ me, partner, meWho, partnerWho }: { me: Place | null
   const label = km != null ? distanceText(km, currentLocale()) : null;
 
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
-      <View ref={host as never} aria-hidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+    <View pointerEvents={interactive ? 'box-none' : 'none'} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden' }}>
+      <View ref={host as never} aria-hidden={!interactive} importantForAccessibility={interactive ? 'auto' : 'no-hide-descendants'} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
       {pts ? <Overlay pts={pts} meWho={meWho} partnerWho={partnerWho} label={label} a11y={label ? t('today.hero.distance', { distance: label }) : null} /> : null}
     </View>
   );
@@ -170,10 +181,10 @@ function Overlay({ pts, meWho, partnerWho, label, a11y }: { pts: { a: Pt | null;
   // A cor do aro acompanha a ponta da fita daquele lado (vermelho à esquerda, rosa à direita).
   const aLeft = !b || !a || a.x <= b.x;
   return (
-    <>
+    <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
       {ribbon}
       {pin(a, meWho, aLeft ? ENDS.left.core : ENDS.right.core)}
       {pin(b, partnerWho, aLeft ? ENDS.right.core : ENDS.left.core)}
-    </>
+    </View>
   );
 }

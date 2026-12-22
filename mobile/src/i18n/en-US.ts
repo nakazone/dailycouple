@@ -141,6 +141,7 @@ const enUS: Strings = {
     inks: { 0: 'Dark ink', 1: 'Red', 2: 'Rose', 3: 'Light pink', 4: 'Gold' },
     widths: { 1: 'Thin stroke', 2: 'Medium stroke', 3: 'Thick stroke' },
   },
+  coupleMap: { title: 'Your map', open: 'Open your map', empty: 'Pin each of your cities in Account to see the map.' },
   homePlace: {
     title: 'Your city on the map',
     on: 'Shows on the map behind your names',

@@ -140,6 +140,7 @@ const ptBR = {
     inks: { 0: 'Tinta escura', 1: 'Vermelho', 2: 'Rosa', 3: 'Rosa claro', 4: 'Dourado' },
     widths: { 1: 'Traço fino', 2: 'Traço médio', 3: 'Traço grosso' },
   },
+  coupleMap: { title: 'Mapa de vocês', open: 'Abrir o mapa de vocês', empty: 'Marquem a cidade de cada um em Conta para ver o mapa.' },
   homePlace: {
     title: 'Sua cidade no mapa',
     on: 'Aparece no mapa atrás do nome de vocês',
