@@ -21,10 +21,13 @@ type Pt = { x: number; y: number };
 
 const SYMBOL = require('../../assets/brand/brand-symbol.png');
 const SYMBOL_RATIO = 307 / 720;
-/** Altura das pontas da fita no desenho do símbolo (fração da altura). */
-const END_Y = 0.8;
-const END_LEFT = '#DC3F5E';
-const END_RIGHT = '#F28CAE';
+// Onde as pontas da fita encostam nas linhas, medido no desenho do símbolo (720 x 307):
+// ponto no meio da fita, direção da fita saindo para fora, espessura e as duas cores (base e brilho).
+const ENDS = {
+  left: { x: 24 / 720, y: 260.5 / 307, dx: -1, dy: -0.71, core: '#DA344F', shine: '#F26A80' },
+  right: { x: 696 / 720, y: 262.5 / 307, dx: 1, dy: -0.73, core: '#F387AA', shine: '#FBB3CD' },
+};
+const THICK = 21 / 720;
 const PIN = 40;
 
 /** Distância em linha reta entre os pontos (já arredondados), em km. */
@@ -113,28 +116,41 @@ function Overlay({ pts, meWho, partnerWho, label, a11y }: { pts: { a: Pt | null;
   const { a, b } = pts;
   let ribbon = null;
   if (a && b) {
-    const [L, R, lColor, rColor] = a.x <= b.x ? [a, b, END_LEFT, END_RIGHT] : [b, a, END_LEFT, END_RIGHT];
-    const span = R.x - L.x;
-    const sw = Math.max(64, Math.min(150, span * 0.42, pts.w * 0.4));
+    const [L, R] = a.x <= b.x ? [a, b] : [b, a];
+    const span = Math.hypot(R.x - L.x, R.y - L.y);
+    const sw = Math.max(90, Math.min(170, span * 0.5, pts.w * 0.45));
     const sh = sw * SYMBOL_RATIO;
     const cx = (L.x + R.x) / 2;
     const cy = (L.y + R.y) / 2;
-    const top = cy - sh * END_Y;
-    const e1 = { x: cx - sw / 2 + 1, y: top + sh * END_Y };
-    const e2 = { x: cx + sw / 2 - 1, y: top + sh * END_Y };
-    // Curvas que saem na horizontal das pontas da fita e chegam em cada cidade.
-    const curve = (p: Pt, e: Pt, toRight: boolean) => {
-      const dx = Math.abs(e.x - p.x);
-      const c2x = toRight ? e.x + dx * 0.45 : e.x - dx * 0.45;
-      return `M ${p.x} ${p.y} C ${p.x + (e.x - p.x) * 0.35} ${p.y}, ${c2x} ${e.y}, ${e.x} ${e.y}`;
+    const left = cx - sw / 2;
+    const top = cy - sh * 0.62;
+    const width = Math.max(2.5, THICK * sw);
+    // Cada linha sai da ponta da fita na mesma direção e espessura, por trás do símbolo
+    // (a ponta afinada do desenho fica por cima), e faz uma curva suave até a cidade.
+    const strand = (end: typeof ENDS.left, P: Pt) => {
+      const A = { x: left + end.x * sw, y: top + end.y * sh };
+      const n = Math.hypot(end.dx, end.dy);
+      const tx = end.dx / n;
+      const ty = end.dy / n;
+      const d = Math.hypot(P.x - A.x, P.y - A.y);
+      const k = Math.min(90, d * 0.45);
+      const c1 = { x: A.x + tx * k, y: A.y + ty * k };
+      const c2 = { x: P.x + (A.x - P.x) * 0.35, y: P.y };
+      const path = `M ${A.x} ${A.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${P.x} ${P.y}`;
+      return (
+        <>
+          <Path d={path} stroke={end.core} strokeWidth={width} strokeLinecap="round" fill="none" />
+          <Path d={path} stroke={end.shine} strokeOpacity={0.75} strokeWidth={width * 0.32} strokeLinecap="round" fill="none" transform={`translate(0 ${-width * 0.22})`} />
+        </>
+      );
     };
     ribbon = (
       <>
         <Svg style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }} pointerEvents="none">
-          <Path d={curve(L, e1, false)} stroke={lColor} strokeWidth={3.2} strokeLinecap="round" fill="none" />
-          <Path d={curve(R, e2, true)} stroke={rColor} strokeWidth={3.2} strokeLinecap="round" fill="none" />
+          {strand(ENDS.left, L)}
+          {strand(ENDS.right, R)}
         </Svg>
-        <Image source={SYMBOL} accessibilityIgnoresInvertColors style={{ position: 'absolute', left: cx - sw / 2, top, width: sw, height: sh }} resizeMode="contain" />
+        <Image source={SYMBOL} accessibilityIgnoresInvertColors style={{ position: 'absolute', left, top, width: sw, height: sh }} resizeMode="contain" />
         {label ? (
           <View accessible accessibilityLabel={a11y ?? label} style={[{ position: 'absolute', left: cx - 60, width: 120, top: top + sh + 2, alignItems: 'center' }]}>
             <View style={[{ backgroundColor: colors.surface, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }, shadow]}>
@@ -156,8 +172,8 @@ function Overlay({ pts, meWho, partnerWho, label, a11y }: { pts: { a: Pt | null;
   return (
     <>
       {ribbon}
-      {pin(a, meWho, aLeft ? END_LEFT : END_RIGHT)}
-      {pin(b, partnerWho, aLeft ? END_RIGHT : END_LEFT)}
+      {pin(a, meWho, aLeft ? ENDS.left.core : ENDS.right.core)}
+      {pin(b, partnerWho, aLeft ? ENDS.right.core : ENDS.left.core)}
     </>
   );
 }

@@ -1,38 +1,47 @@
-// Mapas com a cara do DailyCouple (Naka, 22/12/2026, referência: Couple360): o estilo
-// Positron do OpenFreeMap é recolorido na hora com a paleta da marca (terra creme, água rosada,
-// divisas rosé). "clean" tira ruas e nomes (fundo da capa do casal); "soft" mantém as ruas e
-// os nomes em tons suaves (mapas de lugar, momentos e localização).
+// Mapas com a cara do DailyCouple (Naka, 22/12/2026; referência: Couple360). O estilo Positron
+// do OpenFreeMap é recolorido na hora: cores naturais e suaves (água azul, áreas verdes, terra
+// clara) para manter a impressão de mapa de verdade, com divisas no rosé da marca.
+// "clean" (capa do casal): só nomes de países, estados, cidades e mares, e as estradas principais
+// bem leves. "soft" (lugar, momentos, localização): ruas e nomes, em tons suaves.
 import type { Map as MlMap } from 'maplibre-gl';
 import { scheme } from '../theme';
 
 const PALETTE = scheme === 'dark'
-  ? { land: '#2A2025', landAlt: '#30252A', water: '#3D2733', boundary: '#6A4253', road: '#3A2D33', building: '#33282D', text: '#C4B3BA', halo: '#2A2025' }
-  : { land: '#FFF8F5', landAlt: '#FCEFEA', water: '#F5D7E1', boundary: '#E9B3C4', road: '#FFFFFF', building: '#F7E6E3', text: '#8A6F7A', halo: '#FFF8F5' };
+  ? { land: '#252024', green: '#26332A', water: '#1C2F3C', boundary: '#8A5266', road: '#3A3236', roadMajor: '#4A3B41', building: '#2F282C', text: '#CDBDC4', waterText: '#8FB2C7', halo: '#252024' }
+  : { land: '#F7F3EE', green: '#DDEBD5', water: '#BCD9EA', boundary: '#DDA0B4', road: '#FFFFFF', roadMajor: '#F6E3DF', building: '#EDE6DF', text: '#6E5C64', waterText: '#5D86A0', halo: '#FFFFFF' };
+
+const GREEN = /park|wood|forest|grass|landcover|nature|farmland|cemetery|golf|pitch|scrub|meadow/;
 
 export function applyBrandTheme(map: MlMap, mode: 'clean' | 'soft' = 'soft') {
-  const style = map.getStyle();
-  for (const layer of style?.layers ?? []) {
+  for (const layer of map.getStyle()?.layers ?? []) {
     const src = (layer as { 'source-layer'?: string })['source-layer'] ?? '';
     const id = layer.id;
+    const key = `${src} ${id}`;
     const hide = () => map.setLayoutProperty(id, 'visibility', 'none');
+    const paint = (k: string, v: unknown) => map.setPaintProperty(id, k, v);
     try {
-      if (layer.type === 'background') map.setPaintProperty(id, 'background-color', PALETTE.land);
+      if (layer.type === 'background') paint('background-color', PALETTE.land);
       else if (layer.type === 'fill') {
-        if (src === 'water' || /water|ocean/.test(id)) map.setPaintProperty(id, 'fill-color', PALETTE.water);
-        else if (src === 'building' || /building/.test(id)) mode === 'clean' ? hide() : map.setPaintProperty(id, 'fill-color', PALETTE.building);
-        else if (src === 'aeroway' || /aeroway/.test(id)) hide();
-        else map.setPaintProperty(id, 'fill-color', /land$|^land\b/.test(id) ? PALETTE.land : PALETTE.landAlt);
-        if (map.getPaintProperty(id, 'fill-outline-color') !== undefined) map.setPaintProperty(id, 'fill-outline-color', 'rgba(0,0,0,0)');
+        if (/water|ocean/.test(key)) paint('fill-color', PALETTE.water);
+        else if (/building/.test(key)) mode === 'clean' ? hide() : paint('fill-color', PALETTE.building);
+        else if (/aeroway/.test(key)) mode === 'clean' ? hide() : paint('fill-color', PALETTE.building);
+        else if (GREEN.test(key) && !/^landcover$/.test(id)) paint('fill-color', PALETTE.green);
+        else if (id === 'landcover') paint('fill-color', PALETTE.land);
+        else paint('fill-color', PALETTE.land);
+        if (map.getPaintProperty(id, 'fill-outline-color') !== undefined) paint('fill-outline-color', 'rgba(0,0,0,0)');
       } else if (layer.type === 'line') {
-        if (src === 'boundary' || /boundary|admin/.test(id) || id === 'b') map.setPaintProperty(id, 'line-color', PALETTE.boundary);
-        else if (src === 'waterway' || /waterway|river/.test(id)) mode === 'clean' ? hide() : map.setPaintProperty(id, 'line-color', PALETTE.water);
+        if (/boundary|admin/.test(key) || id === 'b') paint('line-color', PALETTE.boundary);
+        else if (/waterway|river/.test(key)) paint('line-color', PALETTE.water);
+        else if (/motorway|trunk|highway_major|major/.test(key)) paint('line-color', PALETTE.roadMajor);
         else if (mode === 'clean') hide();
-        else map.setPaintProperty(id, 'line-color', PALETTE.road);
+        else paint('line-color', PALETTE.road);
       } else if (layer.type === 'symbol') {
-        if (mode === 'clean') hide();
+        const place = /place|country|state|city|continent/.test(key);
+        const water = /water_name|water|ocean|sea|marine/.test(key);
+        if (mode === 'clean' && !place && !water) hide();
         else {
-          map.setPaintProperty(id, 'text-color', PALETTE.text);
-          map.setPaintProperty(id, 'text-halo-color', PALETTE.halo);
+          paint('text-color', water ? PALETTE.waterText : PALETTE.text);
+          paint('text-halo-color', PALETTE.halo);
         }
       }
     } catch {
